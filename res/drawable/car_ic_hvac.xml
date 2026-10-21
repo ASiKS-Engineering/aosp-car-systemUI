@@ -7,28 +7,33 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
 
-    <!-- Fan: ring with three swept blades. -->
+    <!-- Fan: four swept blades. -->
     <path
         android:fillColor="@color/car_nav_icon_color"
-        android:pathData="M12,1.5C17.8,1.5 22.5,6.2 22.5,12C22.5,17.8 17.8,22.5 12,22.5C6.2,22.5 1.5,17.8 1.5,12C1.5,6.2 6.2,1.5 12,1.5Z M12,2.8C6.92,2.8 2.8,6.92 2.8,12C2.8,17.08 6.92,21.2 12,21.2C17.08,21.2 21.2,17.08 21.2,12C21.2,6.92 17.08,2.8 12,2.8Z" />
-    <path
-        android:fillColor="@color/car_nav_icon_color"
-        android:pathData="M12,12C10.9,10.2 10.4,7.9 11.0,5.6C11.4,4.2 12.6,3.6 13.9,4.0C16.3,4.8 17.0,7.6 15.2,9.8C14.3,10.9 13.1,11.6 12,12Z" />
+        android:pathData="M12,12C10.62,9.75 10,6.88 10.75,4C11.25,2.25 12.75,1.5 14.38,2C17.38,3 18.25,6.5 16,9.25C14.88,10.62 13.38,11.5 12,12Z" />
     <group
         android:pivotX="12"
         android:pivotY="12"
-        android:rotation="120">
+        android:rotation="90">
         <path
             android:fillColor="@color/car_nav_icon_color"
-            android:pathData="M12,12C10.9,10.2 10.4,7.9 11.0,5.6C11.4,4.2 12.6,3.6 13.9,4.0C16.3,4.8 17.0,7.6 15.2,9.8C14.3,10.9 13.1,11.6 12,12Z" />
+            android:pathData="M12,12C10.62,9.75 10,6.88 10.75,4C11.25,2.25 12.75,1.5 14.38,2C17.38,3 18.25,6.5 16,9.25C14.88,10.62 13.38,11.5 12,12Z" />
     </group>
     <group
         android:pivotX="12"
         android:pivotY="12"
-        android:rotation="240">
+        android:rotation="180">
         <path
             android:fillColor="@color/car_nav_icon_color"
-            android:pathData="M12,12C10.9,10.2 10.4,7.9 11.0,5.6C11.4,4.2 12.6,3.6 13.9,4.0C16.3,4.8 17.0,7.6 15.2,9.8C14.3,10.9 13.1,11.6 12,12Z" />
+            android:pathData="M12,12C10.62,9.75 10,6.88 10.75,4C11.25,2.25 12.75,1.5 14.38,2C17.38,3 18.25,6.5 16,9.25C14.88,10.62 13.38,11.5 12,12Z" />
+    </group>
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:rotation="270">
+        <path
+            android:fillColor="@color/car_nav_icon_color"
+            android:pathData="M12,12C10.62,9.75 10,6.88 10.75,4C11.25,2.25 12.75,1.5 14.38,2C17.38,3 18.25,6.5 16,9.25C14.88,10.62 13.38,11.5 12,12Z" />
     </group>
 
 </vector>
