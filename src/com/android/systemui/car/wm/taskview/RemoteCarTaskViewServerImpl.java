@@ -59,6 +59,15 @@ import java.util.Optional;
 public class RemoteCarTaskViewServerImpl implements TaskViewBase {
     private static final String TAG = RemoteCarTaskViewServerImpl.class.getSimpleName();
 
+    /**
+     * The window bounds follow the layout of the host view. For a single layout pass they can be
+     * wrong, e.g. when the IME or a system bar changes the insets: the bounds shrink by the bar
+     * size and are restored about 40 ms later. Applying both would resize the embedded app twice
+     * (one window transition each), so a new bounds value is only applied once no other one
+     * arrives within this time.
+     */
+    private static final long TASK_BOUNDS_SETTLE_MS = 100;
+
     private final Context mContext;
     private final CarTaskViewClient mCarTaskViewClient;
     private final TaskViewTaskController mTaskViewTaskController;
@@ -74,6 +83,12 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
     private RootTaskMediator mRootTaskMediator;
     private boolean mReleased;
 
+    // Accessed on the shell main thread only.
+    private Rect mAppliedBounds;
+    private int mAppliedBoundsTaskId = INVALID_TASK_ID;
+    private Rect mPendingBounds;
+    private final Runnable mApplyPendingBounds = this::applyPendingBounds;
+
     private final CarTaskViewHost mHostImpl = new CarTaskViewHost() {
         @Override
         public void release() {
@@ -83,6 +98,7 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
                 return;
             }
             mInsets.clear();
+            mMainExecutor.removeCallbacks(mApplyPendingBounds);
             int taskIdToRemove = INVALID_TASK_ID;
             if (mTaskViewTaskController.getTaskInfo() != null) {
                 taskIdToRemove = mTaskViewTaskController.getTaskInfo().taskId;
@@ -120,7 +136,8 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
                 Slog.w(TAG, "setWindowBounds called with invalid bounds: " + bounds);
                 return;
             }
-            mTaskViewTransitions.setTaskBounds(mTaskViewTaskController, bounds);
+            final Rect requestedBounds = new Rect(bounds);
+            mMainExecutor.execute(() -> scheduleTaskBounds(requestedBounds));
         }
 
         @Override
@@ -343,6 +360,44 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
 
     private static String taskIdOf(ActivityManager.RunningTaskInfo taskInfo) {
         return taskInfo == null ? "null" : String.valueOf(taskInfo.taskId);
+    }
+
+    /**
+     * Applies the bounds right away the first time and after a short quiet period otherwise, see
+     * {@link #TASK_BOUNDS_SETTLE_MS}.
+     */
+    @ShellMainThread
+    private void scheduleTaskBounds(Rect bounds) {
+        if (mReleased) {
+            return;
+        }
+        mMainExecutor.removeCallbacks(mApplyPendingBounds);
+        mPendingBounds = bounds;
+        if (mAppliedBounds == null) {
+            applyPendingBounds();
+            return;
+        }
+        mMainExecutor.executeDelayed(mApplyPendingBounds, TASK_BOUNDS_SETTLE_MS);
+    }
+
+    @ShellMainThread
+    private void applyPendingBounds() {
+        Rect bounds = mPendingBounds;
+        mPendingBounds = null;
+        if (bounds == null || mReleased) {
+            return;
+        }
+        ActivityManager.RunningTaskInfo taskInfo = mTaskViewTaskController.getTaskInfo();
+        int taskId = taskInfo == null ? INVALID_TASK_ID : taskInfo.taskId;
+        if (taskId != INVALID_TASK_ID && taskId == mAppliedBoundsTaskId
+                && bounds.equals(mAppliedBounds)) {
+            Slog.i(TAG, "setWindowBounds: bounds unchanged after settling, not applied again: "
+                    + bounds + ", taskId=" + taskId);
+            return;
+        }
+        mAppliedBounds = new Rect(bounds);
+        mAppliedBoundsTaskId = taskId;
+        mTaskViewTransitions.setTaskBounds(mTaskViewTaskController, bounds);
     }
 
     /** Returns true if a taskview with a launch root task exists on given {@code display}. */
