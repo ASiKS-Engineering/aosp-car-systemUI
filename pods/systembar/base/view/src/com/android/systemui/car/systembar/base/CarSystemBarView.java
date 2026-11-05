@@ -18,6 +18,7 @@ package com.android.systemui.car.systembar.base;
 
 import android.content.Context;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
 import android.widget.LinearLayout;
 
 /**
@@ -30,5 +31,15 @@ public class CarSystemBarView extends LinearLayout {
 
     public CarSystemBarView(Context context, AttributeSet attrs) {
         super(context, attrs);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            // Every button of the bar, whatever its click handler does, first closes an activity
+            // that covers the navigator map (e.g. the file picker of the map import).
+            NavigatorCoverCloser.onBarTouchDown(this, ev.getX(), ev.getY());
+        }
+        return super.dispatchTouchEvent(ev);
     }
 }
