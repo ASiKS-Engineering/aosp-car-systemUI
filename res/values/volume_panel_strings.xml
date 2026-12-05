@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 ASiKS Engineering. Licensed under the Apache License, Version 2.0. -->
+<resources>
+    <string name="volume_panel_title">Volume</string>
+    <string name="volume_panel_handle">Open volume control</string>
+    <string name="volume_panel_mute">Mute</string>
+    <string name="volume_panel_unmute">Unmute</string>
+    <string name="volume_panel_down">Volume down</string>
+    <string name="volume_panel_up">Volume up</string>
+</resources>

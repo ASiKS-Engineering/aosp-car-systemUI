@@ -76,6 +76,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.shared.R;
+import com.android.systemui.car.volume.panel.VolumePanelViewController;
 import com.android.systemui.plugins.VolumeDialog;
 import com.android.systemui.plugins.VolumeDialogController;
 import com.android.systemui.settings.UserTracker;
@@ -439,6 +440,10 @@ public class CarVolumeDialogImpl
 
 
     private void showH(int reason) {
+        if (VolumePanelViewController.isPanelShowing()) {
+            // The pull-down volume panel is open and already shows the change.
+            return;
+        }
         if (mCarAudioManager == null) {
             Log.w(TAG, "cannot show dialog - car audio manager is null");
             return;

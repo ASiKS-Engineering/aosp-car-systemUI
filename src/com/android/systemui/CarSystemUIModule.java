@@ -48,6 +48,7 @@ import com.android.systemui.car.statusbar.DozeServiceHost;
 import com.android.systemui.car.systembar.base.SystemBarConfigs;
 import com.android.systemui.car.users.CarMultiUserUtilsModule;
 import com.android.systemui.car.volume.CarVolumeModule;
+import com.android.systemui.car.volume.panel.VolumePanelModule;
 import com.android.systemui.car.wm.activity.window.ActivityWindowModule;
 import com.android.systemui.communal.posturing.dagger.NoopPosturingModule;
 import com.android.systemui.dagger.GlobalRootComponent;
@@ -112,6 +113,7 @@ import javax.inject.Provider;
                 CarMultiUserUtilsModule.class,
                 CarPolicyModule.class,
                 CarVolumeModule.class,
+                VolumePanelModule.class,
                 ImeSwitcherMenuModule.class,
                 ExternalDisplayController.StartableModule.class,
                 GestureModule.class,

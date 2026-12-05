@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 ASiKS Engineering. Licensed under the Apache License, Version 2.0. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/car_nav_ripple_color">
+    <item>
+        <selector>
+            <!-- activated = muted -->
+            <item android:state_activated="true">
+                <shape android:shape="oval">
+                    <solid android:color="@color/volume_panel_muted_button_color"/>
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="oval">
+                    <solid android:color="@color/volume_panel_button_color"/>
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

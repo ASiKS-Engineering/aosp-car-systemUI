@@ -24,6 +24,10 @@
     android:background="@android:color/transparent"
     android:orientation="vertical">
 
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -82,4 +86,39 @@
         </FrameLayout>
 
     </LinearLayout>
+
+    <!-- Grab handle in the middle of the top bar: drag down (or tap) for the volume panel. -->
+    <com.android.systemui.car.flexibleui.layout.CarSystemBarFrameLayout
+        android:id="@+id/volume_panel_top_bar_handle"
+        android:layout_width="@dimen/volume_panel_top_bar_handle_width"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:contentDescription="@string/volume_panel_handle"
+        systemui:controller="com.android.systemui.car.volume.panel.VolumePanelHandleController">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:importantForAccessibility="no">
+
+            <View
+                android:layout_width="@dimen/volume_panel_handle_pill_width"
+                android:layout_height="@dimen/volume_panel_handle_pill_height"
+                android:background="@drawable/volume_panel_handle_pill"/>
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginTop="2dp"
+                android:src="@drawable/volume_panel_ic_chevron_down"
+                android:tint="@color/volume_panel_handle_color"/>
+        </LinearLayout>
+    </com.android.systemui.car.flexibleui.layout.CarSystemBarFrameLayout>
+
+    </FrameLayout>
 </com.android.systemui.car.systembar.base.CarSystemBarView>

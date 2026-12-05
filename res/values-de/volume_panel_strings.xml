@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 ASiKS Engineering. Licensed under the Apache License, Version 2.0. -->
+<resources>
+    <string name="volume_panel_title">Lautstärke</string>
+    <string name="volume_panel_handle">Lautstärkeregelung öffnen</string>
+    <string name="volume_panel_mute">Stumm schalten</string>
+    <string name="volume_panel_unmute">Ton einschalten</string>
+    <string name="volume_panel_down">Leiser</string>
+    <string name="volume_panel_up">Lauter</string>
+</resources>
