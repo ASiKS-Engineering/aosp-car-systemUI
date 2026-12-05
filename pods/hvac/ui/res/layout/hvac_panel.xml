@@ -21,7 +21,13 @@
     android:id="@+id/hvac_panel"
     android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/hvac_panel_full_expanded_height"
+    android:layout_height="match_parent"
+    android:maxWidth="@dimen/hvac_panel_max_width"
+    android:layout_marginBottom="@dimen/hvac_panel_margin_bottom"
+    android:layout_marginStart="@dimen/hvac_panel_margin_start"
+    android:layout_marginEnd="@dimen/hvac_panel_margin_end"
+    android:paddingStart="@dimen/hvac_panel_padding_horizontal"
+    android:paddingEnd="@dimen/hvac_panel_padding_horizontal"
     android:background="@drawable/hvac_background">
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/top_guideline"
@@ -39,11 +45,13 @@
         ID's depend on each OEM's VHAL implementation. -->
     <com.android.systemui.car.hvac.referenceui.BackgroundAdjustingTemperatureControlView
         android:id="@+id/driver_hvac"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="@dimen/hvac_panel_button_dimen"
+        android:layout_height="0dp"
+        android:layout_marginEnd="@dimen/hvac_panel_element_spacing"
         app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="@id/top_guideline"
+        app:layout_constraintBottom_toBottomOf="@id/bottom_guideline"
+        app:layout_constraintRight_toLeftOf="@+id/recycle_air_button"
         systemui:hvacAreaId="49">
         <include layout="@layout/hvac_temperature_bar_overlay"/>
     </com.android.systemui.car.hvac.referenceui.BackgroundAdjustingTemperatureControlView>
@@ -52,6 +60,7 @@
         android:layout_width="@dimen/hvac_panel_button_dimen"
         android:layout_height="@dimen/hvac_panel_group_height"
         android:background="@drawable/hvac_panel_button_bg"
+        android:layout_marginEnd="@dimen/hvac_panel_element_spacing"
         app:layout_constraintTop_toBottomOf="@+id/top_guideline"
         app:layout_constraintLeft_toRightOf="@+id/driver_hvac"
         app:layout_constraintRight_toLeftOf="@+id/fan_control"
@@ -63,30 +72,36 @@
     <LinearLayout
         android:id="@+id/fan_control"
         android:background="@drawable/hvac_panel_button_bg"
-        android:layout_width="@dimen/hvac_fan_speed_bar_width"
+        android:layout_width="0dp"
         android:layout_height="@dimen/hvac_panel_group_height"
+        android:padding="@dimen/hvac_fan_control_padding"
+        android:layout_marginEnd="@dimen/hvac_panel_element_spacing"
         app:layout_constraintTop_toBottomOf="@+id/top_guideline"
         app:layout_constraintLeft_toRightOf="@+id/recycle_air_button"
         app:layout_constraintRight_toLeftOf="@+id/ac_button"
         android:layout_centerVertical="true"
         android:layout_centerHorizontal="true"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:addStatesFromChildren="true">
         <com.android.systemui.car.hvac.referenceui.FanSpeedBar
-            android:layout_weight="1"
             android:layout_width="match_parent"
-            android:layout_height="0dp"/>
-        <com.android.systemui.car.hvac.referenceui.FanDirectionButtons
-            android:layout_weight="1"
+            android:layout_height="@dimen/hvac_fan_speed_bar_height"
+            android:addStatesFromChildren="true"/>
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_height="@dimen/hvac_panel_button_dimen"
+            android:layout_marginTop="@dimen/hvac_fan_control_between_spacing"
             android:orientation="horizontal"
-            android:layoutDirection="ltr"/>
+            android:layoutDirection="ltr">
+            <include layout="@layout/fan_direction" />
+        </LinearLayout>
     </LinearLayout>
     <com.android.systemui.car.hvac.toggle.HvacBooleanToggleButton
         android:id="@+id/ac_button"
         android:layout_width="@dimen/hvac_panel_button_dimen"
         android:layout_height="@dimen/hvac_panel_group_height"
         android:background="@drawable/hvac_panel_button_bg"
+        android:layout_marginEnd="@dimen/hvac_panel_element_spacing"
         app:layout_constraintTop_toBottomOf="@+id/top_guideline"
         app:layout_constraintLeft_toRightOf="@+id/fan_control"
         app:layout_constraintRight_toLeftOf="@+id/passenger_hvac"
@@ -97,17 +112,18 @@
         systemui:hvacToggleOffButtonDrawable="@drawable/ic_ac_off"/>
     <com.android.systemui.car.hvac.referenceui.BackgroundAdjustingTemperatureControlView
         android:id="@+id/passenger_hvac"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="@dimen/hvac_panel_button_dimen"
+        android:layout_height="0dp"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="@id/top_guideline"
+        app:layout_constraintBottom_toBottomOf="@id/bottom_guideline"
+        app:layout_constraintLeft_toRightOf="@+id/ac_button"
         systemui:hvacAreaId="68">
         <include layout="@layout/hvac_temperature_bar_overlay"/>
     </com.android.systemui.car.hvac.referenceui.BackgroundAdjustingTemperatureControlView>
     <com.android.systemui.car.hvac.SeatTemperatureLevelButton
         android:id="@+id/seat_heat_level_button_left"
-        android:background="@drawable/hvac_panel_button_bg"
+        android:background="@drawable/hvac_seat_heater_button_bg"
         style="@style/HvacButton"
         app:layout_constraintLeft_toRightOf="@+id/driver_hvac"
         app:layout_constraintRight_toLeftOf="@+id/fan_control"
@@ -120,6 +136,7 @@
         android:background="@drawable/hvac_panel_button_bg"
         android:scaleType="center"
         style="@style/HvacButton"
+        android:layout_marginEnd="@dimen/hvac_button_margin_end"
         app:layout_constraintHorizontal_chainStyle="packed"
         app:layout_constraintLeft_toRightOf="@+id/seat_heat_level_button_left"
         app:layout_constraintRight_toLeftOf="@+id/defroster_button"
@@ -132,6 +149,7 @@
         android:id="@+id/defroster_button"
         android:background="@drawable/hvac_panel_button_bg"
         style="@style/HvacButton"
+        android:layout_marginEnd="@dimen/hvac_button_margin_end"
         app:layout_constraintLeft_toRightOf="@+id/ac_master_switch"
         app:layout_constraintRight_toLeftOf="@+id/auto_button"
         app:layout_constraintBottom_toBottomOf="@+id/bottom_guideline"
@@ -147,6 +165,7 @@
         android:scaleType="center"
         android:layout_gravity="center"
         style="@style/HvacButton"
+        android:layout_marginEnd="@dimen/hvac_button_margin_end"
         app:layout_constraintLeft_toRightOf="@+id/defroster_button"
         app:layout_constraintRight_toLeftOf="@+id/rear_defroster_button"
         app:layout_constraintBottom_toBottomOf="@+id/bottom_guideline"
@@ -165,14 +184,14 @@
         systemui:hvacToggleOffButtonDrawable="@drawable/ic_rear_defroster_off"/>
     <com.android.systemui.car.hvac.SeatTemperatureLevelButton
         android:id="@+id/seat_heat_level_button_right"
-        android:background="@drawable/hvac_panel_button_bg"
+        android:background="@drawable/hvac_seat_heater_button_bg"
         style="@style/HvacButton"
         app:layout_constraintRight_toLeftOf="@+id/passenger_hvac"
         app:layout_constraintLeft_toRightOf="@+id/fan_control"
         app:layout_constraintBottom_toBottomOf="@+id/bottom_guideline"
         systemui:hvacAreaId="4"
         systemui:seatTemperatureType="heating"
-        systemui:seatTemperatureIconDrawableList="@array/hvac_heated_seat_default_icons"/>
+        systemui:seatTemperatureIconDrawableList="@array/hvac_heated_seat_right_icons"/>
 
     <FrameLayout
         android:id="@+id/handle_bar"

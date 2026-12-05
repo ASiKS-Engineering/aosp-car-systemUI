@@ -49,8 +49,8 @@ import com.android.wm.shell.animation.FlingAnimationUtils;
 import javax.inject.Inject;
 
 @SysUISingleton
-public class HvacPanelOverlayViewController extends OverlayPanelViewController implements
-        ConfigurationController.ConfigurationListener {
+public class HvacPanelOverlayViewController extends OverlayPanelViewController
+        implements ConfigurationController.ConfigurationListener {
     private static final boolean DEBUG = Build.IS_ENG || Build.IS_USERDEBUG;
     private static final String TAG = HvacPanelOverlayViewController.class.getName();
 
@@ -61,21 +61,27 @@ public class HvacPanelOverlayViewController extends OverlayPanelViewController i
     private final float mFullyOpenDimAmount;
     private final int mAutoDismissDurationMs;
     private float mCurrentDimAmount = 0f;
-    @Nullable
-    private Animator mOpenAnimator;
-    @Nullable
-    private Animator mCloseAnimator;
+    @Nullable private Animator mOpenAnimator;
+    @Nullable private Animator mCloseAnimator;
 
     private HvacPanelView mHvacPanelView;
 
-    private final Runnable mAutoDismiss = () -> {
-        if (isPanelExpanded()) {
-            toggle();
-        }
+    private final Configuration mLastConfiguration = new Configuration();
+    private static final int DEBOUNCE_DELAY_MS = 100;
+    private final Runnable mReloadRunnable = () -> {
+        reinflatePanel();
     };
 
+    private final Runnable mAutoDismiss =
+            () -> {
+                if (isPanelExpanded()) {
+                    toggle();
+                }
+            };
+
     @Inject
-    public HvacPanelOverlayViewController(Context context,
+    public HvacPanelOverlayViewController(
+            Context context,
             @Main Resources resources,
             @Main Handler handler,
             HvacController hvacController,
@@ -83,13 +89,18 @@ public class HvacPanelOverlayViewController extends OverlayPanelViewController i
             FlingAnimationUtils.Builder flingAnimationUtilsBuilder,
             CarDeviceProvisionedController carDeviceProvisionedController,
             ConfigurationController configurationController) {
-        super(context, resources, overlayViewGlobalStateController,
-                flingAnimationUtilsBuilder, carDeviceProvisionedController);
+        super(
+                context,
+                resources,
+                overlayViewGlobalStateController,
+                flingAnimationUtilsBuilder,
+                carDeviceProvisionedController);
         mContext = context;
         mResources = resources;
         mHandler = handler;
         mHvacController = hvacController;
         configurationController.addCallback(this);
+        mLastConfiguration.setTo(mContext.getResources().getConfiguration());
         mFullyOpenDimAmount = mResources.getFloat(R.fraction.hvac_overlay_window_dim_amount);
         mAutoDismissDurationMs = mResources.getInteger(R.integer.config_hvacAutoDismissDurationMs);
     }
@@ -104,10 +115,12 @@ public class HvacPanelOverlayViewController extends OverlayPanelViewController i
         if (isInflated()) return mLayout;
 
         LayoutInflater inflater = LayoutInflater.from(mContext);
-        mLayout = inflater.inflate(R.layout.hvac_panel_container, /* root= */ null,
-                /* attachToRoot= */ false);
+        mLayout =
+                inflater.inflate(
+                        R.layout.hvac_panel_container, /* root= */ null, /* attachToRoot= */ false);
 
-        View closeButton = mLayout.findViewById(R.id.hvac_panel_close_button);
+        View closeButton =
+                mLayout.findViewById(com.android.systemui.car.hvac.ui.R.id.hvac_panel_close_button);
         if (closeButton != null) {
             closeButton.setOnClickListener(v -> dismissHvacPanel());
         }
@@ -115,20 +128,22 @@ public class HvacPanelOverlayViewController extends OverlayPanelViewController i
         mHvacPanelView = mLayout.findViewById(R.id.hvac_panel);
         mHvacController.registerHvacViews(mHvacPanelView);
 
-        mHvacPanelView.setKeyEventHandler((event) -> {
-            if (event.getKeyCode() != KeyEvent.KEYCODE_BACK) {
-                return false;
-            }
+        mHvacPanelView.setKeyEventHandler(
+                (event) -> {
+                    if (event.getKeyCode() != KeyEvent.KEYCODE_BACK) {
+                        return false;
+                    }
 
-            if (event.getAction() == KeyEvent.ACTION_UP && isPanelExpanded()) {
-                dismissHvacPanel();
-            }
-            return true;
-        });
+                    if (event.getAction() == KeyEvent.ACTION_UP && isPanelExpanded()) {
+                        dismissHvacPanel();
+                    }
+                    return true;
+                });
 
-        mHvacPanelView.setMotionEventHandler((event -> {
-            setAutoDismissTimeout();
-        }));
+        mHvacPanelView.setMotionEventHandler(
+                (event -> {
+                    setAutoDismissTimeout();
+                }));
 
         loadCustomAnimators();
         setUpHandleBar();
@@ -231,7 +246,8 @@ public class HvacPanelOverlayViewController extends OverlayPanelViewController i
         }
         Rect outBounds = new Rect();
         mHvacPanelView.getBoundsInWindow(outBounds, /* clipToParent= */ true);
-        if (isPanelExpanded() && (event.getAction() == MotionEvent.ACTION_UP)
+        if (isPanelExpanded()
+                && (event.getAction() == MotionEvent.ACTION_UP)
                 && isTouchOutside(outBounds, event.getX(), event.getY())) {
             dismissHvacPanel();
         }
@@ -305,6 +321,19 @@ public class HvacPanelOverlayViewController extends OverlayPanelViewController i
 
     @Override
     public void onConfigChanged(Configuration newConfig) {
+        int diff = mLastConfiguration.diff(newConfig);
+        mLastConfiguration.setTo(newConfig);
+
+        if (diff == android.content.pm.ActivityInfo.CONFIG_ASSETS_PATHS) {
+            mHandler.removeCallbacks(mReloadRunnable);
+            mHandler.postDelayed(mReloadRunnable, DEBOUNCE_DELAY_MS);
+        } else if (diff != 0) {
+            mHandler.removeCallbacks(mReloadRunnable);
+            reinflatePanel();
+        }
+    }
+
+    private void reinflatePanel() {
         if (getLayout() == null) return;
         mHvacPanelView = getLayout().findViewById(R.id.hvac_panel);
         if (mHvacPanelView == null) return;
@@ -313,15 +342,18 @@ public class HvacPanelOverlayViewController extends OverlayPanelViewController i
         // cache properties of {@link HvacPanelView}
         int inflatedId = mHvacPanelView.getId();
         ViewGroup.LayoutParams layoutParams = mHvacPanelView.getLayoutParams();
-        HvacPanelView.KeyEventHandler hvacKeyEventHandler = mHvacPanelView
-                .getKeyEventHandler();
+        HvacPanelView.KeyEventHandler hvacKeyEventHandler = mHvacPanelView.getKeyEventHandler();
         int indexOfView = hvacViewGroupParent.indexOfChild(mHvacPanelView);
 
         // remove {@link HvacPanelView} from its parent and reinflate it
         hvacViewGroupParent.removeView(mHvacPanelView);
-        HvacPanelView newHvacPanelView = (HvacPanelView) LayoutInflater.from(mContext).inflate(
-                R.layout.hvac_panel, /* root= */ hvacViewGroupParent,
-                /* attachToRoot= */ false);
+        HvacPanelView newHvacPanelView =
+                (HvacPanelView)
+                        LayoutInflater.from(mContext)
+                                .inflate(
+                                        R.layout.hvac_panel,
+                                        /* root= */ hvacViewGroupParent,
+                                        /* attachToRoot= */ false);
         hvacViewGroupParent.addView(newHvacPanelView, indexOfView);
         mHvacPanelView = newHvacPanelView;
 

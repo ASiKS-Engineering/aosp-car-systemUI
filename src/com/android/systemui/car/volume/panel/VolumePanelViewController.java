@@ -251,7 +251,7 @@ public class VolumePanelViewController extends OverlayPanelViewController {
         mValueText.setText(muted ? "0" : String.valueOf(volume));
 
         boolean call = mStream == AudioManager.STREAM_VOICE_CALL;
-        mStreamIcon.setImageResource(call ? R.drawable.car_ic_phone_volume
+        mStreamIcon.setImageResource(call ? R.drawable.volume_panel_ic_phone
                 : R.drawable.volume_panel_ic_music);
         mMuteButton.setImageResource(muted ? R.drawable.volume_panel_ic_volume_off
                 : R.drawable.volume_panel_ic_volume_on);

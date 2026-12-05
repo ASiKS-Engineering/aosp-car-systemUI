@@ -32,7 +32,7 @@ import androidx.test.filters.SmallTest;
 
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.shared.R;
+import com.android.systemui.car.keyguard.R;
 
 import org.junit.Before;
 import org.junit.Test;

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="already_logged_in_message" msgid="139621204720355711">"ਜਾਰੀ ਰੱਖਣ ਲਈ, <xliff:g id="USER_NAME">%1$s</xliff:g> ਨੂੰ <xliff:g id="SEAT_LOCATION">%2$s</xliff:g> ਦੀ ਸਕ੍ਰੀਨ ਤੋਂ ਸਾਈਨ-ਆਊਟ ਕਰਨਾ ਪਵੇਗਾ"</string>
+    <string name="car_guest" msgid="4635840040153331584">"ਮਹਿਮਾਨ"</string>
+    <string name="confirm_add_user_title" msgid="126203645146447831">"ਕੀ ਨਵਾਂ ਪ੍ਰੋਫਾਈਲ ਸ਼ਾਮਲ ਕਰਨਾ ਹੈ?"</string>
+    <string name="create_user_failed_message" msgid="1614549012525439951">"ਨਵਾਂ ਪ੍ਰੋਫਾਈਲ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"</string>
+    <string name="guest_creation_failed_message" msgid="2570476199126413293">"ਮਹਿਮਾਨ ਪ੍ਰੋਫਾਈਲ ਬਣਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"</string>
+    <string name="header_bar_text_in_logged_out_state" msgid="2627053240395897715">"ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਪ੍ਰੋਫਾਈਲ ਚੁਣੋ"</string>
+    <string name="logged_in_text" msgid="2189594641489016346">"ਸਾਈਨ-ਇਨ ਕੀਤਾ ਗਿਆ"</string>
+    <string name="max_user_limit_reached_message" msgid="8770660461166576772">"ਤੁਸੀਂ <xliff:g id="USER_LIMIT">%d</xliff:g> ਪ੍ਰੋਫਾਈਲਾਂ ਤੱਕ ਸ਼ਾਮਲ ਕਰ ਸਕਦੇ ਹੋ"</string>
+    <string name="max_user_limit_reached_title" msgid="925207936150369215"></string>
+    <string name="prefix_logged_in_info_for_other_seat" msgid="6529412496060636200">"<xliff:g id="SEAT_LOCATION">%s</xliff:g> ਦੀ ਸਕ੍ਰੀਨ \'ਤੇ ਸਾਈਨ-ਇਨ ਕੀਤਾ ਗਿਆ"</string>
+    <string name="seat_center_side" msgid="4815038530809583853">"ਵਿਚਕਾਰ"</string>
+    <string name="seat_driver" msgid="2584362015378447062">"ਡਰਾਈਵਰ"</string>
+    <string name="seat_front" msgid="4413294558396010925">"ਅਗਲਾ"</string>
+    <string name="seat_left_side" msgid="3865741580317488713">"ਖੱਬਾ"</string>
+    <string name="seat_rear" msgid="4310950457376234319">"ਪਿਛਲਾ"</string>
+    <string name="seat_right_side" msgid="5454117240481840993">"ਸੱਜਾ"</string>
+    <string name="stopping_user_text" msgid="8898586848805908901">"ਸਾਈਨ-ਆਊਟ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…"</string>
+    <string name="unavailable_secure_user_text" msgid="3367118167744233791">"ਫ਼ਿਲਹਾਲ ਵਰਤੋਂਕਾਰ ਉਪਲਬਧ ਨਹੀਂ"</string>
+    <string name="user_adding_message" msgid="7512878421889325139">"ਨਵਾਂ ਪ੍ਰੋਫਾਈਲ ਸ਼ਾਮਲ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…"</string>
+    <string name="user_switching_message" msgid="3181261561746705991">"ਪ੍ਰੋਫਾਈਲ ਨੂੰ ਸਵਿੱਚ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…"</string>
+    <string name="wait_for_until_stopped_message" msgid="5704921618683486692">"<xliff:g id="USER_NAME">%s</xliff:g> ਨੂੰ ਸਾਈਨ-ਆਊਟ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"</string>
+</resources>

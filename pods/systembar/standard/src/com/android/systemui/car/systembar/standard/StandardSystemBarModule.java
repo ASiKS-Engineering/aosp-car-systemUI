@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.standard;
 
+
 import com.android.systemui.car.systembar.SystemBarConstants;
 import com.android.systemui.car.systembar.base.CarSystemBarViewControllerFactory;
 import com.android.systemui.car.systembar.base.CarSystemBarViewControllerImpl;
@@ -65,8 +66,7 @@ public abstract class StandardSystemBarModule {
     @StringKey(SystemBarConstants.TOP_BAR_NAME)
     static CarSystemBarViewSupplier bindTopCarSystemBarViewSupplier() {
         return new CarSystemBarViewSupplierUsingLayout(
-                R.layout.car_top_system_bar,
-                R.layout.car_top_system_bar_unprovisioned);
+                R.layout.car_top_system_bar, R.layout.car_top_system_bar_unprovisioned);
     }
 
     @Provides
@@ -74,8 +74,7 @@ public abstract class StandardSystemBarModule {
     @StringKey(SystemBarConstants.TOP_BAR_NAME)
     static CarSystemBarWindowSupplier bindTopCarSystemBarWindowSupplier() {
         return new CarSystemBarWindowSupplierUsingLayout(
-                com.android.systemui.res.R.layout.navigation_bar_window,
-                R.id.car_top_bar_window);
+                com.android.systemui.res.R.layout.navigation_bar_window, R.id.car_top_bar_window);
     }
 
     @Provides
@@ -83,8 +82,7 @@ public abstract class StandardSystemBarModule {
     @StringKey(SystemBarConstants.LEFT_BAR_NAME)
     static CarSystemBarViewSupplier bindLeftCarSystemBarViewSupplier() {
         return new CarSystemBarViewSupplierUsingLayout(
-                R.layout.car_left_system_bar,
-                R.layout.car_left_system_bar_unprovisioned);
+                R.layout.car_left_system_bar, R.layout.car_left_system_bar_unprovisioned);
     }
 
     @Provides
@@ -92,8 +90,7 @@ public abstract class StandardSystemBarModule {
     @StringKey(SystemBarConstants.LEFT_BAR_NAME)
     static CarSystemBarWindowSupplier bindLeftCarSystemBarWindowSupplier() {
         return new CarSystemBarWindowSupplierUsingLayout(
-                com.android.systemui.res.R.layout.navigation_bar_window,
-                R.id.car_left_bar_window);
+                com.android.systemui.res.R.layout.navigation_bar_window, R.id.car_left_bar_window);
     }
 
     @Provides
@@ -101,8 +98,7 @@ public abstract class StandardSystemBarModule {
     @StringKey(SystemBarConstants.RIGHT_BAR_NAME)
     static CarSystemBarViewSupplier bindRightCarSystemBarViewSupplier() {
         return new CarSystemBarViewSupplierUsingLayout(
-                R.layout.car_right_system_bar,
-                R.layout.car_right_system_bar_unprovisioned);
+                R.layout.car_right_system_bar, R.layout.car_right_system_bar_unprovisioned);
     }
 
     @Provides
@@ -110,8 +106,7 @@ public abstract class StandardSystemBarModule {
     @StringKey(SystemBarConstants.RIGHT_BAR_NAME)
     static CarSystemBarWindowSupplier bindRightCarSystemBarWindowSupplier() {
         return new CarSystemBarWindowSupplierUsingLayout(
-                com.android.systemui.res.R.layout.navigation_bar_window,
-                R.id.car_right_bar_window);
+                com.android.systemui.res.R.layout.navigation_bar_window, R.id.car_right_bar_window);
     }
 
     @Provides
@@ -119,8 +114,7 @@ public abstract class StandardSystemBarModule {
     @StringKey(SystemBarConstants.BOTTOM_BAR_NAME)
     static CarSystemBarViewSupplier bindBottomCarSystemBarViewSupplier() {
         return new CarSystemBarViewSupplierUsingLayout(
-                R.layout.car_bottom_system_bar,
-                R.layout.car_bottom_system_bar_unprovisioned);
+                R.layout.car_bottom_system_bar, R.layout.car_bottom_system_bar_unprovisioned);
     }
 
     @Provides

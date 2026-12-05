@@ -16,8 +16,9 @@
 
 package com.android.systemui
 
+import com.android.systemui.decor.dagger.SystemDecorationsSubcomponent
 import dagger.Module
 
 /** Module providing Car specific dependencies that should be per-display. */
-@Module
+@Module(subcomponents = [SystemDecorationsSubcomponent::class])
 interface PerDisplayCarSystemUIModule

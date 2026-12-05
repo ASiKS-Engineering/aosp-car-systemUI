@@ -146,8 +146,9 @@ public class MediaSessionHelper extends MediaController.Callback {
     private List<String> getActiveMediaNotificationPackages() {
         try {
             List<StatusBarNotification> activeNotifications = List.of(
-                    mINotificationManager.getActiveNotificationsWithAttribution(
-                            mContext.getPackageName(), /* callingAttributionTag= */ null
+                    mINotificationManager.getActiveNotificationsWithAttributionForUser(
+                            mContext.getPackageName(), /* callingAttributionTag= */ null,
+                            mUserHandle.getIdentifier()
                     ));
 
             List<String> packageNames = new ArrayList<>();

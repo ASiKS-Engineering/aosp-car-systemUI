@@ -19,4 +19,7 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="fan_speed_max" msgid="4181944155856195034">"최대"</string>
     <string name="fan_speed_off" msgid="4353572564639757869">"꺼짐"</string>
+    <string name="hvac_off" msgid="1571133307240895868">"사용 안함"</string>
+    <string name="hvac_decrease_button_label" msgid="2334360773334432170">"온도 내리기"</string>
+    <string name="hvac_increase_button_label" msgid="1233311667449674510">"온도 올리기"</string>
 </resources>

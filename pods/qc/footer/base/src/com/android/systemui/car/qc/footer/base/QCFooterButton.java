@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.qc.footer.base;
 
+
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.TypedArray;
@@ -33,9 +34,9 @@ import java.net.URISyntaxException;
 /**
  * Footer button for quick control panels.
  *
- * Allows for an intent action to be specified via the {@link R.styleable.QCFooterButton_intent}
- * attribute and for enabled state to be set according to driving mode via the
- * {@link R.styleable.QCFooterButton_disableWhileDriving} attribute.
+ * <p>Allows for an intent action to be specified via the {@link R.styleable.QCFooterButton_intent}
+ * attribute and for enabled state to be set according to driving mode via the {@link
+ * R.styleable.QCFooterButton_disableWhileDriving} attribute.
  */
 public class QCFooterButton extends Button implements CarSystemBarElement {
     private final Class<?> mElementControllerClassAttr;
@@ -62,22 +63,21 @@ public class QCFooterButton extends Button implements CarSystemBarElement {
         mElementControllerClassAttr =
                 CarSystemBarElementResolver.getElementControllerClassFromAttributes(context, attrs);
         mSystemBarDisableFlags =
-                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(
+                        context, attrs);
         mSystemBarDisable2Flags =
-                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(
+                        context, attrs);
         mDisableForLockTaskModeLocked =
-                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(
+                        context, attrs);
         if (attrs == null) {
             mIntent = null;
             mDisableWhileDriving = false;
             return;
         }
 
-        TypedArray typedArray = context.obtainStyledAttributes(attrs,
-                R.styleable.QCFooterButton);
+        TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.QCFooterButton);
         String intentString = typedArray.getString(R.styleable.QCFooterButton_intent);
         if (intentString != null) {
             try {
@@ -89,8 +89,9 @@ public class QCFooterButton extends Button implements CarSystemBarElement {
             mIntent = null;
         }
 
-        mDisableWhileDriving = typedArray.getBoolean(
-                R.styleable.QCFooterButton_disableWhileDriving, /* defValue= */ false);
+        mDisableWhileDriving =
+                typedArray.getBoolean(
+                        R.styleable.QCFooterButton_disableWhileDriving, /* defValue= */ false);
     }
 
     @Nullable

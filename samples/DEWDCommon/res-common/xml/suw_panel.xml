@@ -27,11 +27,22 @@
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
     </Variant>
+    <Variant id="@+id/opened_authenticated" parent="@id/opened"/>
+    <Variant id="@+id/closed_authenticated" parent="@id/closed"/>
 
     <Transitions>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=suw_panel" toVariant="@id/opened"/>
-        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=suw_panel" toVariant="@id/closed"/>
-        <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/opened"/>
-        <Transition onEvent="_System_ExitSuwEvent" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=suw_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=suw_panel" fromVariant="@id/closed_authenticated" toVariant="@id/opened_authenticated"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=suw_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=suw_panel" fromVariant="@id/opened_authenticated" toVariant="@id/closed_authenticated"/>
+        <Transition onEvent="_System_EnterSuwEvent" fromVariant="@id/closed" toVariant="@id/opened"/>
+        <Transition onEvent="_System_EnterSuwEvent" fromVariant="@id/closed_authenticated" toVariant="@id/opened_authenticated"/>
+        <Transition onEvent="_System_ExitSuwEvent" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_ExitSuwEvent" fromVariant="@id/opened_authenticated" toVariant="@id/closed_authenticated"/>
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/opened_authenticated" toVariant="@id/closed_authenticated"/>
+
+        <Transition onEvent="_System_BeforeUserSwitch" toVariant="@id/closed"/>
+        <Transition onEvent="_System_UserAuthenticated" fromVariant="@id/opened" toVariant="@id/opened_authenticated"/>
+        <Transition onEvent="_System_UserAuthenticated" fromVariant="@id/closed" toVariant="@id/closed_authenticated"/>
     </Transitions>
 </TaskPanel>

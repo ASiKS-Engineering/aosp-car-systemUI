@@ -15,7 +15,7 @@
   ~ limitations under the License.
   -->
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
-    <array name="window_states" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">
+    <array name="window_states">
         <item>@xml/app_drawer_panel</item>
         <item>@xml/app_grip_bar_panel</item>
         <item>@xml/app_grid_panel</item>
@@ -36,21 +36,4 @@
         <item>@xml/camera_panel</item>
     </array>
 
-    <array name="window_states">
-        <item>@xml/app_drawer_panel</item>
-        <item>@xml/app_grip_bar_panel</item>
-        <item>@xml/app_grid_panel</item>
-        <item>@xml/app_grid_grip_bar_panel</item>
-        <item>@xml/background_map_panel</item>
-        <item>@xml/assistant_panel</item>
-        <item>@xml/widget_bar_panel</item>
-        <item>@xml/calm_mode_panel</item>
-        <item>@xml/suw_panel</item>
-        <item>@xml/unreactive_panel</item>
-        <item>@xml/app_styled_view_panel</item>
-        <item>@xml/app_styled_view_scrim</item>
-        <item>@xml/app_styled_view_background</item>
-        <item>@xml/projected_panel</item>
-        <item>@xml/camera_panel</item>
-    </array>
 </resources>

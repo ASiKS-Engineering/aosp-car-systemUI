@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.panel;
 
+
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
@@ -33,8 +34,8 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementFlags;
 import com.android.systemui.car.flexibleui.CarSystemBarElementResolver;
 
 /** Custom view that provides the layout and attributes for creating system bar panels. */
-public class CarSystemBarPanelButtonView extends LinearLayout implements CarSystemBarElement,
-        PanelContentProvider {
+public class CarSystemBarPanelButtonView extends LinearLayout
+        implements CarSystemBarElement, PanelContentProvider {
     static final int INVALID_RESOURCE_ID = -1;
 
     private Class<?> mElementControllerClassAttr;
@@ -42,10 +43,8 @@ public class CarSystemBarPanelButtonView extends LinearLayout implements CarSyst
     private int mSystemBarDisable2Flags;
     private boolean mDisableForLockTaskModeLocked;
 
-    @LayoutRes
-    private int mPanelLayoutRes;
-    @DimenRes
-    private int mPanelWidthRes;
+    @LayoutRes private int mPanelLayoutRes;
+    @DimenRes private int mPanelWidthRes;
     private int mXOffset;
     private int mYOffset;
     private int mGravity;
@@ -63,14 +62,14 @@ public class CarSystemBarPanelButtonView extends LinearLayout implements CarSyst
         init(context, attrs);
     }
 
-    public CarSystemBarPanelButtonView(Context context, @Nullable AttributeSet attrs,
-            int defStyleAttr) {
+    public CarSystemBarPanelButtonView(
+            Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         init(context, attrs);
     }
 
-    public CarSystemBarPanelButtonView(Context context, AttributeSet attrs, int defStyleAttr,
-            int defStyleRes) {
+    public CarSystemBarPanelButtonView(
+            Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
         init(context, attrs);
     }
@@ -79,35 +78,46 @@ public class CarSystemBarPanelButtonView extends LinearLayout implements CarSyst
         mElementControllerClassAttr =
                 CarSystemBarElementResolver.getElementControllerClassFromAttributes(context, attrs);
         mSystemBarDisableFlags =
-                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(
+                        context, attrs);
         mSystemBarDisable2Flags =
-                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(
+                        context, attrs);
         mDisableForLockTaskModeLocked =
-                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(
+                        context, attrs);
 
-        TypedArray typedArray = context.obtainStyledAttributes(attrs,
-                R.styleable.CarSystemBarPanelButtonView);
-        mPanelLayoutRes = typedArray.getResourceId(
-                R.styleable.CarSystemBarPanelButtonView_panelLayoutRes,
-                INVALID_RESOURCE_ID);
-        mPanelWidthRes = typedArray.getResourceId(
-                R.styleable.CarSystemBarPanelButtonView_panelWidthRes,
-                R.dimen.car_status_icon_panel_default_width);
-        mXOffset = typedArray
-                .getDimensionPixelSize(R.styleable.CarSystemBarPanelButtonView_xOffset, 0);
-        mYOffset = typedArray
-                .getDimensionPixelSize(R.styleable.CarSystemBarPanelButtonView_yOffset, 0);
-        mGravity = typedArray.getInteger(R.styleable.CarSystemBarPanelButtonView_gravity,
-                Gravity.TOP | Gravity.START);
-        mDisabledWhileDriving = typedArray.getBoolean(
-                R.styleable.CarSystemBarPanelButtonView_disabledWhileDriving, false);
-        mDisabledWhileUnprovisioned = typedArray.getBoolean(
-                R.styleable.CarSystemBarPanelButtonView_disabledWhileUnprovisioned, false);
-        mShowAsDropDown = typedArray.getBoolean(
-                R.styleable.CarSystemBarPanelButtonView_showAsDropDown, true);
+        TypedArray typedArray =
+                context.obtainStyledAttributes(
+                        attrs,
+                        com.android.systemui.car.systembar.panel.R.styleable
+                                .CarSystemBarPanelButtonView);
+        mPanelLayoutRes =
+                typedArray.getResourceId(
+                        R.styleable.CarSystemBarPanelButtonView_panelLayoutRes,
+                        INVALID_RESOURCE_ID);
+        mPanelWidthRes =
+                typedArray.getResourceId(
+                        R.styleable.CarSystemBarPanelButtonView_panelWidthRes,
+                        R.dimen.car_status_icon_panel_default_width);
+        mXOffset =
+                typedArray.getDimensionPixelSize(
+                        R.styleable.CarSystemBarPanelButtonView_xOffset, 0);
+        mYOffset =
+                typedArray.getDimensionPixelSize(
+                        R.styleable.CarSystemBarPanelButtonView_yOffset, 0);
+        mGravity =
+                typedArray.getInteger(
+                        R.styleable.CarSystemBarPanelButtonView_gravity,
+                        Gravity.TOP | Gravity.START);
+        mDisabledWhileDriving =
+                typedArray.getBoolean(
+                        R.styleable.CarSystemBarPanelButtonView_disabledWhileDriving, false);
+        mDisabledWhileUnprovisioned =
+                typedArray.getBoolean(
+                        R.styleable.CarSystemBarPanelButtonView_disabledWhileUnprovisioned, false);
+        mShowAsDropDown =
+                typedArray.getBoolean(R.styleable.CarSystemBarPanelButtonView_showAsDropDown, true);
         typedArray.recycle();
     }
 
@@ -117,8 +127,7 @@ public class CarSystemBarPanelButtonView extends LinearLayout implements CarSyst
         if (mPanelLayoutRes == INVALID_RESOURCE_ID) {
             return null;
         }
-        return (ViewGroup) LayoutInflater.from(context)
-                .inflate(mPanelLayoutRes, /* root= */ null);
+        return (ViewGroup) LayoutInflater.from(context).inflate(mPanelLayoutRes, /* root= */ null);
     }
 
     @Override

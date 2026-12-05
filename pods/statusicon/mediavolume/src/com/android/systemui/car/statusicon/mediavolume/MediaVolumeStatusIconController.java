@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.statusicon.mediavolume;
 
+
 import static android.car.media.CarAudioManager.INVALID_AUDIO_ZONE;
 import static android.car.media.CarAudioManager.PRIMARY_AUDIO_ZONE;
 import static android.media.AudioAttributes.USAGE_MEDIA;
@@ -42,9 +43,7 @@ import dagger.assisted.Assisted;
 import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
-/**
- * A controller for media volume status icon in the QC entry point area.
- */
+/** A controller for media volume status icon in the QC entry point area. */
 public class MediaVolumeStatusIconController extends StatusIconViewController {
 
     private final Context mContext;
@@ -59,12 +58,13 @@ public class MediaVolumeStatusIconController extends StatusIconViewController {
     private int mGroupId;
     private int mZoneId;
 
-    private final UserTracker.Callback mUserTrackerCallback = new UserTracker.Callback() {
-        @Override
-        public void onUserChanged(int newUser, Context userContext) {
-            updateStatus(mZoneId, mGroupId);
-        }
-    };
+    private final UserTracker.Callback mUserTrackerCallback =
+            new UserTracker.Callback() {
+                @Override
+                public void onUserChanged(int newUser, Context userContext) {
+                    updateStatus(mZoneId, mGroupId);
+                }
+            };
 
     private final CarServiceProvider.CarServiceOnConnectedListener mCarOnConnectedListener =
             new CarServiceProvider.CarServiceOnConnectedListener() {
@@ -72,15 +72,15 @@ public class MediaVolumeStatusIconController extends StatusIconViewController {
                 public void onConnected(Car car) {
                     CarOccupantZoneManager.OccupantZoneInfo occupantZoneInfo = null;
                     CarOccupantZoneManager carOccupantZoneManager =
-                            (CarOccupantZoneManager) car.getCarManager(
-                                    Car.CAR_OCCUPANT_ZONE_SERVICE);
+                            (CarOccupantZoneManager)
+                                    car.getCarManager(Car.CAR_OCCUPANT_ZONE_SERVICE);
                     if (carOccupantZoneManager != null) {
                         occupantZoneInfo = carOccupantZoneManager.getMyOccupantZone();
                     }
                     mZoneId = PRIMARY_AUDIO_ZONE;
                     if (occupantZoneInfo != null) {
-                        int occupantAudioId = carOccupantZoneManager
-                                .getAudioZoneIdForOccupant(occupantZoneInfo);
+                        int occupantAudioId =
+                                carOccupantZoneManager.getAudioZoneIdForOccupant(occupantZoneInfo);
                         if (occupantAudioId != INVALID_AUDIO_ZONE) {
                             mZoneId = occupantAudioId;
                         }
@@ -115,9 +115,8 @@ public class MediaVolumeStatusIconController extends StatusIconViewController {
     }
 
     @AssistedFactory
-    public interface Factory extends
-            StatusIconViewController.Factory<MediaVolumeStatusIconController> {
-    }
+    public interface Factory
+            extends StatusIconViewController.Factory<MediaVolumeStatusIconController> {}
 
     @Override
     protected void onViewAttached() {
@@ -149,14 +148,17 @@ public class MediaVolumeStatusIconController extends StatusIconViewController {
         if (mCarAudioManager != null) {
             int currentMediaVolumeLevel = mCarAudioManager.getGroupVolume(mZoneId, mGroupId);
             if (currentMediaVolumeLevel == mMinMediaVolume) {
-                mMediaVolumeStatusIconDrawable = mResources.getDrawable(
-                        R.drawable.car_ic_media_volume_off, mContext.getTheme());
+                mMediaVolumeStatusIconDrawable =
+                        mResources.getDrawable(
+                                R.drawable.car_ic_media_volume_off, mContext.getTheme());
             } else if (currentMediaVolumeLevel <= (mMaxMediaVolume / 2)) {
-                mMediaVolumeStatusIconDrawable = mResources.getDrawable(
-                        R.drawable.car_ic_media_volume_down, mContext.getTheme());
+                mMediaVolumeStatusIconDrawable =
+                        mResources.getDrawable(
+                                R.drawable.car_ic_media_volume_down, mContext.getTheme());
             } else {
-                mMediaVolumeStatusIconDrawable = mResources.getDrawable(
-                        R.drawable.car_ic_media_volume_up, mContext.getTheme());
+                mMediaVolumeStatusIconDrawable =
+                        mResources.getDrawable(
+                                R.drawable.car_ic_media_volume_up, mContext.getTheme());
             }
             updateStatus();
         }
@@ -180,9 +182,7 @@ public class MediaVolumeStatusIconController extends StatusIconViewController {
                 }
             };
 
-    /**
-     * Get the current media volume status icon in the QC entry point area.
-     */
+    /** Get the current media volume status icon in the QC entry point area. */
     @VisibleForTesting
     @Nullable
     Drawable getMediaVolumeStatusIconDrawable() {

@@ -19,7 +19,6 @@ package com.android.systemui.car.systembar.privacy.base
 import android.content.Context
 import android.os.Build
 import android.util.Log
-import com.android.systemui.car.Flags.showMediaProjectionIndicator
 import com.android.systemui.car.flexibleui.CarSystemBarElementController
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController
@@ -62,12 +61,6 @@ public abstract class OngoingActivityPrivacyChipViewController(
     }
 
     private fun setChipVisibility(chipVisible: Boolean) {
-        if (!showMediaProjectionIndicator()) {
-            if (DEBUG) {
-                Log.d(TAG, "ShowMediaProjectionIndicator flag is not enabled.")
-                return
-            }
-        }
         // Since this is launched using a callback thread, its UI based elements need
         // to execute on main executor.
         context.mainExecutor.execute {

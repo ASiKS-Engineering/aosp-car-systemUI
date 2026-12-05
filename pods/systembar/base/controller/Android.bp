@@ -24,10 +24,16 @@ android_library {
         "src/**/*.java",
         "src/**/*.kt",
     ],
+    resource_dirs: ["res"],
     static_libs: [
         "CarSystemUI-Shared",
         "CarSystemUI-FlexibleUI",
+        "CarSystemUI-Keyguard",
         "CarSystemUI-SystemBar-Base-View",
+        "CarSystemUI-Window",
+        "CarSystemUI-Users",
+
+        "CarSystemUI-WM-Base",
     ],
     libs: [
         "android.car",

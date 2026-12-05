@@ -48,7 +48,7 @@ import com.android.internal.annotations.VisibleForTesting;
 import com.android.systemui.car.flexibleui.CarSystemBarElement;
 import com.android.systemui.car.flexibleui.CarSystemBarElementFlags;
 import com.android.systemui.car.flexibleui.CarSystemBarElementResolver;
-import com.android.systemui.car.shared.R;
+import com.android.systemui.car.systembar.base.view.R;
 import com.android.systemui.car.window.OverlayViewController;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.settings.UserTracker;
@@ -59,12 +59,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * CarSystemBarButton is an image button that allows for a bit more configuration at the
- * xml file level. This allows for more control via overlays instead of having to update
- * code.
+ * CarSystemBarButton is an image button that allows for a bit more configuration at the xml file
+ * level. This allows for more control via overlays instead of having to update code.
  */
-public class CarSystemBarButton extends LinearLayout implements
-        OverlayViewController.OverlayViewStateListener, CarSystemBarElement {
+public class CarSystemBarButton extends LinearLayout
+        implements OverlayViewController.OverlayViewStateListener, CarSystemBarElement {
 
     private static final String TAG = "CarSystemBarButton";
     private static final String BUTTON_FILTER_DELIMITER = ";";
@@ -82,28 +81,33 @@ public class CarSystemBarButton extends LinearLayout implements
     private final int mSystemBarDisableFlags;
     private final int mSystemBarDisable2Flags;
     private final boolean mDisableForLockTaskModeLocked;
-    @Nullable
-    private UserTracker mUserTracker;
-    @Nullable
-    private EventDispatcher mEventDispatcher;
+    @Nullable private UserTracker mUserTracker;
+    @Nullable private EventDispatcher mEventDispatcher;
     private ViewGroup mIconContainer;
     private AlphaOptimizedImageView mIcon;
     private AlphaOptimizedImageView mMoreIcon;
     private ImageView mUnseenIcon;
+
     /** The intent to be used while the button is selected. */
     private Intent mSelectedIntent;
+
     /** The intent to be used while the button is unselected. */
     private Intent mUnselectedIntent;
 	/** Optional intent to broadcast before the main click intent. */
 	private Intent mBeforeIntent;	
     private String mLongIntent;
+
     /** The event to be used while the button is selected. */
     private String mSelectedEvent;
+
     /** The event to be used while the button is unselected. */
     private String mUnselectedEvent;
+
     private boolean mBroadcastIntent;
+
     /** Whether to clear the backstack (i.e. put the home activity directly behind) when pressed */
     private boolean mClearBackStack;
+
     private boolean mHasUnseen = false;
     private boolean mSelected = false;
     private boolean mDisabled = false;
@@ -116,14 +120,19 @@ public class CarSystemBarButton extends LinearLayout implements
     private boolean mToggleSelectedState;
     private String[] mPanelNames;
     private final List<ComponentName> mComponentNames = new ArrayList<>();
+
     /** App categories that are to be used with this widget */
     private String[] mButtonCategories;
+
     /** App packages that are allowed to be used with this widget */
     private String[] mButtonPackages;
+
     /** Whether to display more icon beneath the primary icon when the button is selected */
     private boolean mShowMoreWhenSelected = false;
+
     /** Whether to highlight the button if the active application is associated with it */
     private boolean mHighlightWhenSelected = false;
+
     private Runnable mOnClickWhileDisabledRunnable;
 
     public CarSystemBarButton(Context context, AttributeSet attrs) {
@@ -134,22 +143,28 @@ public class CarSystemBarButton extends LinearLayout implements
 
         mContext = context;
         mActivityManager = mContext.getSystemService(ActivityManager.class);
-        View.inflate(mContext, R.layout.car_system_bar_button, /* root= */ this);
+        View.inflate(
+                mContext,
+                com.android.systemui.car.systembar.base.view.R.layout.car_system_bar_button,
+                /* root= */ this);
         // CarSystemBarButton attrs
-        TypedArray typedArray = context.obtainStyledAttributes(attrs,
-                R.styleable.CarSystemBarButton);
+        TypedArray typedArray =
+                context.obtainStyledAttributes(
+                        attrs,
+                        com.android.systemui.car.systembar.base.view.R.styleable
+                                .CarSystemBarButton);
 
         mElementControllerClassAttr =
                 CarSystemBarElementResolver.getElementControllerClassFromAttributes(context, attrs);
         mSystemBarDisableFlags =
-                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(
+                        context, attrs);
         mSystemBarDisable2Flags =
-                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(
+                        context, attrs);
         mDisableForLockTaskModeLocked =
-                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(
+                        context, attrs);
 
         setUpCategories(typedArray);
         setUpIntents(typedArray);
@@ -157,11 +172,8 @@ public class CarSystemBarButton extends LinearLayout implements
         typedArray.recycle();
     }
 
-    /**
-     * Initializer for child classes.
-     */
-    protected void init() {
-    }
+    /** Initializer for child classes. */
+    protected void init() {}
 
     /**
      * @param selected true if should indicate if this is a selected state, false otherwise
@@ -220,9 +232,7 @@ public class CarSystemBarButton extends LinearLayout implements
         mOnClickWhileDisabledRunnable.run();
     }
 
-    /**
-     * Sets the current icon of the default application associated with this button.
-     */
+    /** Sets the current icon of the default application associated with this button. */
     public void setAppIcon(Drawable appIcon) {
         mAppIcon = appIcon;
         updateImage(mIcon);
@@ -282,16 +292,16 @@ public class CarSystemBarButton extends LinearLayout implements
     }
 
     /**
-     * Subclasses should override this method to return the {@link RoleManager} role associated
-     * with this button.
+     * Subclasses should override this method to return the {@link RoleManager} role associated with
+     * this button.
      */
     protected String getRoleName() {
         return null;
     }
 
     /**
-     * @return true if this button should show the icon of the default application for the
-     * role returned by {@link #getRoleName()}.
+     * @return true if this button should show the icon of the default application for the role
+     *     returned by {@link #getRoleName()}.
      */
     protected boolean isDefaultAppIconForRoleEnabled() {
         return mIsDefaultAppIconForRoleEnabled;
@@ -299,7 +309,7 @@ public class CarSystemBarButton extends LinearLayout implements
 
     /**
      * @return The id of the display the button is on or Display.INVALID_DISPLAY if it's not yet on
-     * a display.
+     *     a display.
      */
     protected int getDisplayId() {
         Display display = getDisplay();
@@ -332,7 +342,10 @@ public class CarSystemBarButton extends LinearLayout implements
         return mIcon.getAlpha();
     }
 
-    protected Intent getIntent() {
+    /**
+     * Get the intent to be fired upon button press.
+     */
+    public Intent getIntent() {
         if (mSelected) {
             return mSelectedIntent;
         } else {
@@ -340,7 +353,10 @@ public class CarSystemBarButton extends LinearLayout implements
         }
     }
 
-    protected String getEvent() {
+    /**
+     * Get the event to be fired upon button press.
+     */
+    public String getEvent() {
         if (mSelected) {
             return mSelectedEvent;
         } else {
@@ -349,16 +365,15 @@ public class CarSystemBarButton extends LinearLayout implements
     }
 
     /**
-     * Sets up package, category and component names for the buttons.
-     * These properties can be used to control the selected state of buttons as a group.
+     * Sets up package, category and component names for the buttons. These properties can be used
+     * to control the selected state of buttons as a group.
      */
     protected void setUpCategories(TypedArray typedArray) {
         String categoryString = typedArray.getString(R.styleable.CarSystemBarButton_categories);
         String packageString = typedArray.getString(R.styleable.CarSystemBarButton_packages);
         String componentNameString =
                 typedArray.getString(R.styleable.CarSystemBarButton_componentNames);
-        String panelNamesString =
-                typedArray.getString(R.styleable.CarSystemBarButton_panelNames);
+        String panelNamesString = typedArray.getString(R.styleable.CarSystemBarButton_panelNames);
         if (packageString != null) {
             mButtonPackages = packageString.split(BUTTON_FILTER_DELIMITER);
         }
@@ -379,9 +394,7 @@ public class CarSystemBarButton extends LinearLayout implements
         }
     }
 
-    /**
-     * Sets up intents for click, long touch, and broadcast.
-     */
+    /** Sets up intents for click, long touch, and broadcast. */
     protected void setUpIntents(TypedArray typedArray) {
         String intentString = typedArray.getString(R.styleable.CarSystemBarButton_intent);
         String selectedIntentString =
@@ -401,11 +414,10 @@ public class CarSystemBarButton extends LinearLayout implements
         mSelectedEvent = selectedEventString != null ? selectedEventString : eventString;
         String unselectedEventString =
                 typedArray.getString(R.styleable.CarSystemBarButton_unselectedEvent);
-        mUnselectedEvent =
-                unselectedEventString != null ? unselectedEventString : eventString;
+        mUnselectedEvent = unselectedEventString != null ? unselectedEventString : eventString;
 
-        mClearBackStack = typedArray.getBoolean(R.styleable.CarSystemBarButton_clearBackStack,
-                false);
+        mClearBackStack =
+                typedArray.getBoolean(R.styleable.CarSystemBarButton_clearBackStack, false);
 
         try {
 			if (beforeIntentString != null) {
@@ -443,7 +455,8 @@ public class CarSystemBarButton extends LinearLayout implements
         }
 
         try {
-            if (mLongIntent != null && !mLongIntent.isEmpty()
+            if (mLongIntent != null
+                    && !mLongIntent.isEmpty()
                     && (Build.IS_ENG || Build.IS_USERDEBUG)) {
                 final Intent intent = Intent.parseUri(mLongIntent, Intent.URI_INTENT_SCHEME);
                 setOnLongClickListener(getButtonLongClickListener(intent));
@@ -485,13 +498,15 @@ public class CarSystemBarButton extends LinearLayout implements
                 boolean intentLaunched = false;
                 try {
                     if (mBroadcastIntent) {
-                        mContext.sendBroadcastAsUser(getIntent(),
-                                getCurrentUserHandle(mContext, mUserTracker));
+                        mContext.sendBroadcastAsUser(
+                                getIntent(), getCurrentUserHandle(mContext, mUserTracker));
                         return;
                     }
                     ActivityOptions options = ActivityOptions.makeBasic();
                     options.setLaunchDisplayId(mContext.getDisplayId());
-                    mContext.startActivityAsUser(getIntent(), options.toBundle(),
+                    mContext.startActivityAsUser(
+                            getIntent(),
+                            options.toBundle(),
                             getCurrentUserHandle(mContext, mUserTracker));
                     intentLaunched = true;
                 } catch (Exception e) {
@@ -501,12 +516,14 @@ public class CarSystemBarButton extends LinearLayout implements
                 if (intentLaunched && mClearBackStack) {
                     try {
                         ActivityTaskManager.RootTaskInfo rootTaskInfo =
-                                ActivityTaskManager.getService().getRootTaskInfoOnDisplay(
-                                        WINDOWING_MODE_FULLSCREEN, ACTIVITY_TYPE_UNDEFINED,
-                                        mContext.getDisplayId());
+                                ActivityTaskManager.getService()
+                                        .getRootTaskInfoOnDisplay(
+                                                WINDOWING_MODE_FULLSCREEN,
+                                                ACTIVITY_TYPE_UNDEFINED,
+                                                mContext.getDisplayId());
                         if (rootTaskInfo != null) {
-                            mActivityManager.moveTaskToFront(rootTaskInfo.taskId,
-                                    ActivityManager.MOVE_TASK_WITH_HOME);
+                            mActivityManager.moveTaskToFront(
+                                    rootTaskInfo.taskId, ActivityManager.MOVE_TASK_WITH_HOME);
                         }
                     } catch (RemoteException e) {
                         Log.e(TAG, "Failed getting root task info", e);
@@ -571,8 +588,8 @@ public class CarSystemBarButton extends LinearLayout implements
             try {
                 ActivityOptions options = ActivityOptions.makeBasic();
                 options.setLaunchDisplayId(mContext.getDisplayId());
-                mContext.startActivityAsUser(toSend, options.toBundle(),
-                        getCurrentUserHandle(mContext, mUserTracker));
+                mContext.startActivityAsUser(
+                        toSend, options.toBundle(), getCurrentUserHandle(mContext, mUserTracker));
             } catch (Exception e) {
                 Log.e(TAG, "Failed to launch intent", e);
             }
@@ -585,36 +602,37 @@ public class CarSystemBarButton extends LinearLayout implements
         mUserTracker = userTracker;
     }
 
-    /**
-     * Set the EventDispatcher instance.
-     */
+    /** Set the EventDispatcher instance. */
     public void setEventDispatcher(EventDispatcher eventDispatcher) {
         mEventDispatcher = eventDispatcher;
     }
 
-    /**
-     * Initializes view-related aspects of the button.
-     */
+    /** Initializes view-related aspects of the button. */
     private void setUpIcons(TypedArray typedArray) {
-        mSelectedAlpha = typedArray.getFloat(
-                R.styleable.CarSystemBarButton_selectedAlpha, DEFAULT_SELECTED_ALPHA);
-        mUnselectedAlpha = typedArray.getFloat(
-                R.styleable.CarSystemBarButton_unselectedAlpha, DEFAULT_UNSELECTED_ALPHA);
-        mHighlightWhenSelected = typedArray.getBoolean(
-                R.styleable.CarSystemBarButton_highlightWhenSelected,
-                mHighlightWhenSelected);
-        mShowMoreWhenSelected = typedArray.getBoolean(
-                R.styleable.CarSystemBarButton_showMoreWhenSelected,
-                mShowMoreWhenSelected);
+        mSelectedAlpha =
+                typedArray.getFloat(
+                        R.styleable.CarSystemBarButton_selectedAlpha, DEFAULT_SELECTED_ALPHA);
+        mUnselectedAlpha =
+                typedArray.getFloat(
+                        R.styleable.CarSystemBarButton_unselectedAlpha, DEFAULT_UNSELECTED_ALPHA);
+        mHighlightWhenSelected =
+                typedArray.getBoolean(
+                        R.styleable.CarSystemBarButton_highlightWhenSelected,
+                        mHighlightWhenSelected);
+        mShowMoreWhenSelected =
+                typedArray.getBoolean(
+                        R.styleable.CarSystemBarButton_showMoreWhenSelected, mShowMoreWhenSelected);
 
-        mIconResourceId = typedArray.getResourceId(
-                R.styleable.CarSystemBarButton_icon, Resources.ID_NULL);
-        mSelectedIconResourceId = typedArray.getResourceId(
-                R.styleable.CarSystemBarButton_selectedIcon, mIconResourceId);
-        mIsDefaultAppIconForRoleEnabled = typedArray.getBoolean(
-                R.styleable.CarSystemBarButton_useDefaultAppIconForRole, false);
-        mToggleSelectedState = typedArray.getBoolean(
-                R.styleable.CarSystemBarButton_toggleSelected, false);
+        mIconResourceId =
+                typedArray.getResourceId(R.styleable.CarSystemBarButton_icon, Resources.ID_NULL);
+        mSelectedIconResourceId =
+                typedArray.getResourceId(
+                        R.styleable.CarSystemBarButton_selectedIcon, mIconResourceId);
+        mIsDefaultAppIconForRoleEnabled =
+                typedArray.getBoolean(
+                        R.styleable.CarSystemBarButton_useDefaultAppIconForRole, false);
+        mToggleSelectedState =
+                typedArray.getBoolean(R.styleable.CarSystemBarButton_toggleSelected, false);
         mIconContainer = findViewById(R.id.car_nav_button_icon);
         mIcon = findViewById(R.id.car_nav_button_icon_image);
         mMoreIcon = findViewById(R.id.car_nav_button_more_icon);
@@ -624,9 +642,10 @@ public class CarSystemBarButton extends LinearLayout implements
     }
 
     private void updateIconContainerVisibility() {
-        boolean visible = mIcon.getVisibility() == VISIBLE
-                || mUnseenIcon.getVisibility() == VISIBLE
-                || mMoreIcon.getVisibility() == VISIBLE;
+        boolean visible =
+                mIcon.getVisibility() == VISIBLE
+                        || mUnseenIcon.getVisibility() == VISIBLE
+                        || mMoreIcon.getVisibility() == VISIBLE;
         mIconContainer.setVisibility(visible ? VISIBLE : GONE);
     }
 

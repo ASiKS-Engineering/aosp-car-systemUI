@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+ -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="privacy_chip_app_recently_used_sensor_suffix" msgid="4373225773987497596">"「<xliff:g id="APP">%1$s</xliff:g>」最近曾使用<xliff:g id="SENSOR">%2$s</xliff:g>"</string>
+    <string name="privacy_chip_app_using_sensor_suffix" msgid="3509864989785004490">"「<xliff:g id="APP">%1$s</xliff:g>」正在使用<xliff:g id="SENSOR">%2$s</xliff:g>"</string>
+    <string name="privacy_chip_apps_recently_used_sensor_suffix" msgid="2721724903844979036">"「<xliff:g id="APP_0">%1$s</xliff:g>」和另外 <xliff:g id="ADDITIONAL_APP_COUNT">%2$d</xliff:g> 個應用程式最近曾使用<xliff:g id="SENSOR">%3$s</xliff:g>"</string>
+    <string name="privacy_chip_off_content" msgid="5482753927608235329">"<xliff:g id="SENSOR">%1$s</xliff:g>已關閉。"</string>
+    <string name="privacy_chip_use_sensor" msgid="8152126996047649139">"使用<xliff:g id="SENSOR">%1$s</xliff:g>"</string>
+    <string name="privacy_chip_use_sensor_subtext" msgid="7953388194637402156">"擁有權限的應用程式"</string>
+    <string name="privacy_chip_settings" msgid="6740198004499537085">"隱私權設定"</string>
+</resources>

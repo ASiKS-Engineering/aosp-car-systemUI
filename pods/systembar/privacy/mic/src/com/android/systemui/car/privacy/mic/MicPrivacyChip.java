@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.privacy.mic;
 
+
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -44,8 +45,8 @@ public class MicPrivacyChip extends PrivacyChip {
         this(context, attrs, /* defStyleAttrs= */ 0);
     }
 
-    public MicPrivacyChip(@NonNull Context context,
-            @Nullable AttributeSet attrs, int defStyleAttrs) {
+    public MicPrivacyChip(
+            @NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttrs) {
         super(context, attrs, defStyleAttrs);
         mMicOffLightIcon = getContext().getDrawable(R.drawable.ic_mic_off_light);
         mMicOffDarkIcon = getContext().getDrawable(R.drawable.ic_mic_off_dark);

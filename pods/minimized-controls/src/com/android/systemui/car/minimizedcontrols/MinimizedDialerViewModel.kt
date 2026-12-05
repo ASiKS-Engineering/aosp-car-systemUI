@@ -42,6 +42,10 @@ class MinimizedDialerViewModel(
     val isMutedLiveData: LiveData<Boolean>
         get() = _isMutedLiveData
 
+    private val _ongoingCallsLiveData = MutableLiveData<List<Call>>()
+    val ongoingCallsLiveData: LiveData<List<Call>>
+        get() = _ongoingCallsLiveData
+
     private val callComparator = CallComparator()
 
     init {
@@ -103,6 +107,7 @@ class MinimizedDialerViewModel(
             it?.details?.state != Call.STATE_RINGING && it?.parent == null
         }.sortedWith(callComparator)
 
+        _ongoingCallsLiveData.value = ongoingCalls
         _primaryCallLiveData.value = ongoingCalls.firstOrNull()
     }
 

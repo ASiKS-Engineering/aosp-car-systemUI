@@ -15,15 +15,13 @@
  */
 package com.android.systemui.car.systembar.passengerhome;
 
-import android.view.View;
-
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
 import com.android.systemui.car.systembar.base.ButtonSelectionStateController;
 import com.android.systemui.car.systembar.base.CarSystemBarButton;
 import com.android.systemui.car.systembar.base.CarSystemBarButtonController;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.settings.UserTracker;
 
@@ -35,18 +33,18 @@ import dagger.assisted.AssistedInject;
  * A CarSystemBarElementController for handling passenger Home button interactions.
  */
 public class PassengerHomeButtonController extends CarSystemBarButtonController {
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
 
     @AssistedInject
     public PassengerHomeButtonController(@Assisted CarSystemBarButton homeButton,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
             UserTracker userTracker, EventDispatcher eventDispatcher,
-            ButtonSelectionStateController buttonSelectionStateController) {
+            ButtonSelectionStateController buttonSelectionStateController,
+            CarMUMDUserUtil carMUMDUserUtil) {
         super(homeButton, disableController, stateController, userTracker, eventDispatcher,
                 buttonSelectionStateController);
-
-        homeButton.setVisibility(
-                CarSystemUIUserUtil.isSecondaryMUMDSystemUI() ? View.VISIBLE : View.GONE);
+        mCarMUMDUserUtil = carMUMDUserUtil;
     }
 
     @AssistedFactory
@@ -57,6 +55,6 @@ public class PassengerHomeButtonController extends CarSystemBarButtonController 
 
     @Override
     protected boolean shouldBeVisible() {
-        return CarSystemUIUserUtil.isSecondaryMUMDSystemUI();
+        return mCarMUMDUserUtil.isSecondaryMUMDSystemUI();
     }
 }

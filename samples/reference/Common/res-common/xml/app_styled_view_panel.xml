@@ -1,0 +1,36 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+  <TaskPanel id="panel_app_styled_view" defaultVariant="@id/closed" displayId="0" controller="@xml/app_styled_view_panel_controller">
+    <Variant id="@+id/opened">
+        <Layer layer="@integer/app_styled_view_panel_layer"/>
+        <Corner radius="?attr/oemShapeCornerExtraLarge" />
+        <Bounds left="30%" top="30%" right="70%" bottom="70%"/>
+        <Background color="@color/app_panel_background_color" />
+    </Variant>
+    <Variant id="@+id/closed" parent="@id/opened">
+        <Visibility isVisible="false"/>
+    </Variant>
+
+    <Transitions>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_styled_view" fromVariant="@id/closed" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_styled_view" toVariant="@id/closed"/>
+        <Transition onEvent="_System_OnHomeEvent" toVariant="@id/closed"/>
+        <Transition onEvent="_AppStyleView_CloseEvent" fromVariant="@id/opened" toVariant="@id/closed"/>
+    </Transitions>
+</TaskPanel>

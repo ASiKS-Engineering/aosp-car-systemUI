@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+  -->
+<resources>
+    <!--
+        List of system bar names that should register NotificationPanelViewController's
+        DragOpenTouchListener
+    -->
+    <string-array name="config_notificationDragOpenListener" translatable="false">
+        <item>TopCarSystemBar</item>
+    </string-array>
+
+    <!--
+        List of system bar names that should register NotificationPanelViewController's
+        DragCloseTouchListener
+    -->
+    <string-array name="config_notificationDragCloseListener" translatable="false">
+        <item>BottomCarSystemBar</item>
+        <item>LeftCarSystemBar</item>
+        <item>RightCarSystemBar</item>
+    </string-array>
+
+    <!--
+       The devices that certain debug features should be shown on.
+       Emulators are included by default.
+   -->
+    <string-array name="config_debug_support_devices">
+    </string-array>
+    <!--
+        The devices that certain debug features should be shown on, but the builds on real vehicles
+        should be excluded.
+    -->
+    <string-array name="config_debug_support_devices_exclude_car">
+    </string-array>
+    <bool name="config_enableBottomSystemBar">true</bool>
+    <bool name="config_enableLeftSystemBar">false</bool>
+    <bool name="config_enableRightSystemBar">false</bool>
+    <!-- Configure which system bars should be displayed. -->
+    <bool name="config_enableTopSystemBar">true</bool>
+    <bool name="config_hideBottomSystemBarForKeyboard">@*android:bool/config_hideNavBarForKeyboard</bool>
+    <bool name="config_hideLeftSystemBarForKeyboard">false</bool>
+    <bool name="config_hideRightSystemBarForKeyboard">false</bool>
+    <!-- If set to true, the corresponding system bar will be hidden when Keyboard (IME) appears.
+         NOTE: hideBottomSystemBarKeyboard must not be overlaid directly here. To change its value,
+         overlay config_hideNavBarForKeyboard in framework/base/core/res/res. -->
+    <bool name="config_hideTopSystemBarForKeyboard">false</bool>
+    <integer name="config_bottomSystemBarType">1</integer>
+    <integer name="config_bottomSystemBarZOrder">10</integer>
+    <integer name="config_leftSystemBarType">0</integer>
+    <integer name="config_leftSystemBarZOrder">0</integer>
+    <integer name="config_rightSystemBarType">1</integer>
+    <integer name="config_rightSystemBarZOrder">0</integer>
+    <!-- Configure the type of each system bar. -->
+    <!--    STATUS_BAR = 0-->
+    <!--    NAVIGATION_BAR = 1-->
+    <integer name="config_topSystemBarType">0</integer>
+    <!-- Configure the relative z-order among the system bars. When two system bars overlap (e.g.
+         if both top bar and left bar are enabled, it creates an overlapping space in the upper left
+         corner), the system bar with the higher z-order takes the overlapping space and padding is
+         applied to the other bar.-->
+    <!-- NOTE: If two overlapping system bars have the same z-order, SystemBarConfigs will throw a
+         RuntimeException, since their placing order cannot be determined. Bars that do not overlap
+         are allowed to have the same z-order. -->
+    <!-- NOTE: If the z-order of a bar is 10 or above, it will also appear on top of HUN's.    -->
+    <integer name="config_topSystemBarZOrder">1</integer>
+    <!-- RRO package name of the secondary user SystemUI -->
+    <string name="config_secondaryUserSystemUIRROPackageName">
+        com.android.systemui.md.passenger.car.rro
+    </string>
+
+    <bool name="config_enableClearBackStack">false</bool>
+    <!-- Specifies the component name of the app grid activity -->
+    <string name="config_appGridComponentName" translatable="false">com.android.car.carlauncher/.AppGridActivity</string>
+    <!-- Specifies the component name of the home activity -->
+    <string name="config_homeComponentName" translatable="false">com.android.car.carlauncher/.CarLauncher</string>
+    <!-- App drawer system bar button intent -->
+    <string name="system_bar_app_drawer_intent" translatable="false">intent:#Intent;action=com.android.car.carlauncher.ACTION_APP_GRID;launchFlags=0x24000000;end</string>
+</resources>

@@ -98,4 +98,35 @@
         systemui:offValue="0"
         systemui:preventToggleOff="true"/>
 
+    <com.android.systemui.car.hvac.toggle.HvacSelectionToggleButton
+        android:id="@+id/selection_toggle_button_default"
+        android:background="@drawable/hvac_panel_button_bg"
+        style="@style/HvacButton"
+        systemui:hvacAreaId="1"
+        systemui:hvacPropertyId="356517120"
+        systemui:hvacPropertyValue="1"
+        systemui:hvacToggleOnButtonDrawable="@drawable/ic_front_defroster_on"
+        systemui:hvacToggleOffButtonDrawable="@drawable/ic_front_defroster_off"/>
+
+    <com.android.systemui.car.hvac.toggle.HvacSelectionToggleButton
+        android:id="@+id/selection_toggle_button_do_not_turn_off_when_power_off"
+        android:background="@drawable/hvac_panel_button_bg"
+        style="@style/HvacButton"
+        systemui:hvacAreaId="1"
+        systemui:hvacPropertyId="356517120"
+        systemui:hvacPropertyValue="1"
+        systemui:hvacToggleOnButtonDrawable="@drawable/ic_front_defroster_on"
+        systemui:hvacToggleOffButtonDrawable="@drawable/ic_front_defroster_off"/>
+
+    <com.android.systemui.car.hvac.toggle.HvacSelectionToggleButton
+        android:id="@+id/selection_toggle_button_turn_off_when_auto_on"
+        android:background="@drawable/hvac_panel_button_bg"
+        style="@style/HvacButton"
+        systemui:hvacAreaId="1"
+        systemui:hvacPropertyId="356517120"
+        systemui:hvacPropertyValue="1"
+        systemui:hvacDisableViewIfAutoOn="true"
+        systemui:hvacToggleOnButtonDrawable="@drawable/ic_front_defroster_on"
+        systemui:hvacToggleOffButtonDrawable="@drawable/ic_front_defroster_off"/>
+
 </LinearLayout>

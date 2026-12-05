@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Passenger Keyguard -->
+    <!-- Passenger keyguard error message when the user-entered pattern doesn't match what is stored -->
+    <string name="passenger_keyguard_wrong_pattern">Wrong pattern</string>
+    <!-- Passenger keyguard error message when the user-entered PIN doesn't match what is stored -->
+    <string name="passenger_keyguard_wrong_pin">Wrong PIN</string>
+    <!-- Passenger keyguard error message when the user-entered password doesn't match what is stored -->
+    <string name="passenger_keyguard_wrong_password">Wrong password</string>
+    <!-- Message shown after too many incorrect attempts to unlock passenger keyguard -->
+    <string name="passenger_keyguard_too_many_failed_attempts">
+        {count, plural,
+        =1    {Too many incorrect attempts. Try again in # second.}
+        other {Too many incorrect attempts. Try again in # seconds.}
+        }
+    </string>
+    <!-- Message shown when the lock pattern is focused. [CHAR LIMIT=61] -->
+    <string name="lockpattern_does_not_support_rotary">Pattern does not support rotary; please use touch</string>
+
+    <!-- Accessibility description for the backspace key in the PIN pad [CHAR LIMIT=NONE] -->
+    <string name="backspace_key">Backspace key</string>
+    <!-- Instructions telling the user to enter their text password to unlock the keyguard [CHAR LIMIT=30] -->
+    <string name="car_keyguard_enter_your_password">Enter your password</string>
+    <!-- Instructions telling the user to enter their pattern to unlock the keyguard [CHAR LIMIT=30] -->
+    <string name="car_keyguard_enter_your_pattern">Enter your pattern</string>
+    <!-- Car keyguard: prompt message -->
+    <!-- Instructions telling the user to enter their PIN password to unlock the keyguard [CHAR LIMIT=30] -->
+    <string name="car_keyguard_enter_your_pin">Enter your PIN</string>
+    <!-- Accessibility description for the enter key in the PIN pad [CHAR LIMIT=NONE] -->
+    <string name="enter_key">Enter key</string>
+    <!-- These are the digits on the PIN pad -->
+    <string name="zero" translatable="false">0</string>
+    <string name="one" translatable="false">1</string>
+    <string name="two" translatable="false">2</string>
+    <string name="three" translatable="false">3</string>
+    <string name="four" translatable="false">4</string>
+    <string name="five" translatable="false">5</string>
+    <string name="six" translatable="false">6</string>
+    <string name="seven" translatable="false">7</string>
+    <string name="eight" translatable="false">8</string>
+    <string name="nine" translatable="false">9</string>
+</resources>

@@ -16,17 +16,19 @@
 
 package com.android.systemui;
 
-import com.android.systemui.bundle.phone.PodModulePhone;
+import com.android.systemui.bundle.core.PodModuleCore;
+import com.android.systemui.bundle.legacy.PodModuleLegacy;
+import com.android.systemui.car.keyguard.bouncer.CarSceneContainerFrameworkModule;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.ScalableUIWMInitializer;
 import com.android.systemui.car.wm.scalableui.configuration.SystemUiConfigurationProvider;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
+import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.DependencyProvider;
 import com.android.systemui.dagger.SysUIComponent;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.SystemUIModule;
-import com.android.systemui.scene.ShadelessSceneContainerFrameworkModule;
 import com.android.systemui.shade.ShadeDisplayAwareWindowWithoutShadeModule;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
 
@@ -43,11 +45,13 @@ import java.util.Optional;
         CarComponentBinder.class,
         DependencyProvider.class,
         SystemUIModule.class,
-        PodModulePhone.class,
+        PodModuleCar.class,
+        PodModuleCore.class,
+        PodModuleLegacy.class,
         CarSystemUICoreStartableModule.class,
         CarSystemUIModule.class,
         CarSystemUIBinder.class,
-        ShadelessSceneContainerFrameworkModule.class,
+        CarSceneContainerFrameworkModule.class,
         ShadeDisplayAwareWindowWithoutShadeModule.class
 })
 public interface CarSysUIComponent extends SysUIComponent {
@@ -89,6 +93,12 @@ public interface CarSysUIComponent extends SysUIComponent {
          */
         @BindsInstance
         Builder setSystemUiConfigurationProvider(SystemUiConfigurationProvider provider);
+
+        /**
+         * Sets the {@link PanelConfigReadStateMonitor} for the builder.
+         */
+        @BindsInstance
+        Builder setPanelConfigReadStateMonitor(PanelConfigReadStateMonitor monitor);
 
         CarSysUIComponent build();
     }

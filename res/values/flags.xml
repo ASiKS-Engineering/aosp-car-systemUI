@@ -15,32 +15,30 @@
   ~ limitations under the License
   -->
 <resources>
-    <!-- Enable the scalableUI feature. -->
-    <bool name="scalable_ui">true</bool>
-    <!-- Controls dispatching events when panel animation ends. -->
-    <bool name="enable_animation_end_event">true</bool>
     <!-- Enables the Design Compose-based design for the Scalable UI. -->
     <bool name="scalable_ui_design_compose">true</bool>
-    <!-- Controls enabling optional decor on the task panel. -->
-    <bool name="enable_decor">true</bool>
     <!-- Ensures that automatically added decorations for compatibility mode respect the panel's safe region. -->
     <bool name="display_compatibility_auto_decor_safe_region">true</bool>
     <!-- Enables actions within the Scalable UI. -->
     <bool name="scalable_ui_actions">true</bool>
-    <!-- Controls registering to PanelUpdates Consumer. -->
-    <bool name="enable_ext_panel_updates">true</bool>
-    <!-- Controls enabling configuration change handling for ScalableUI. -->
-    <bool name="scalable_ui_handle_configuration_change">true</bool>
+    <!-- Enables new refactored data pipeline of Scalable UI. -->
+    <bool name="scalable_ui_data_pipeline">false</bool>
     <!-- Controls enabling display compatibility V2. -->
     <bool name="display_compatibility_v2">true</bool>
     <!-- Controls enabling display compatibility V2. -->
     <bool name="display_compat_v2">true</bool>
-    <!-- Controls enabling Media Projection indicator. -->
-    <bool name="show_media_projection_indicator">true</bool>
     <!-- Controls removing SUW as the home activity and launching through alternative means. -->
     <bool name="scalable_ui_no_suw_home">false</bool>
     <!-- Controls enabling Minimized Controls. -->
     <bool name="scalable_ui_minimized_controls">true</bool>
     <!-- Controls enabling special handling of promoted notifications. -->
     <bool name="promoted_notifications">true</bool>
+    <!-- Controls enabling global gesture handling. -->
+    <bool name="global_gestures">true</bool>
+    <!-- Controls enabling root task cluster. -->
+    <bool name="root_task_cluster">true</bool>
+    <!-- Controls enabling the MagicCue feature. -->
+    <bool name="magic_cue">true</bool>
+    <!-- Controls enabling Main Display Configuration. -->
+    <bool name="scalable_ui_main_display_config">false</bool>
 </resources>

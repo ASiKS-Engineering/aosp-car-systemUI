@@ -24,6 +24,7 @@ import static com.android.systemui.car.userswitcher.UserSwitcherConstants.OVERLA
 import com.android.systemui.car.hvac.HvacPanelOverlayViewMediator;
 import com.android.systemui.car.keyguard.CarKeyguardOverlayViewMediator;
 import com.android.systemui.car.keyguard.CarKeyguardViewController;
+import com.android.systemui.car.keyguard.KeyguardCanceledListener;
 import com.android.systemui.car.keyguard.passenger.PassengerKeyguardOverlayViewController;
 import com.android.systemui.car.keyguard.passenger.PassengerKeyguardOverlayViewMediator;
 import com.android.systemui.car.notification.BottomNotificationPanelViewMediator;
@@ -32,12 +33,14 @@ import com.android.systemui.car.notification.TopNotificationPanelViewMediator;
 import com.android.systemui.car.systemdialogs.SystemDialogsViewMediator;
 import com.android.systemui.car.userswitcher.FullScreenUserSwitcherViewController;
 import com.android.systemui.car.userswitcher.FullscreenUserSwitcherViewMediator;
+import com.android.systemui.car.userswitcher.OnUserSelectedListener;
 import com.android.systemui.car.userswitcher.UserSwitchTransitionViewController;
 import com.android.systemui.car.userswitcher.UserSwitchTransitionViewMediator;
 import com.android.systemui.statusbar.policy.ConfigurationController.ConfigurationListener;
 
 import dagger.Binds;
 import dagger.Module;
+import dagger.Provides;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import dagger.multibindings.IntoSet;
@@ -146,4 +149,16 @@ public abstract class OverlayWindowModule {
     @StringKey(OVERLAY_TYPE_PASSENGER_KEYGUARD)
     abstract OverlayViewController bindPassengerKeyguardOverlayViewController(
             PassengerKeyguardOverlayViewController controller);
+
+    @Provides
+    static KeyguardCanceledListener provideKeyguardCanceledListener(
+            FullscreenUserSwitcherViewMediator mediator) {
+        return mediator::show;
+    }
+
+    @Provides
+    static OnUserSelectedListener provideOnUserSelectedListener(
+            CarKeyguardViewController controller) {
+        return record -> controller.hideKeyguardToPrepareBouncer();
+    }
 }

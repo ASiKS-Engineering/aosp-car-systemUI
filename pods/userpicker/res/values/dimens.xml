@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License
+  -->
+<resources>
+    <!-- Dimensions for user picker -->
+    <dimen name="user_picker_button_size">76dp</dimen>
+    <dimen name="user_picker_pill_button_width">80dp</dimen>
+    <dimen name="user_picker_pill_button_height">56dp</dimen>
+    <dimen name="user_picker_pill_header_margin">20dp</dimen>
+    <dimen name="user_picker_pill_padding_horizontal">22dp</dimen>
+    <dimen name="user_picker_pill_padding_vertical">10dp</dimen>
+    <dimen name="user_picker_header_margin">10dp</dimen>
+    <dimen name="user_picker_header_left_margin">18dp</dimen>
+    <dimen name="user_picker_button_padding_size">16dp</dimen>
+    <dimen name="user_picker_logout_button_margin_right_size">@*android:dimen/car_padding_3</dimen>
+    <dimen name="user_picker_user_avatar_size">96dp</dimen>
+    <dimen name="user_picker_user_avatar_border_size">122dp</dimen>
+    <dimen name="user_picker_user_name_text_size">@*android:dimen/car_body1_size</dimen>
+    <dimen name="user_picker_login_state_text_size">@*android:dimen/car_body3_size</dimen>
+    <dimen name="user_picker_alert_dialog_common_padding_size">24dp</dimen>
+    <dimen name="user_picker_vertical_space_between_users">52dp</dimen>
+    <dimen name="user_picker_horizontal_space_between_users">84dp</dimen>
+
+    <dimen name="car_body3_size">26sp</dimen>
+</resources>

@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.qc.datasubscription;
 
+
 import static android.widget.PopupWindow.INPUT_METHOD_NOT_NEEDED;
 
 import static com.android.car.datasubscription.DataSubscription.DATA_SUBSCRIPTION_ACTION;
@@ -44,14 +45,11 @@ import java.util.concurrent.Executor;
 
 import javax.inject.Inject;
 
-/**
- * Create a toolkit view for data subscription controller
- */
+/** Create a toolkit view for data subscription controller */
 public class DataSubscriptionToolkitView implements DataSubscriptionMessageEventListener {
     private final DataSubscriptionStatsLogHelper mDataSubscriptionStatsLogHelper;
     private final Context mContext;
-    @NonNull
-    private PopupWindow mPopupWindow;
+    @NonNull private PopupWindow mPopupWindow;
     private Button mExplorationButton;
     private final View mPopupView;
     private final Intent mIntent;
@@ -86,13 +84,14 @@ public class DataSubscriptionToolkitView implements DataSubscriptionMessageEvent
         mListener = new DataSubscriptionController(mContext, dataSubscriptionMessageCreator);
         mMainExecutor = mainExecutor;
         mIntent = new Intent(DATA_SUBSCRIPTION_ACTION);
-        mIntent.setPackage(mContext.getString(
-                com.android.car.datasubscription.R.string.connectivity_flow_app));
+        mIntent.setPackage(
+                mContext.getString(
+                        com.android.car.datasubscription.R.string.connectivity_flow_app));
         mIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         LayoutInflater inflater = LayoutInflater.from(mContext);
         mPopupView = inflater.inflate(R.layout.data_subscription_popup_window, null);
-        mPopUpTimeOut = mContext.getResources().getInteger(
-                R.integer.data_subscription_pop_up_timeout);
+        mPopUpTimeOut =
+                mContext.getResources().getInteger(R.integer.data_subscription_pop_up_timeout);
         int width = LinearLayout.LayoutParams.WRAP_CONTENT;
         int height = LinearLayout.LayoutParams.WRAP_CONTENT;
         boolean focusable = true;
@@ -100,66 +99,67 @@ public class DataSubscriptionToolkitView implements DataSubscriptionMessageEvent
         mPopupWindow.setTouchModal(false);
         mPopupWindow.setOutsideTouchable(true);
         mPopupWindow.setInputMethodMode(INPUT_METHOD_NOT_NEEDED);
-        mDismissRunnable = () -> {
-            if (mPopupWindow != null && mPopupWindow.isShowing()) {
-                mIsProactiveMessage = false;
-                mPopupWindow.dismiss();
-                mDataSubscriptionStatsLogHelper.logSessionFinished();
-            }
-        };
-        mPopupView.setOnTouchListener(new View.OnTouchListener() {
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                if (mAnchorView != null) {
-                    mAnchorView.getHandler().removeCallbacks(mDismissRunnable);
-                }
-                mPopupWindow.dismiss();
-                mDataSubscriptionStatsLogHelper.logSessionFinished();
-                return true;
-            }
-        });
+        mDismissRunnable =
+                () -> {
+                    if (mPopupWindow != null && mPopupWindow.isShowing()) {
+                        mIsProactiveMessage = false;
+                        mPopupWindow.dismiss();
+                        mDataSubscriptionStatsLogHelper.logSessionFinished();
+                    }
+                };
+        mPopupView.setOnTouchListener(
+                new View.OnTouchListener() {
+                    @Override
+                    public boolean onTouch(View v, MotionEvent event) {
+                        if (mAnchorView != null) {
+                            mAnchorView.getHandler().removeCallbacks(mDismissRunnable);
+                        }
+                        mPopupWindow.dismiss();
+                        mDataSubscriptionStatsLogHelper.logSessionFinished();
+                        return true;
+                    }
+                });
 
-        mExplorationButton = mPopupView.findViewById(
-                R.id.data_subscription_explore_options_button);
-        mExplorationButton.setOnClickListener(v -> {
-            if (mAnchorView != null) {
-                mAnchorView.getHandler().removeCallbacks(mDismissRunnable);
-            }
-            mPopupWindow.dismiss();
-            mContext.startActivityAsUser(mIntent, mUserTracker.getUserHandle());
-            mDataSubscriptionStatsLogHelper.logButtonClicked();
-        });
+        mExplorationButton = mPopupView.findViewById(R.id.data_subscription_explore_options_button);
+        mExplorationButton.setOnClickListener(
+                v -> {
+                    if (mAnchorView != null) {
+                        mAnchorView.getHandler().removeCallbacks(mDismissRunnable);
+                    }
+                    mPopupWindow.dismiss();
+                    mContext.startActivityAsUser(mIntent, mUserTracker.getUserHandle());
+                    mDataSubscriptionStatsLogHelper.logButtonClicked();
+                });
         mPopUpPrompt = mPopupView.findViewById(R.id.popup_text_view);
         mUxrPrompt = mPopupView.findViewById(R.id.popup_uxr_text_view);
     }
 
     @Override
-    public boolean onDataSubscriptionStatusChanged(boolean isUxrRequired,
-            String proactiveMessage, String uxrPrompt) {
+    public boolean onDataSubscriptionStatusChanged(
+            boolean isUxrRequired, String proactiveMessage, String uxrPrompt) {
         if (isUxrRequired && mPopupWindow.isShowing()) {
             mPopupWindow.dismiss();
             mDataSubscriptionStatsLogHelper.logSessionFinished();
             return false;
         }
-        if (proactiveMessage != null && !proactiveMessage.isEmpty()
-                && !mPopupWindow.isShowing()) {
+        if (proactiveMessage != null && !proactiveMessage.isEmpty() && !mPopupWindow.isShowing()) {
             mIsProactiveMessage = true;
             showPopUpWindow(proactiveMessage, uxrPrompt);
             return true;
         }
         return false;
     }
+
     @Override
-    public boolean onAppForegrounded(boolean isUxrRequired, String reactiveMessage,
-            String uxrPrompt) {
+    public boolean onAppForegrounded(
+            boolean isUxrRequired, String reactiveMessage, String uxrPrompt) {
         if (isUxrRequired) {
             mExplorationButton.setVisibility(View.GONE);
         } else {
             mExplorationButton.setVisibility(View.VISIBLE);
         }
 
-        if (reactiveMessage != null && !reactiveMessage.isEmpty()
-                && !mPopupWindow.isShowing()) {
+        if (reactiveMessage != null && !reactiveMessage.isEmpty() && !mPopupWindow.isShowing()) {
             mIsProactiveMessage = false;
             showPopUpWindow(reactiveMessage, uxrPrompt);
             return true;
@@ -207,20 +207,16 @@ public class DataSubscriptionToolkitView implements DataSubscriptionMessageEvent
             mUxrPrompt.setText(uxrPrompt);
             if (mIsProactiveMessage) {
                 mDataSubscriptionStatsLogHelper.logSessionStarted(
-                        DataSubscriptionStatsLogHelper.DataSubscriptionMessageType
-                                .PROACTIVE);
+                        DataSubscriptionStatsLogHelper.DataSubscriptionMessageType.PROACTIVE);
             } else {
                 mDataSubscriptionStatsLogHelper.logSessionStarted(
-                        DataSubscriptionStatsLogHelper.DataSubscriptionMessageType
-                                .REACTIVE);
+                        DataSubscriptionStatsLogHelper.DataSubscriptionMessageType.REACTIVE);
             }
             showPopupWindowWithAutoDismiss();
         }
     }
 
-    /**
-     * Shows the popup window at the anchor's position and sets the auto-dismiss timer.
-     */
+    /** Shows the popup window at the anchor's position and sets the auto-dismiss timer. */
     private void showPopupWindowWithAutoDismiss() {
         if (mAnchorView == null) {
             return;
@@ -229,15 +225,18 @@ public class DataSubscriptionToolkitView implements DataSubscriptionMessageEvent
         // ALWAYS cancel any previously scheduled dismiss runnable first.
         mAnchorView.getHandler().removeCallbacks(mDismissRunnable);
 
-        int xOffsetInPx = mContext.getResources().getDimensionPixelSize(
-                R.dimen.data_subscription_pop_up_horizontal_offset);
-        int yOffsetInPx = mContext.getResources().getDimensionPixelSize(
-                R.dimen.data_subscription_pop_up_vertical_offset);
+        int xOffsetInPx =
+                mContext.getResources()
+                        .getDimensionPixelSize(R.dimen.data_subscription_pop_up_horizontal_offset);
+        int yOffsetInPx =
+                mContext.getResources()
+                        .getDimensionPixelSize(R.dimen.data_subscription_pop_up_vertical_offset);
 
-        mAnchorView.post(() -> {
-            mPopupWindow.showAsDropDown(mAnchorView, -xOffsetInPx, yOffsetInPx);
-            mAnchorView.getHandler().postDelayed(mDismissRunnable, mPopUpTimeOut);
-        });
+        mAnchorView.post(
+                () -> {
+                    mPopupWindow.showAsDropDown(mAnchorView, -xOffsetInPx, yOffsetInPx);
+                    mAnchorView.getHandler().postDelayed(mDismissRunnable, mPopUpTimeOut);
+                });
     }
 
     /** Set the anchor view. If null, unregisters active data subscription listeners */

@@ -14,10 +14,8 @@
   ~ limitations under the License.
   -->
 <Controller id="app_styled_view_background_controller">
-    <ControllerName>com.android.systemui.car.wm.scalableui.view.PanelOverlayController</ControllerName>
-    <View>com.android.systemui.car.wm.scalableui.view.PanelOverlay</View>
+    <ControllerName>com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlayController</ControllerName>
+    <View>com.android.systemui.car.wm.scalableui.view.overlay.DefaultPanelOverlay</View>
     <OverlayPanelId>app_styled_view_background</OverlayPanelId>
-    <!-- TODO(b/452968167): supports non number string -->
-    <BackgroundColor>#46000000</BackgroundColor>
 </Controller>
 

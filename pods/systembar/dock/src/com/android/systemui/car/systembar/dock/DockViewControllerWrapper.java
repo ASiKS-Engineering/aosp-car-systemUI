@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.dock;
 
+
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_SWITCHING;
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_UNLOCKED;
 import static android.view.Display.INVALID_DISPLAY;
@@ -39,7 +40,6 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
 import com.android.systemui.car.flexibleui.layout.CarSystemBarFrameLayout;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.settings.UserFileManager;
 import com.android.systemui.settings.UserTracker;
 
@@ -50,8 +50,8 @@ import dagger.assisted.AssistedInject;
 import java.io.File;
 
 /** Wrapper controller class for instantiating {@link DockViewController} inside CarSystemUI */
-public class DockViewControllerWrapper extends
-        CarSystemBarElementController<CarSystemBarFrameLayout> {
+public class DockViewControllerWrapper
+        extends CarSystemBarElementController<CarSystemBarFrameLayout> {
     private static final boolean DEBUG = Build.IS_ENG || Build.IS_USERDEBUG;
 
     private static final String TAG = DockViewControllerWrapper.class.getSimpleName();
@@ -95,17 +95,20 @@ public class DockViewControllerWrapper extends
                 public void onConnected(Car car) {
                     mCarUserManager = car.getCarManager(CarUserManager.class);
                     if (mCarUserManager != null) {
-                        mCarUserManager.addListener(mContext.getMainExecutor(),
-                                mUserLifecycleListener);
+                        mCarUserManager.addListener(
+                                mContext.getMainExecutor(), mUserLifecycleListener);
                     }
                 }
             };
 
     @AssistedInject
-    DockViewControllerWrapper(@Assisted CarSystemBarFrameLayout view,
+    DockViewControllerWrapper(
+            @Assisted CarSystemBarFrameLayout view,
             CarSystemBarElementStatusBarDisableController disableController,
-            CarSystemBarElementStateController stateController, Context context,
-            UserTracker userTracker, UserFileManager userFileManager,
+            CarSystemBarElementStateController stateController,
+            Context context,
+            UserTracker userTracker,
+            UserFileManager userFileManager,
             CarServiceProvider carServiceProvider) {
         super(view, disableController, stateController);
         mContext = context;
@@ -116,10 +119,9 @@ public class DockViewControllerWrapper extends
     }
 
     @AssistedFactory
-    public interface Factory extends
-            CarSystemBarElementController.Factory<CarSystemBarFrameLayout,
-                    DockViewControllerWrapper> {
-    }
+    public interface Factory
+            extends CarSystemBarElementController.Factory<
+                    CarSystemBarFrameLayout, DockViewControllerWrapper> {}
 
     @Override
     protected void onViewAttached() {
@@ -139,8 +141,8 @@ public class DockViewControllerWrapper extends
         destroyDock();
     }
 
-    protected DockViewController createDockViewController(DockView dockView, Context userContext,
-            File dataFile) {
+    protected DockViewController createDockViewController(
+            DockView dockView, Context userContext, File dataFile) {
         return new DockViewController(dockView, userContext, dataFile);
     }
 
@@ -156,19 +158,24 @@ public class DockViewControllerWrapper extends
                 // This is unexpected. We should not have a leaked instance of
                 // DockViewController for a different user. This indicates a potential
                 // issue with how we're managing the DockViewController lifecycle.
-                Log.w(TAG, "DockViewController: Leaked instance detected for user "
-                        + mDockViewController.getUserContext().getUserId() + ". Destroying now.");
+                Log.w(
+                        TAG,
+                        "DockViewController: Leaked instance detected for user "
+                                + mDockViewController.getUserContext().getUserId()
+                                + ". Destroying now.");
             }
             mDockViewController.destroy();
         }
-        int currentDisplayId = mView.getDisplay() != null ? mView.getDisplay().getDisplayId()
-                : INVALID_DISPLAY;
+        int currentDisplayId =
+                mView.getDisplay() != null ? mView.getDisplay().getDisplayId() : INVALID_DISPLAY;
         if (!isDockSupportedOnDisplay(mContext, currentDisplayId)) {
-            Log.e(TAG, "Dock cannot be initialised: Tried to launch on unsupported display "
-                    + currentDisplayId);
+            Log.e(
+                    TAG,
+                    "Dock cannot be initialised: Tried to launch on unsupported display "
+                            + currentDisplayId);
             return;
         }
-        DockView dockView = mView.findViewById(R.id.dock);
+        DockView dockView = mView.findViewById(com.android.systemui.car.systembar.dock.R.id.dock);
         if (dockView == null) {
             if (DEBUG) {
                 Log.d(TAG, "Dock cannot be initialised: Cannot find dock view");
@@ -181,14 +188,12 @@ public class DockViewControllerWrapper extends
             }
             return;
         }
-        mDockViewController = createDockViewController(
-                dockView,
-                mUserTracker.getUserContext(),
-                mUserFileManager.getFile(
-                        DockProtoDataController.FILE_NAME,
-                        mUserTracker.getUserId()
-                )
-        );
+        mDockViewController =
+                createDockViewController(
+                        dockView,
+                        mUserTracker.getUserContext(),
+                        mUserFileManager.getFile(
+                                DockProtoDataController.FILE_NAME, mUserTracker.getUserId()));
         mActiveUnlockedUserId = mUserTracker.getUserId();
     }
 

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 The Android Open Source Project
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+-->
+
+<DecorPanel id="minimized_dialer_controls_panel"
+    defaultVariant="@id/widget_open_no_call"
+    displayId="0"
+    controller="@xml/minimized_dialer_controls_controller">
+    <Variant id="@id/base">
+        <Layer layer="@integer/minimized_controls_layer"/>
+    </Variant>
+
+    <Variant id="@+id/opened" parent="@id/base">
+        <Visibility isVisible="true"/>
+        <Bounds
+            left="75.3%"
+            width="@dimen/minimized_controls_width"
+            bottom="100%"
+            height="@dimen/minimized_controls_height">
+            <Offset left="@dimen/minimized_controls_left_offset" />
+            <Offset bottom="@dimen/screen_margin" />
+        </Bounds>
+    </Variant>
+
+    <Variant id="@id/closed" parent="@id/base">
+        <Visibility isVisible="false"/>
+        <Bounds
+            left="75.3%"
+            top="100%"
+            width="@dimen/minimized_controls_width"
+            height="@dimen/minimized_controls_height">
+            <Offset left="@dimen/minimized_controls_left_offset" />
+        </Bounds>
+    </Variant>
+
+    <Variant id="@+id/widget_open_no_call" parent="@id/closed"/>
+    <Variant id="@+id/widget_open_call_active" parent="@id/closed"/>
+    <Variant id="@+id/closed_no_call" parent="@id/closed"/>
+    <Variant id="@+id/closed_call_active" parent="@id/closed"/>
+
+    <Transitions>
+        <Transition onEvent="_Same_Dialer_Source" fromVariant="@id/opened" toVariant="@id/closed_call_active"/>
+        <Transition onEvent="_Not_Same_Dialer_Source" fromVariant="@id/closed_call_active" toVariant="@id/opened"/>
+        <Transition onEvent="_Not_Same_Dialer_Source" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
+
+        <Transition onEvent="_System_Call_Connected" fromVariant="@id/closed_no_call" toVariant="@id/opened"/>
+        <Transition onEvent="_System_Call_Connected" fromVariant="@id/widget_open_no_call" toVariant="@id/widget_open_call_active"/>
+
+        <Transition onEvent="_System_Call_Disconnected" fromVariant="@id/opened" toVariant="@id/closed_no_call"/>
+        <Transition onEvent="_System_Call_Disconnected" fromVariant="@id/widget_open_call_active" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_Call_Disconnected" fromVariant="@id/closed_call_active" toVariant="@id/closed_no_call"/>
+
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
+
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
+        <Transition onEvent="close_app_grid" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="close_app_grid" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="close_app_grid" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
+
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=land_app_grid_panel_grip" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=land_app_grid_panel_grip" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
+
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=land_widget_picker_panel_grip" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=land_widget_picker_panel_grip" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
+
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=land_app_grid_panel_grip" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=land_app_grid_panel_grip" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=land_app_grid_panel_grip" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=land_widget_picker_panel_grip" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=land_widget_picker_panel_grip" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=land_widget_picker_panel_grip" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
+    </Transitions>
+</DecorPanel>

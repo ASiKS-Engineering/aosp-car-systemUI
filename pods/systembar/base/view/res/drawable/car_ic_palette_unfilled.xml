@@ -1,0 +1,25 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/car_quick_controls_icon_drawable_width"
+    android:height="@dimen/car_quick_controls_icon_drawable_height"
+    android:viewportWidth="960"
+    android:viewportHeight="960"
+    android:autoMirrored="true">
+    <path
+        android:fillColor="@color/car_quick_controls_icon_drawable_color"
+        android:pathData="M226.67,404L733.33,404L733.33,186.67L682.67,186.67L682.67,320.67Q682.67,334.83 673.05,344.42Q663.43,354 649.22,354Q635,354 625.5,344.42Q616,334.83 616,320.67L616,186.67L555.33,186.67L555.33,236.67Q555.33,250.83 545.72,260.42Q536.1,270 521.88,270Q507.67,270 498.17,260.42Q488.67,250.83 488.67,236.67L488.67,186.67L303.33,186.67Q271,186.67 248.83,209.83Q226.67,233 226.67,264.67L226.67,404ZM438,880Q411,880 391.17,860.42Q371.33,840.83 371.33,813.33L371.33,626.67L226.67,626.67Q199.67,626.67 179.83,606.83Q160,587 160,560L160,264.67Q160,206 202.1,163Q244.21,120 303.33,120L766.67,120Q780.83,120 790.42,129.58Q800,139.17 800,153.33L800,437.33Q800,451.5 790.42,461.08Q780.83,470.67 766.67,470.67L226.67,470.67L226.67,560Q226.67,560 226.67,560Q226.67,560 226.67,560L545.67,560Q559.33,560 565.5,573Q571.67,586 561.33,597Q536.33,628 521.5,666.33Q506.67,704.67 506.67,748Q506.67,772.33 511.83,795.33Q517,818.33 525.67,840Q531.33,854.33 523.83,867.17Q516.33,880 501.33,880L438,880ZM748,922.67Q742.18,922.67 740.24,916.84Q724.71,857.65 681.53,814.47Q638.35,771.29 579.16,755.76Q573.33,753.82 573.33,748Q573.33,741.21 579.16,740.24Q638.35,724.71 681.53,681.53Q724.71,638.35 740.24,579.16Q742.18,573.33 748,573.33Q754.79,573.33 755.76,579.16Q772.26,638.35 814.96,681.53Q857.65,724.71 916.84,740.24Q922.67,741.21 922.67,748Q922.67,753.82 916.84,755.76Q857.65,771.29 814.47,814.47Q771.29,857.65 755.76,916.84Q754.79,922.67 748,922.67ZM226.67,470.67L226.67,470.67L226.67,506.67Q226.67,506.67 226.67,516.5Q226.67,526.33 226.67,560L226.67,560Q226.67,560 226.67,560Q226.67,560 226.67,560L226.67,470.67Z" />
+</vector>

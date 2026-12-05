@@ -43,7 +43,7 @@ public class TemperatureControlViewController extends
         super(hvacButton, disableController, stateController);
 
         mHvacPanelOverlayViewController = hvacPanelOverlayViewController;
-        hvacButton.setTemperatureTextClickListener(this::onHvacClick);
+        hvacButton.setTemperatureButtonClickListener(this::onHvacClick);
         mHvacController = hvacController;
     }
 

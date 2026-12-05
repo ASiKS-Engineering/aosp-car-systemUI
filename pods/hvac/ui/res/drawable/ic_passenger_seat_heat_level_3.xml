@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/hvac_temperature_icon_size"
+    android:height="@dimen/hvac_temperature_icon_size"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="@color/hvac_seat_heater_icon_color"
+        android:pathData="M265.47 855.82V811.75Q265.47 775.66 290.62 750.44Q315.78 725.21 352.01 725.21H584.43Q602.88 725.21 618.42 731.37Q633.97 737.53 642.89 746.46L643.46 710.30Q643.46 636.42 665.02 566.50Q686.57 496.57 715.47 429.23L733.14 385.81Q744.34 360.21 740.95 333.34Q737.55 306.46 717.89 286.10Q708.57 277.17 704.92 266.42Q701.26 255.67 701.26 243.67Q701.26 218.14 719.19 200.03Q737.12 181.92 762.56 181.92Q783.20 181.92 801.32 193.54Q819.44 205.17 829.17 224.47Q842.07 251.36 849.13 279.86Q856.20 308.36 856.20 337.71Q856.20 354.24 854.06 370.16Q851.92 386.08 847.30 402.11L746.85 792.63Q739.05 820.59 716.33 838.21Q693.60 855.82 664.11 855.82Z" />
+    <path
+        android:fillColor="@color/hvac_seat_heater_icon_color"
+        android:pathData="M213.46 470.43 149.27 427.36 161.91 409.25Q169.62 399.49 172.93 387.80Q176.24 376.11 176.24 363.49Q176.24 346.15 169.91 330.63Q163.57 315.11 151.57 302.25Q129.44 278.41 117.14 248.94Q104.83 219.47 104.83 186.83Q104.83 162.69 111.83 139.99Q118.82 117.30 133.05 97.27L145.79 78.08L209.69 121.82L196.68 140.49Q189.34 150.67 185.68 162.56Q182.01 174.44 182.01 186.89Q182.01 204.00 188.23 219.32Q194.44 234.63 206.44 246.92Q229.06 270.91 241.26 300.88Q253.46 330.85 253.46 363.44Q253.46 387.83 246.37 410.13Q239.28 432.44 225.91 452.47Z" />
+    <path
+        android:fillColor="@color/hvac_seat_heater_icon_color"
+        android:pathData="M389.13 470.43 324.94 427.36 337.24 409.25Q344.29 398.92 347.82 387.42Q351.34 375.92 351.34 362.92Q351.34 345.96 345.41 330.44Q339.47 314.92 327.47 302.25Q304.78 277.85 292.36 248.23Q279.94 218.62 279.94 185.82Q279.94 161.93 287.15 139.33Q294.36 116.73 308.15 97.27L321.02 78.75L384.79 121.82L372.34 140.49Q365.20 150.82 361.44 162.51Q357.68 174.20 357.68 186.82Q357.68 204.15 363.89 219.39Q370.11 234.63 382.11 246.92Q404.43 271.14 416.71 300.99Q428.98 330.85 428.98 363.44Q428.98 387.83 422.13 410.13Q415.28 432.44 401.57 452.47Z" />
+    <path
+        android:fillColor="@color/hvac_seat_heater_icon_color"
+        android:pathData="M564.79 470.43 500.79 427.36 513.47 409.25Q520.52 398.92 524.05 387.09Q527.57 375.25 527.57 362.25Q527.57 345.59 521.79 330.25Q516.00 314.92 504.00 302.25Q481.68 278.41 469.07 248.80Q456.46 219.18 456.46 186.38Q456.46 162.50 463.88 139.93Q471.30 117.36 484.68 97.27L497.36 78.75L560.65 121.82L548.01 140.49Q540.86 150.25 537.10 162.04Q533.34 173.82 533.34 186.25Q533.34 203.39 539.84 218.73Q546.34 234.07 558.34 246.92Q580.66 271.70 592.94 301.37Q605.21 331.04 605.21 364.00Q605.21 388.01 598.22 410.51Q591.23 433.01 577.43 452.47Z" />
+</vector>

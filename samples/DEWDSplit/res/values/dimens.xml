@@ -14,7 +14,7 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PxUsage">
+<resources>
     <dimen name="app_toolbar_height">56dp</dimen>
     <dimen name="app_toolbar_and_status_bar_height">117dp</dimen>
 </resources>

@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.privacy.camera;
 
+
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -44,8 +45,8 @@ public class CameraPrivacyChip extends PrivacyChip {
         this(context, attrs, /* defStyleAttrs= */ 0);
     }
 
-    public CameraPrivacyChip(@NonNull Context context,
-            @Nullable AttributeSet attrs, int defStyleAttrs) {
+    public CameraPrivacyChip(
+            @NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttrs) {
         super(context, attrs, defStyleAttrs);
         mCameraOffLightIcon = getContext().getDrawable(R.drawable.ic_camera_off_light);
         mCameraOffDarkIcon = getContext().getDrawable(R.drawable.ic_camera_off_dark);

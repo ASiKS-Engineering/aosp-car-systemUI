@@ -18,5 +18,6 @@
 <resources>
     <attr name="oemColorSurface" format="color" />
     <attr name="oemColorOnSurface" format="color" />
+    <attr name="oemShapeCornerMedium" format="dimension" />
     <attr name="oemShapeCornerExtraLarge" format="dimension" />
 </resources>

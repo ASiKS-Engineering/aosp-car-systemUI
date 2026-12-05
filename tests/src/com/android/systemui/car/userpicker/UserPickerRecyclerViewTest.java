@@ -22,10 +22,14 @@ import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import android.content.pm.UserInfo;
 import android.os.UserManager;
 import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
+import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -34,8 +38,7 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.filters.SmallTest;
 
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.shared.R;
-import com.android.systemui.car.userswitcher.UserIconProvider;
+import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.tuner.TunerService;
 
@@ -87,7 +90,9 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
         doReturn(mFrontUserInfo).when(mMockUserManager).getUserInfo(USER_ID_FRONT);
         doReturn(mRearUserInfo).when(mMockUserManager).getUserInfo(USER_ID_REAR);
         mContext.addMockSystemService(UserManager.class, mMockUserManager);
-        doReturn(FRONT_PASSENGER_DISPLAY_ID).when(mContext).getDisplayId();
+        Display mockDisplay = mock(Display.class);
+        when(mockDisplay.getDisplayId()).thenReturn(FRONT_PASSENGER_DISPLAY_ID);
+        mContext.setDisplay(mockDisplay);
 
         mDriver = UserRecord.create(mDriverUserInfo, /* mName= */ mDriverUserInfo.name,
                 /* mIsStartGuestSession= */ false, /* mIsAddUser= */ false,
@@ -162,7 +167,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
         UserRecord mAddUser = UserRecord.create(/* mInfo= */ null, /* mName= */ mAddLabel,
                 /* mIsStartGuestSession= */ false, /* mIsAddUser= */ true,
                 /* mIsForeground= */ false,
-                /* mIcon= */ mContext.getDrawable(R.drawable.car_add_circle_round),
+                /* mIcon= */ mContext.getDrawable(
+                        com.android.systemui.car.users.R.drawable.car_add_circle_round),
                 /* OnClickListenerMaker */ new OnClickListenerCreator());
         mUserList = List.of(mDriver, mFront, mRear, mGuest, mAddUser);
         mActivityRule.getScenario().onActivity(activity -> {
@@ -171,7 +177,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
             View userIcon = activity.mUserPickerView.getRecyclerViewChildAt(
                     getPositionOnPrimaryGrid(USER_NAME_DRIVER));
             assertThat(getUserDescfromUserPod(((ViewGroup) userIcon)))
-                    .isEqualTo(mContext.getString(R.string.prefix_logged_in_info_for_other_seat,
+                    .isEqualTo(mContext.getString(com.android.systemui.car.userpicker
+                            .R.string.prefix_logged_in_info_for_other_seat,
                             USER_NAME_DRIVER));
             assertThat(isHighlightingfromUserPod(((ViewGroup) userIcon))).isFalse();
             userIcon = activity.mUserPickerView.getRecyclerViewChildAt(
@@ -214,7 +221,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
         UserRecord mAddUser = UserRecord.create(/* mInfo= */ null, /* mName= */ mAddLabel,
                 /* mIsStartGuestSession= */ false, /* mIsAddUser= */ true,
                 /* mIsForeground= */ false,
-                /* mIcon= */ mContext.getDrawable(R.drawable.car_add_circle_round),
+                /* mIcon= */ mContext.getDrawable(
+                        com.android.systemui.car.users.R.drawable.car_add_circle_round),
                 /* OnClickListenerMaker */ new OnClickListenerCreator());
         mUserList = List.of(mDriver, mFront, mRear, mGuest, mAddUser);
         mActivityRule.getScenario().onActivity(activity -> {
@@ -223,7 +231,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
             View userIcon = activity.mUserPickerView
                     .getRecyclerViewChildAt(getPositionOnPrimaryGrid(USER_NAME_DRIVER));
             assertThat(getUserDescfromUserPod(((ViewGroup) userIcon)))
-                    .isEqualTo(mContext.getString(R.string.prefix_logged_in_info_for_other_seat,
+                    .isEqualTo(mContext.getString(com.android.systemui.car.userpicker
+                            .R.string.prefix_logged_in_info_for_other_seat,
                             USER_NAME_DRIVER));
             assertThat(isHighlightingfromUserPod(((ViewGroup) userIcon))).isFalse();
             userIcon = activity.mUserPickerView
@@ -312,7 +321,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
             RearButton = activity.mUserPickerView.getRecyclerViewChildAt(
                     getPositionOnPrimaryGrid(USER_NAME_REAR));
             assertThat(getUserDescfromUserPod(((ViewGroup) RearButton)))
-                    .isEqualTo(mContext.getString(R.string.prefix_logged_in_info_for_other_seat,
+                    .isEqualTo(mContext.getString(com.android.systemui.car.userpicker
+                            .R.string.prefix_logged_in_info_for_other_seat,
                             USER_NAME_REAR));
         });
     }
@@ -335,7 +345,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
             View rearPassengerUserIcon = activity.mUserPickerView
                     .getRecyclerViewChildAt(getPositionOnPrimaryGrid(USER_NAME_REAR));
             assertThat(getUserDescfromUserPod(((ViewGroup) rearPassengerUserIcon)))
-                    .isEqualTo(mContext.getString(R.string.prefix_logged_in_info_for_other_seat,
+                    .isEqualTo(mContext.getString(com.android.systemui.car.userpicker
+                            .R.string.prefix_logged_in_info_for_other_seat,
                             USER_NAME_REAR));
             mRear = UserRecord.create(mRearUserInfo, /* mName= */ mRearUserInfo.name,
                     /* mIsStartGuestSession= */ false, /* mIsAddUser= */ false,

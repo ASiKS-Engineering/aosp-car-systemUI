@@ -24,8 +24,10 @@ import android.car.hardware.CarPropertyValue;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -42,18 +44,18 @@ import java.util.List;
 public class TemperatureControlView extends LinearLayout implements HvacView, CarSystemBarElement {
     protected static final int BUTTON_REPEAT_INTERVAL_MS = 500;
     protected TextView mTempTextView;
-    protected View mIncreaseButton;
-    protected View mDecreaseButton;
+    protected TextView mOffTextView;
+    protected ImageView mIncreaseButton;
+    protected ImageView mDecreaseButton;
 
     private static final int INVALID_ID = -1;
+
     /**
      * @see android.car.VehiclePropertyIds#HVAC_TEMPERATURE_SET
      */
     private static final int HVAC_TEMPERATURE_SET_CONFIG_ARRAY_SIZE = 6;
 
     private final int mAreaId;
-    private final int mAvailableTextColor;
-    private final int mUnavailableTextColor;
 
     private final Class<?> mElementControllerClassAttr;
     private final int mSystemBarDisableFlags;
@@ -75,49 +77,51 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
     private float mTemperatureIncrementFahrenheit;
     private float mCurrentTempC = -1.0f;
     private boolean mDisplayInFahrenheit = true;
+    private float mDisabledAlpha;
 
     public TemperatureControlView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.HvacView);
         mAreaId = typedArray.getInt(R.styleable.HvacView_hvacAreaId, INVALID_ID);
-        mTemperatureFormatCelsius = getResources().getString(
-                R.string.hvac_temperature_format_celsius);
-        mTemperatureFormatFahrenheit = getResources().getString(
-                R.string.hvac_temperature_format_fahrenheit);
-        mTemperatureIncrementCelsius = getResources().getFloat(
-                R.fraction.celsius_temperature_increment);
-        mTemperatureIncrementFahrenheit = getResources().getFloat(
-                R.fraction.fahrenheit_temperature_increment);
+
+        mTemperatureFormatCelsius =
+                getResources().getString(R.string.hvac_temperature_format_celsius);
+        mTemperatureFormatFahrenheit =
+                getResources().getString(R.string.hvac_temperature_format_fahrenheit);
+        mTemperatureIncrementCelsius =
+                getResources().getFloat(R.fraction.celsius_temperature_increment);
+        mTemperatureIncrementFahrenheit =
+                getResources().getFloat(R.fraction.fahrenheit_temperature_increment);
 
         mMinTempC = getResources().getFloat(R.dimen.hvac_min_value_celsius);
         mMinTempF = getResources().getFloat(R.dimen.hvac_min_value_fahrenheit);
         mMaxTempC = getResources().getFloat(R.dimen.hvac_max_value_celsius);
-        mAvailableTextColor = getResources()
-                .getColor(com.android.systemui.car.shared.R.color.system_bar_text_color,
-                        getContext().getTheme());
-        mUnavailableTextColor = getResources()
-                .getColor(com.android.systemui.car.shared.R.color.system_bar_text_unavailable_color,
-                        getContext().getTheme());
+
+        TypedValue typedValue = new TypedValue();
+        context.getTheme().resolveAttribute(android.R.attr.disabledAlpha, typedValue, true);
+        mDisabledAlpha = typedValue.type == TypedValue.TYPE_FLOAT ? typedValue.getFloat() : 0.38f;
 
         mElementControllerClassAttr =
                 CarSystemBarElementResolver.getElementControllerClassFromAttributes(context, attrs);
         mSystemBarDisableFlags =
-                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(
+                        context, attrs);
         mSystemBarDisable2Flags =
-                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(
+                        context, attrs);
         mDisableForLockTaskModeLocked =
-                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(
+                        context, attrs);
     }
 
     @Override
     public void onFinishInflate() {
         super.onFinishInflate();
         mTempTextView = requireViewById(R.id.hvac_temperature_text);
+        mOffTextView = requireViewById(R.id.hvac_off_text);
         mIncreaseButton = requireViewById(R.id.hvac_increase_button);
         mDecreaseButton = requireViewById(R.id.hvac_decrease_button);
+
         initButtons();
         updateTemperatureView();
     }
@@ -181,19 +185,16 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
         updateTemperatureView();
     }
 
-    /**
-     * Returns {@code true} if temperature should be available for change.
-     */
+    /** Returns {@code true} if temperature should be available for change. */
     public boolean isTemperatureAvailableForChange() {
         return HvacUtils.shouldAllowControl(mDisableViewIfPowerOff, mPowerOn)
-                && mTemperatureSetAvailable && mHvacPropertySetter != null;
+                && mTemperatureSetAvailable
+                && mHvacPropertySetter != null;
     }
 
-    /**
-     * Set the {@link OnClickListener} for the temperature TextView.
-     */
-    public void setTemperatureTextClickListener(OnClickListener onClickListener) {
-        mTempTextView.setOnClickListener(onClickListener);
+    /** Set the {@link OnClickListener} for the temperature view. */
+    public void setTemperatureButtonClickListener(OnClickListener onClickListener) {
+        this.setOnClickListener(onClickListener);
     }
 
     @Override
@@ -219,16 +220,23 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
         return mDisableForLockTaskModeLocked;
     }
 
-    /**
-     * Updates the temperature view logic on the UI thread.
-     */
     protected void updateTemperatureViewUiThread() {
         mTempTextView.setText(mTempInDisplay);
+
         boolean canChangeTemperature = isTemperatureAvailableForChange();
-        mTempTextView.setTextColor(canChangeTemperature
-                ? mAvailableTextColor : mUnavailableTextColor);
-        mIncreaseButton.setVisibility(canChangeTemperature ? View.VISIBLE : View.INVISIBLE);
-        mDecreaseButton.setVisibility(canChangeTemperature ? View.VISIBLE : View.INVISIBLE);
+        float alpha = canChangeTemperature ? 1.0f : mDisabledAlpha;
+
+        mTempTextView.setVisibility(canChangeTemperature ? View.VISIBLE : View.INVISIBLE);
+        mOffTextView.setVisibility(canChangeTemperature ? View.GONE : View.VISIBLE);
+        mOffTextView.setAlpha(alpha);
+
+        mIncreaseButton.setVisibility(View.VISIBLE);
+        mIncreaseButton.setEnabled(canChangeTemperature);
+        mIncreaseButton.setAlpha(alpha);
+
+        mDecreaseButton.setVisibility(View.VISIBLE);
+        mDecreaseButton.setEnabled(canChangeTemperature);
+        mDecreaseButton.setAlpha(alpha);
     }
 
     protected String getTempInDisplay() {
@@ -272,21 +280,27 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
             return;
         }
 
-        float newTempC = increment
-                ? mCurrentTempC + mTemperatureIncrementCelsius
-                : mCurrentTempC - mTemperatureIncrementCelsius;
+        float newTempC =
+                increment
+                        ? mCurrentTempC + mTemperatureIncrementCelsius
+                        : mCurrentTempC - mTemperatureIncrementCelsius;
         newTempC = Math.min(newTempC, mMaxTempC);
         newTempC = Math.max(newTempC, mMinTempC);
         mHvacPropertySetter.setHvacProperty(HVAC_TEMPERATURE_SET, mAreaId, newTempC);
     }
 
     private void updateTemperatureView() {
-        float tempToDisplayUnformatted =
-                mDisplayInFahrenheit ? celsiusToFahrenheit(mCurrentTempC) : mCurrentTempC;
+        if (mPowerOn) {
+            float tempToDisplayUnformatted =
+                    mDisplayInFahrenheit ? celsiusToFahrenheit(mCurrentTempC) : mCurrentTempC;
 
-        mTempInDisplay = String.format(
-                mDisplayInFahrenheit ? mTemperatureFormatFahrenheit : mTemperatureFormatCelsius,
-                tempToDisplayUnformatted);
+            mTempInDisplay =
+                    String.format(
+                            mDisplayInFahrenheit
+                                     ? mTemperatureFormatFahrenheit
+                                     : mTemperatureFormatCelsius,
+                            tempToDisplayUnformatted);
+        }
         mContext.getMainExecutor().execute(this::updateTemperatureViewUiThread);
     }
 
@@ -295,29 +309,38 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
      * {@link #BUTTON_REPEAT_INTERVAL_MS}.
      */
     private void setHoldToRepeatButton(View button) {
-        Runnable repeatClickRunnable = new Runnable() {
-            @Override
-            public void run() {
-                button.performClick();
-                mContext.getMainThreadHandler().postDelayed(this, BUTTON_REPEAT_INTERVAL_MS);
-            }
-        };
+        Runnable repeatClickRunnable =
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!button.isEnabled()) {
+                            mContext.getMainThreadHandler().removeCallbacks(this);
+                            return;
+                        }
+                        button.performClick();
+                        mContext.getMainThreadHandler()
+                                .postDelayed(this, BUTTON_REPEAT_INTERVAL_MS);
+                    }
+                };
 
-        button.setOnTouchListener((view, event) -> {
-            int action = event.getAction();
-            switch (action) {
-                case MotionEvent.ACTION_DOWN:
+        button.setOnTouchListener(
+                (view, event) -> {
+                    int action = event.getAction();
                     // Handle click action here since click listener is suppressed.
-                    repeatClickRunnable.run();
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    mContext.getMainThreadHandler().removeCallbacks(repeatClickRunnable);
-            }
+                    switch (action) {
+                        case MotionEvent.ACTION_DOWN -> {
+                            if (button.isEnabled()) {
+                                repeatClickRunnable.run();
+                            }
+                        }
+                        case MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                            mContext.getMainThreadHandler().removeCallbacks(repeatClickRunnable);
+                        }
+                    }
 
-            // Return true so on click listener is not called superfluously.
-            return true;
-        });
+                    // Return true so on click listener is not called superfluously.
+                    return true;
+                });
     }
 
     private float celsiusToFahrenheit(float tempC) {

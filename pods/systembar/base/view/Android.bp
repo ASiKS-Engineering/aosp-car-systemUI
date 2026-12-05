@@ -27,6 +27,10 @@ android_library {
     static_libs: [
         "CarSystemUI-Shared",
         "CarSystemUI-FlexibleUI",
+        "CarSystemUI-Window",
+        "CarSystemUI-Users",
+
+        "CarSystemUI-WM-Base",
     ],
     libs: [
         "android.car",

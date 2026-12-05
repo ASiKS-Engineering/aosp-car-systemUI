@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.statusicon.location;
 
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -36,56 +37,62 @@ import dagger.assisted.Assisted;
 import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
-/**
- * A controller for the read-only icon that shows location active status.
- */
+/** A controller for the read-only icon that shows location active status. */
 public class LocationStatusIconController extends StatusIconViewController {
 
-    private static final IntentFilter INTENT_FILTER_LOCATION_MODE_CHANGED = new IntentFilter(
-            LocationManager.MODE_CHANGED_ACTION);
+    private static final IntentFilter INTENT_FILTER_LOCATION_MODE_CHANGED =
+            new IntentFilter(LocationManager.MODE_CHANGED_ACTION);
 
     private final Context mContext;
     private final UserTracker mUserTracker;
     private final LocationManager mLocationManager;
     private boolean mIsLocationActive;
 
-    private final BroadcastReceiver mLocationReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            updateIconVisibilityForCurrentUser();
-        }
-    };
+    private final BroadcastReceiver mLocationReceiver =
+            new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    updateIconVisibilityForCurrentUser();
+                }
+            };
 
-    private final UserTracker.Callback mUserChangedCallback = new UserTracker.Callback() {
-        @Override
-        public void onUserChanged(int newUser, @NonNull Context userContext) {
-            updateIconVisibilityForCurrentUser();
-        }
-    };
+    private final UserTracker.Callback mUserChangedCallback =
+            new UserTracker.Callback() {
+                @Override
+                public void onUserChanged(int newUser, @NonNull Context userContext) {
+                    updateIconVisibilityForCurrentUser();
+                }
+            };
 
     @AssistedInject
-    protected LocationStatusIconController(@Assisted StatusIconView view,
+    protected LocationStatusIconController(
+            @Assisted StatusIconView view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
-            Context context, @Main Resources resources, UserTracker userTracker) {
+            Context context,
+            @Main Resources resources,
+            UserTracker userTracker) {
         super(view, disableController, stateController);
         mContext = context;
         mUserTracker = userTracker;
         mLocationManager = context.getSystemService(LocationManager.class);
-        setIconDrawableToDisplay(resources.getDrawable(
-                com.android.systemui.res.R.drawable.ic_location, context.getTheme()));
+        setIconDrawableToDisplay(
+                resources.getDrawable(
+                        com.android.systemui.res.R.drawable.ic_location, context.getTheme()));
     }
 
     @AssistedFactory
-    public interface Factory extends
-            StatusIconViewController.Factory<LocationStatusIconController> {
-    }
+    public interface Factory
+            extends StatusIconViewController.Factory<LocationStatusIconController> {}
 
     @Override
     protected void onViewAttached() {
         super.onViewAttached();
-        mContext.registerReceiverForAllUsers(mLocationReceiver, INTENT_FILTER_LOCATION_MODE_CHANGED,
-                /* broadcastPermission= */ null, /* scheduler= */ null);
+        mContext.registerReceiverForAllUsers(
+                mLocationReceiver,
+                INTENT_FILTER_LOCATION_MODE_CHANGED,
+                /* broadcastPermission= */ null,
+                /* scheduler= */ null);
         mUserTracker.addCallback(mUserChangedCallback, mContext.getMainExecutor());
         updateIconVisibilityForCurrentUser();
     }

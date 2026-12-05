@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.base;
 
+
 import android.car.Car;
 import android.car.VehicleAreaType;
 import android.car.VehiclePropertyIds;
@@ -27,32 +28,24 @@ import android.text.TextUtils;
 
 import androidx.annotation.ArrayRes;
 
-import com.android.systemui.car.shared.R;
-
 import java.util.Set;
 
-/**
- * Contains utility functions for build info.
- */
+/** Contains utility functions for build info. */
 // TODO(b/371116800): move this class to car-apps-common library
 public class BuildInfoUtil {
 
-    private BuildInfoUtil() {
-    }
+    private BuildInfoUtil() {}
 
-    /**
-     * Returns true for builds that are for testing for developers.
-     */
+    /** Returns true for builds that are for testing for developers. */
     public static boolean isDevTesting(Context context) {
         return (Build.IS_ENG || Build.IS_USERDEBUG) && isSupportedBenchOrEmulator(context);
     }
 
-    /**
-     * Returns true for builds that are on benches or emulators.
-     */
+    /** Returns true for builds that are on benches or emulators. */
     public static boolean isSupportedBenchOrEmulator(Context context) {
-        return isEmulator() || isSupportedDebugDevice(context) || isSupportedDebugDeviceExcludeCar(
-                context);
+        return isEmulator()
+                || isSupportedDebugDevice(context)
+                || isSupportedDebugDeviceExcludeCar(context);
     }
 
     private static boolean isEmulator() {
@@ -60,7 +53,10 @@ public class BuildInfoUtil {
     }
 
     private static boolean isSupportedDebugDevice(Context context) {
-        return isDebugDeviceIncluded(context, R.array.config_debug_support_devices);
+        return isDebugDeviceIncluded(
+                context,
+                com.android.systemui.car.systembar.base.controller.R.array
+                        .config_debug_support_devices);
     }
 
     private static boolean isDebugDeviceIncluded(Context context, @ArrayRes int resId) {
@@ -69,13 +65,16 @@ public class BuildInfoUtil {
     }
 
     private static boolean isSupportedDebugDeviceExcludeCar(Context context) {
-        return isDebugDeviceIncluded(context, R.array.config_debug_support_devices_exclude_car)
+        return isDebugDeviceIncluded(
+                        context,
+                        com.android.systemui.car.systembar.base.controller.R.array
+                                .config_debug_support_devices_exclude_car)
                 && !isRealCar(context);
     }
 
     /**
-     * Please make sure the VIN numbers on the benches are reset before using this function,
-     * follow the instructions in b/267517048.
+     * Please make sure the VIN numbers on the benches are reset before using this function, follow
+     * the instructions in b/267517048.
      */
     private static boolean isRealCar(Context context) {
         Car car = Car.createCar(context);
@@ -85,10 +84,13 @@ public class BuildInfoUtil {
         }
         if (carPropertyManager != null) {
             try {
-                CarPropertyValue carPropertyValue = carPropertyManager.getProperty(
-                        VehiclePropertyIds.INFO_VIN, VehicleAreaType.VEHICLE_AREA_TYPE_GLOBAL);
-                if (carPropertyValue != null && carPropertyValue.getPropertyStatus()
-                        == CarPropertyValue.STATUS_AVAILABLE) {
+                CarPropertyValue carPropertyValue =
+                        carPropertyManager.getProperty(
+                                VehiclePropertyIds.INFO_VIN,
+                                VehicleAreaType.VEHICLE_AREA_TYPE_GLOBAL);
+                if (carPropertyValue != null
+                        && carPropertyValue.getPropertyStatus()
+                                == CarPropertyValue.STATUS_AVAILABLE) {
                     if (TextUtils.isDigitsOnly((CharSequence) carPropertyValue.getValue())) {
                         return Long.valueOf((String) carPropertyValue.getValue()) != 0;
                     } else {

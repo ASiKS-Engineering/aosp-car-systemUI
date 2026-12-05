@@ -23,7 +23,6 @@ import static org.mockito.Mockito.when;
 
 import android.app.ActivityManager;
 import android.car.test.mocks.AndroidMockitoHelper;
-import android.os.Process;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.testing.AndroidTestingRunner;
@@ -62,7 +61,6 @@ public class CarSystemUIUserUtilTest extends CarSysuiTestCase {
                 .initMocks(this)
                 .spyStatic(UserManager.class)
                 .spyStatic(ActivityManager.class)
-                .spyStatic(Process.class)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
         mContext = spy(mContext);
@@ -112,36 +110,5 @@ public class CarSystemUIUserUtilTest extends CarSysuiTestCase {
         UserHandle userHandle = CarSystemUIUserUtil.getCurrentUserHandle(mContext, null);
 
         assertThat(userHandle.getIdentifier()).isEqualTo(mContextTestUser);
-    }
-
-    @Test
-    public void isSecondaryMUMDSystemUI_usersOnSecondaryDisplaysNotSupported_returnsFalse() {
-        when(UserManager.isVisibleBackgroundUsersEnabled()).thenReturn(false);
-
-        assertThat(CarSystemUIUserUtil.isSecondaryMUMDSystemUI()).isFalse();
-    }
-
-    @Test
-    public void isSecondaryMUMDSystemUI_systemUser_returnsFalse() {
-        when(UserManager.isVisibleBackgroundUsersEnabled()).thenReturn(true);
-        when(Process.myUserHandle()).thenReturn(UserHandle.SYSTEM);
-
-        assertThat(CarSystemUIUserUtil.isSecondaryMUMDSystemUI()).isFalse();
-    }
-
-    @Test
-    public void isSecondaryMUMDSystemUI_currentUser_returnsFalse() {
-        when(UserManager.isVisibleBackgroundUsersEnabled()).thenReturn(true);
-        when(Process.myUserHandle()).thenReturn(UserHandle.of(mActivityManagerTestUser));
-
-        assertThat(CarSystemUIUserUtil.isSecondaryMUMDSystemUI()).isFalse();
-    }
-
-    @Test
-    public void isSecondaryMUMDSystemUI_isSecondaryUser_returnsTrue() {
-        when(UserManager.isVisibleBackgroundUsersEnabled()).thenReturn(true);
-        when(Process.myUserHandle()).thenReturn(mUserHandle);
-
-        assertThat(CarSystemUIUserUtil.isSecondaryMUMDSystemUI()).isTrue();
     }
 }

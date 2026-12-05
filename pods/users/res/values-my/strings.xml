@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="car_add_user" msgid="6545642773936078477">"ပရိုဖိုင် ထည့်ရန်"</string>
+    <string name="user_add_profile_title" msgid="770307936917653723">"ပရိုဖိုင်အသစ် ထည့်မလား"</string>
+    <string name="user_add_user_message_setup" msgid="8393400615457142354">"သင်ပရိုဖိုင်အသစ် ထည့်ပြီးနောက် အကောင့်ပိုင်ရှင်က ၎င်းကို စိတ်ကြိုက်လုပ်နိုင်သည်။"</string>
+    <string name="user_add_user_message_update" msgid="2703200549686489438">"မည်သည့်ပရိုဖိုင်မဆို အက်ပ်အပ်ဒိတ်အသစ် ထည့်သွင်းနိုင်ပြီး ၎င်းကို ပရိုဖိုင်အားလုံးတွင် ရနိုင်မည်။"</string>
+    <string name="car_new_user" msgid="1217741346419316625">"ပရိုဖိုင်အသစ်"</string>
+    <string name="profile_limit_reached_title" msgid="7740367563341860859">"ပရိုဖိုင်ကန့်သတ်ချက် ပြည့်သွားပါပြီ"</string>
+    <string name="profile_limit_reached_message" msgid="124672007424200877">"{count,plural, =1{ပရိုဖိုင်တစ်ခုသာ ပြုလုပ်နိုင်သည်။}other{ပရိုဖိုင် # ခုအထိ ထည့်နိုင်သည်။}}"</string>
+    <string name="car_loading_profile_developer_message" msgid="4942545775733696602">"အသုံးပြုသူကို ဖွင့်နေသည် (<xliff:g id="FROM_USER">%1$d</xliff:g> မှ <xliff:g id="TO_USER">%2$d</xliff:g> သို့)"</string>
+    <string name="user_logout_title" msgid="6979291488625686112">"စနစ်မှထွက်လိုသည်မှာ သေချာပါသလား"</string>
+    <string name="user_logout_message" msgid="6132412996935053451">"၎င်းက ဖွင့်ထားသော အပလီကေးရှင်းအားလုံးကို ပိတ်မည်"</string>
+    <string name="user_logout" msgid="3525826808806578302">"စနစ်မှထွက်ရန်"</string>
+</resources>

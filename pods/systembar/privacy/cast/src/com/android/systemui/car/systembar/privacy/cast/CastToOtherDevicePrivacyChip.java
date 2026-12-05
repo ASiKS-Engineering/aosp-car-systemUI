@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.privacy.cast;
 
+
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -42,8 +43,8 @@ public class CastToOtherDevicePrivacyChip extends OngoingActivityPrivacyChip {
         this(context, attrs, /* defStyleAttrs= */ 0);
     }
 
-    public CastToOtherDevicePrivacyChip(@NonNull Context context,
-            @Nullable AttributeSet attrs, int defStyleAttrs) {
+    public CastToOtherDevicePrivacyChip(
+            @NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttrs) {
         super(context, attrs, defStyleAttrs);
         mCastLightIcon = getContext().getDrawable(R.drawable.ic_cast_connected_light);
         mCastDarkIcon = getContext().getDrawable(R.drawable.ic_cast_connected_dark);

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="car_add_user" msgid="6545642773936078477">"បញ្ចូល​កម្រងព័ត៌មាន"</string>
+    <string name="user_add_profile_title" msgid="770307936917653723">"បញ្ចូល​កម្រងព័ត៌មានថ្មី​ឬ?"</string>
+    <string name="user_add_user_message_setup" msgid="8393400615457142354">"បន្ទាប់ពីអ្នកបញ្ចូលកម្រងព័ត៌មានថ្មី ម្ចាស់គណនីអាចប្ដូរវាបានតាមបំណង។"</string>
+    <string name="user_add_user_message_update" msgid="2703200549686489438">"កម្រងព័ត៌មានមួយណាក៏អាចដំឡើងកំណែកម្មវិធីថ្មីបានដែរ ដែលក្រោយមកនឹងអាចប្រើបានដោយកម្រងព័ត៌មានទាំងអស់។"</string>
+    <string name="car_new_user" msgid="1217741346419316625">"កម្រងព័ត៌មាន​ថ្មី"</string>
+    <string name="profile_limit_reached_title" msgid="7740367563341860859">"បានឈានដល់​ដែនកំណត់នៃកម្រងព័ត៌មានហើយ"</string>
+    <string name="profile_limit_reached_message" msgid="124672007424200877">"{count,plural, =1{អាចបង្កើតកម្រងព័ត៌មានបានតែ​មួយ​ប៉ុណ្ណោះ។}other{អ្នកអាច​បញ្ចូល​កម្រងព័ត៌មាន​បានរហូតដល់ #។}}"</string>
+    <string name="car_loading_profile_developer_message" msgid="4942545775733696602">"កំពុងផ្ទុក​អ្នកប្រើប្រាស់ (ពី <xliff:g id="FROM_USER">%1$d</xliff:g> ទៅ <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
+    <string name="user_logout_title" msgid="6979291488625686112">"តើអ្នកប្រាកដថា​អ្នកចង់ចេញពី​គណនីមែនទេ?"</string>
+    <string name="user_logout_message" msgid="6132412996935053451">"ការធ្វើបែបនេះ​នឹងបិទកម្មវិធី​ដែលបើកទាំងអស់"</string>
+    <string name="user_logout" msgid="3525826808806578302">"ចេញពីគណនី"</string>
+</resources>

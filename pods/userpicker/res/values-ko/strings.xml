@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="already_logged_in_message" msgid="139621204720355711">"계속하려면 <xliff:g id="USER_NAME">%1$s</xliff:g>님이 <xliff:g id="SEAT_LOCATION">%2$s</xliff:g> 화면에서 로그아웃해야 합니다."</string>
+    <string name="car_guest" msgid="4635840040153331584">"게스트"</string>
+    <string name="confirm_add_user_title" msgid="126203645146447831">"새 프로필을 추가하시겠습니까?"</string>
+    <string name="create_user_failed_message" msgid="1614549012525439951">"새 프로필을 추가할 수 없습니다. 나중에 다시 시도해 주세요."</string>
+    <string name="guest_creation_failed_message" msgid="2570476199126413293">"게스트 프로필을 시작할 수 없습니다. 나중에 다시 시도해 주세요."</string>
+    <string name="header_bar_text_in_logged_out_state" msgid="2627053240395897715">"프로필을 선택하여 시작하세요."</string>
+    <string name="logged_in_text" msgid="2189594641489016346">"로그인됨"</string>
+    <string name="max_user_limit_reached_message" msgid="8770660461166576772">"프로필은 <xliff:g id="USER_LIMIT">%d</xliff:g>개까지 추가할 수 있습니다."</string>
+    <string name="max_user_limit_reached_title" msgid="925207936150369215"></string>
+    <string name="prefix_logged_in_info_for_other_seat" msgid="6529412496060636200">"<xliff:g id="SEAT_LOCATION">%s</xliff:g> 화면에 로그인됨"</string>
+    <string name="seat_center_side" msgid="4815038530809583853">"가운데"</string>
+    <string name="seat_driver" msgid="2584362015378447062">"드라이버"</string>
+    <string name="seat_front" msgid="4413294558396010925">"전면"</string>
+    <string name="seat_left_side" msgid="3865741580317488713">"왼쪽"</string>
+    <string name="seat_rear" msgid="4310950457376234319">"후면"</string>
+    <string name="seat_right_side" msgid="5454117240481840993">"오른쪽"</string>
+    <string name="stopping_user_text" msgid="8898586848805908901">"로그아웃 중…"</string>
+    <string name="unavailable_secure_user_text" msgid="3367118167744233791">"사용자를 현재 선택할 수 없음"</string>
+    <string name="user_adding_message" msgid="7512878421889325139">"새 프로필 추가 중…"</string>
+    <string name="user_switching_message" msgid="3181261561746705991">"프로필 전환 중…"</string>
+    <string name="wait_for_until_stopped_message" msgid="5704921618683486692">"<xliff:g id="USER_NAME">%s</xliff:g>님이 로그아웃 중입니다. 나중에 다시 시도해 주세요."</string>
+</resources>

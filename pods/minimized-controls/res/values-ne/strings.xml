@@ -23,4 +23,7 @@
     <string name="minimized_dialer_mute_description" msgid="2701112552546374215">"म्युट गर्नुहोस्"</string>
     <string name="minimized_dialer_end_call_description" msgid="3800744011470835006">"कल काट्नुहोस्"</string>
     <string name="minimized_dialer_keypad_description" msgid="8808459573030474700">"किप्याड"</string>
+    <string name="minimized_dialer_call_separator" msgid="8123262922073404212">"•"</string>
+    <string name="minimized_controls_default_title" msgid="6444988661187178651">"गीतको शीर्षक"</string>
+    <string name="minimized_controls_default_artist" msgid="7162401048366149130">"कलाकारको नाम"</string>
 </resources>

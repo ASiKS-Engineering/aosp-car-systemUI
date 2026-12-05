@@ -17,45 +17,27 @@
 package com.android.systemui.wmshell;
 
 import android.content.Context;
-import android.hardware.display.DisplayManager;
 import android.os.Handler;
 import android.os.UserManager;
-import android.util.Log;
 import android.view.IWindowManager;
 
 import androidx.annotation.NonNull;
 
-import com.android.car.scalableui.loader.xml.parser.HunPanelParser;
-import com.android.car.scalableui.manager.StateManager;
-import com.android.car.scalableui.model.PanelState;
-import com.android.car.scalableui.panel.PanelUpdatePublisher;
 import com.android.systemui.car.CarServiceProvider;
-import com.android.systemui.car.flags.Flag;
-import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.minimizedcontrols.MinimizedControlsModule;
+import com.android.systemui.car.minimizedcontrols.MinimizedControlsPanelModule;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.AutoCaptionPerDisplayInitializer;
 import com.android.systemui.car.wm.AutoDisplayCompatWindowDecorViewModel;
 import com.android.systemui.car.wm.CarFullscreenTaskMonitorListener;
 import com.android.systemui.car.wm.CarWMUserHelper;
-import com.android.systemui.car.wm.scalableui.ActionConfigReader;
-import com.android.systemui.car.wm.scalableui.AutoTaskStackHelper;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
-import com.android.systemui.car.wm.scalableui.PanelAutoTaskStackTransitionHandlerDelegate;
-import com.android.systemui.car.wm.scalableui.PanelConfigReader;
-import com.android.systemui.car.wm.scalableui.ScalableUIDumpsys;
-import com.android.systemui.car.wm.scalableui.ScalableUIUtils;
-import com.android.systemui.car.wm.scalableui.ScalableUIWMInitializer;
-import com.android.systemui.car.wm.scalableui.panel.DecorPanel;
-import com.android.systemui.car.wm.scalableui.panel.SysUIPanel;
-import com.android.systemui.car.wm.scalableui.panel.TaskPanel;
+import com.android.systemui.car.wm.scalableui.ScalableUIWMModule;
 import com.android.systemui.car.wm.scalableui.panel.controller.PanelControllerModule;
-import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
-import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelUpdateConsumer;
-import com.android.systemui.car.wm.scalableui.panel.panelupdates.ScalableUIPanelUpdateImpl;
-import com.android.systemui.car.wm.scalableui.systemwindow.HunWindow;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
+import com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlayModule;
 import com.android.systemui.dagger.qualifiers.Main;
-import com.android.systemui.wm.DisplaySystemBarsController;
+import com.android.systemui.wm.systembar.DisplaySystemBarsController;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
 import com.android.wm.shell.ShellTaskOrganizer;
 import com.android.wm.shell.automotive.AutoCaptionController;
@@ -85,7 +67,6 @@ import com.android.wm.shell.windowdecor.common.viewhost.WindowDecorViewHost;
 import com.android.wm.shell.windowdecor.common.viewhost.WindowDecorViewHostSupplier;
 
 import dagger.BindsOptionalOf;
-import dagger.Lazy;
 import dagger.Module;
 import dagger.Provides;
 
@@ -95,7 +76,8 @@ import java.util.Optional;
 
 /** Provides dependencies from {@link com.android.wm.shell} for CarSystemUI. */
 @Module(includes = { WMShellBaseModule.class, AutoShellModule.class, PanelControllerModule.class,
-        MinimizedControlsModule.class })
+        MinimizedControlsModule.class, MinimizedControlsPanelModule.class,
+        PanelOverlayModule.class, ScalableUIWMModule.class })
 public abstract class CarWMShellModule {
     private static final String TAG = CarWMShellModule.class.getSimpleName();
 
@@ -107,10 +89,10 @@ public abstract class CarWMShellModule {
             DisplayInsetsController displayInsetsController,
             @Main Handler mainHandler, CarWMUserHelper userHelper,
             ShellController shellController, SystemUiWindowProvider windowProvider,
-            EventDispatcher dispatcher) {
+            EventDispatcher dispatcher, CarMUMDUserUtil carMUMDUserUtil) {
         return new DisplaySystemBarsController(context, userManager, carServiceProvider, wmService,
                 displayController, displayInsetsController, mainHandler, userHelper,
-                shellController, windowProvider, dispatcher);
+                shellController, windowProvider, dispatcher, carMUMDUserUtil);
     }
 
     @WMSingleton
@@ -121,11 +103,12 @@ public abstract class CarWMShellModule {
             AutoCaptionController autoCaptionController,
             DisplayController displayController,
             RootTaskDisplayAreaOrganizer rootTaskDisplayAreaOrganizer,
-            AutoLayoutManager autoLayoutManager) {
+            AutoLayoutManager autoLayoutManager,
+            CarMUMDUserUtil carMUMDUserUtil) {
         return Optional.of(
                 new AutoCaptionPerDisplayInitializer(context, shellTaskOrganizer,
                         autoCaptionController, displayController, rootTaskDisplayAreaOrganizer,
-                        autoLayoutManager));
+                        autoLayoutManager, carMUMDUserUtil));
     }
 
     @BindsOptionalOf
@@ -194,116 +177,4 @@ public abstract class CarWMShellModule {
                 carServiceProvider);
     }
 
-    @WMSingleton
-    @Provides
-    static Optional<PanelConfigReader> providesPanelConfigReader(
-            Context context,
-            TaskPanel.Factory taskPanelFactory,
-            DecorPanel.Factory decorPanelFactory,
-            SysUIPanel.Factory sysUiPanelFactory,
-            PanelConfigReadStateMonitor panelConfigMonitor,
-            FlagManager flagManager
-    ) {
-        if (ScalableUIUtils.isScalableUIEnabled(context, flagManager)) {
-            return Optional.of(new PanelConfigReader(
-                    context,
-                    taskPanelFactory,
-                    decorPanelFactory,
-                    sysUiPanelFactory,
-                    panelConfigMonitor,
-                    flagManager));
-        }
-        return Optional.empty();
-    }
-
-    @WMSingleton
-    @Provides
-    static Optional<ActionConfigReader> providesActionConfigReader(Context context,
-            FlagManager flagManager) {
-        if (ScalableUIUtils.isScalableUIEnabled(context, flagManager)) {
-            return Optional.of(new ActionConfigReader(context, flagManager));
-        }
-        return Optional.empty();
-    }
-
-    @WMSingleton
-    @Provides
-    static Optional<ScalableUIWMInitializer> provideScalableUIInitializer(ShellInit shellInit,
-            Context context,
-            Optional<ActionConfigReader> actionConfigReaderOptional,
-            Optional<PanelConfigReader> panelConfigReaderOptional,
-            Lazy<PanelAutoTaskStackTransitionHandlerDelegate> delegate,
-            ScalableUIDumpsys scalableUIDumpsys,
-            FlagManager flagManager,
-            AutoTaskStackHelper autoTaskStackHelper,
-            ShellController shellController) {
-        if (ScalableUIUtils.isScalableUIEnabled(context, flagManager)
-                && panelConfigReaderOptional.isPresent()) {
-            return Optional.of(
-                    new ScalableUIWMInitializer(context, shellInit,
-                            actionConfigReaderOptional.get(),
-                            panelConfigReaderOptional.get(), delegate.get(), scalableUIDumpsys,
-                            autoTaskStackHelper, flagManager, shellController));
-        }
-        return Optional.empty();
-    }
-
-    @WMSingleton
-    @Provides
-    static FlagManager provideFlagManager(Context context) {
-        return new FlagManager(context);
-    }
-
-    @WMSingleton
-    @Provides
-    static Optional<ScalableUIPanelUpdateImpl> provideScalableUIPanelUpdateImpl(Context context,
-            FlagManager flagManager) {
-        if (ScalableUIUtils.isScalableUIEnabled(context, flagManager) && flagManager.isEnabled(
-                Flag.EnableExtPanelUpdates)) {
-            return Optional.of(new ScalableUIPanelUpdateImpl());
-        }
-        return Optional.empty();
-    }
-
-    @WMSingleton
-    @Provides
-    static Optional<PanelUpdatePublisher> providePanelUpdatePublisher(
-            Optional<ScalableUIPanelUpdateImpl> scalableUIPanelUpdateOptional) {
-        if (scalableUIPanelUpdateOptional.isPresent()) {
-            return Optional.of(scalableUIPanelUpdateOptional.get());
-        }
-        return Optional.empty();
-    }
-
-    @WMSingleton
-    @Provides
-    static Optional<PanelUpdateConsumer> providePanelUpdateConsumer(
-            Optional<ScalableUIPanelUpdateImpl> scalableUIPanelUpdateOptional) {
-        if (scalableUIPanelUpdateOptional.isPresent()) {
-            return Optional.of(scalableUIPanelUpdateOptional.get());
-        }
-        return Optional.empty();
-    }
-
-    @WMSingleton
-    @Provides
-    static Optional<HunWindow> provideHunWindow(Context context, DisplayManager displayManager,
-            Optional<PanelUpdateConsumer> consumer, EventDispatcher dispatcher) {
-        if (consumer.isPresent()) {
-            PanelState panelState = StateManager.getPanelState(HunPanelParser.HUN_PANEL_ID);
-            if (panelState == null) {
-                Log.w(TAG, "HunWindow not initialized because PanelState for HUN_PANEL_ID "
-                        + "is null.");
-                return Optional.empty();
-            }
-            try {
-                return Optional.of(
-                        new HunWindow(context, displayManager, consumer.get(), dispatcher,
-                                panelState.getDisplayId()));
-            } catch (IllegalStateException e) {
-                return Optional.empty();
-            }
-        }
-        return Optional.empty();
-    }
 }

@@ -39,6 +39,7 @@ import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.settings.UserTracker;
+import com.android.systemui.util.wrapper.LockPatternCheckerWrapper;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -59,6 +60,8 @@ public class PassengerKeyguardCredentialViewControllerFactoryTest extends CarSys
     @Mock
     private LockPatternUtils mLockPatternUtils;
     @Mock
+    private LockPatternCheckerWrapper mLockPatternChecker;
+    @Mock
     private UserTracker mUserTracker;
     @Mock
     private TrustManager mTrustManager;
@@ -74,8 +77,8 @@ public class PassengerKeyguardCredentialViewControllerFactoryTest extends CarSys
         MockitoAnnotations.initMocks(this);
         mLayoutInflater = LayoutInflater.from(mContext);
         mFactory = new PassengerKeyguardCredentialViewControllerFactory(mLayoutInflater,
-                mLockPatternUtils, mUserTracker, mTrustManager, mHandler, mCarServiceProvider,
-                mLockoutHelper);
+                mLockPatternUtils, mLockPatternChecker, mUserTracker, mTrustManager, mHandler,
+                mCarServiceProvider, mLockoutHelper);
         mViewGroup = new FrameLayout(mContext);
         when(mUserTracker.getUserId()).thenReturn(TEST_USER_ID);
     }

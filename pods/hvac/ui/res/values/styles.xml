@@ -20,15 +20,11 @@
         <item name="android:layout_width">@dimen/hvac_panel_button_dimen</item>
         <item name="android:layout_height">@dimen/hvac_panel_button_dimen</item>
         <item name="android:scaleType">centerInside</item>
-        <item name="android:layout_marginTop">@dimen/hvac_button_margin_top</item>
-        <item name="android:layout_marginBottom">@dimen/hvac_button_margin_bottom</item>
-        <item name="android:layout_marginStart">@dimen/hvac_button_margin_start</item>
-        <item name="android:layout_marginEnd">@dimen/hvac_button_margin_end</item>
     </style>
 
     <style name="HvacTemperatureFont">
         <item name="android:textSize">@dimen/temperature_bar_text_size</item>
-        <item name="android:textColor">?oemColorOnPrimary</item>
+        <item name="android:textColor">@color/hvac_temperature_foreground_color</item>
     </style>
 
     <style name="HvacTemperature" parent="HvacTemperatureFont">
@@ -38,17 +34,19 @@
     <style name="HvacTemperatureControlIcon">
         <item name="android:scaleType">center</item>
         <item name="android:layout_centerHorizontal">true</item>
+        <item name="android:tint">@color/hvac_temperature_foreground_color</item>
     </style>
 
     <style name="HvacFanSpeedBar">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_marginTop">@dimen/hvac_fan_speed_bar_margin_top</item>
-        <item name="android:layout_marginBottom">@dimen/hvac_fan_speed_bar_margin_bottom</item>
+        <item name="android:paddingTop">@dimen/hvac_fan_speed_bar_margin_top</item>
+        <item name="android:paddingBottom">@dimen/hvac_fan_speed_bar_margin_bottom</item>
         <item name="android:layout_marginEnd">@dimen/hvac_fan_speed_bar_segment_margin</item>
         <item name="android:layout_marginStart">@dimen/hvac_fan_speed_bar_segment_margin</item>
         <item name="android:layout_gravity">center</item>
+        <item name="android:cropToPadding">true</item>
     </style>
 
     <style name="HvacFanSpeedText">
@@ -56,11 +54,11 @@
         <item name="android:layout_height">match_parent</item>
         <item name="android:gravity">center</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginTop">@dimen/hvac_fan_speed_text_margin_top</item>
-        <item name="android:layout_marginBottom">@dimen/hvac_fan_speed_text_margin_bottom</item>
+        <item name="android:paddingTop">@dimen/hvac_fan_speed_text_margin_top</item>
+        <item name="android:paddingBottom">@dimen/hvac_fan_speed_text_margin_bottom</item>
         <item name="android:textSize">@dimen/hvac_fan_speed_bar_text_size</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textColor">@color/hvac_icon_color</item>
+        <item name="android:textColor">@color/hvac_button_foreground_color</item>
     </style>
 
     <!-- Note that this style works only in a horizontal linear layout. -->

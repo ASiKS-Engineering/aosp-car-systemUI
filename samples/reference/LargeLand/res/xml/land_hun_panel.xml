@@ -1,0 +1,33 @@
+<!--
+~ Copyright (C) 2026 The Android Open Source Project
+~
+~ Licensed under the Apache License, Version 2.0 (the "License");
+~ you may not use this file except in compliance with the License.
+~ You may obtain a copy of the License at
+~
+~      http://www.apache.org/licenses/LICENSE-2.0
+~
+~ Unless required by applicable law or agreed to in writing, software
+~ distributed under the License is distributed on an "AS IS" BASIS,
+~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+~ See the License for the specific language governing permissions and
+~ limitations under the License.
+-->
+<HunPanel defaultVariant="@id/closed" displayId="0">
+  <Variant id="@+id/opened">
+    <Bounds left="0" top="0" right="100%" bottom="100%"/>
+    <Gravity value="BOTTOM"/>
+    <Insets left="@dimen/screen_margin" right="50%">
+      <Offset bottom="@dimen/bottom_system_bar_height" />
+      <Offset bottom="@dimen/panel_margin" />
+    </Insets>
+  </Variant>
+  <Variant id="@+id/closed" parent="@id/opened">
+    <Visibility isVisible="false"/>
+  </Variant>
+
+  <Transitions>
+    <Transition onEvent="_System_Show_Panel" onEventTokens="panelId=_Hun_Panel" toVariant="@id/opened"/>
+    <Transition onEvent="_System_Hide_Panel" onEventTokens="panelId=_Hun_Panel" toVariant="@id/closed"/>
+  </Transitions>
+</HunPanel>

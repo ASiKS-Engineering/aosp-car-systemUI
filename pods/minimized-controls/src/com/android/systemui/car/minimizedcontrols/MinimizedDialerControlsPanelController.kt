@@ -16,18 +16,24 @@
 
 package com.android.systemui.car.minimizedcontrols
 
+import android.app.ActivityManager
+import android.app.IActivityTaskManager
+import android.app.TaskStackListener
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.UserHandle
 import android.telecom.Call
 import android.telecom.TelecomManager
 import android.util.Log
 import android.view.View
 import androidx.car.app.CarAppService
+import com.android.car.scalableui.manager.StateManager
 import com.android.car.scalableui.model.Event
 import com.android.car.scalableui.model.PanelControllerMetadata
+import com.android.car.scalableui.model.PanelState
 import com.android.car.scalableui.panel.DecorPanelController
 import com.android.car.telephony.calling.InCallServiceManager
 import com.android.car.telephony.common.TelecomUtils
@@ -37,6 +43,7 @@ import com.android.systemui.dagger.qualifiers.Main
 import com.android.wm.shell.common.ShellExecutor
 import com.android.wm.shell.shared.annotations.ShellMainThread
 import com.android.wm.shell.sysui.ShellController
+import com.bumptech.glide.Glide
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -55,7 +62,8 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
     @ShellMainThread private val shellExecutor: ShellExecutor,
     private val shellController: ShellController,
     private val userContextFactory: UserContextUtils.UserContextFactory,
-    private val eventDispatcher: EventDispatcher
+    private val eventDispatcher: EventDispatcher,
+    private val activityTaskManager: IActivityTaskManager
 ) : BaseMinimizedControlsPanelController<MinimizedDialerControlsView>(
     panelId,
     metadata,
@@ -71,6 +79,33 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
     private val myPanelId = panelId
     private var userContext: Context? = null
 
+    private val panelStateObserver = object : StateManager.PanelStateObserver {
+        override fun onBeforePanelStateChanged(
+            changedPanelIds: MutableSet<String>,
+            panelStates: MutableMap<String, PanelState>
+        ) {
+        }
+
+        override fun onPanelStateChanged(
+            changedPanelIds: MutableSet<String>,
+            panelStates: MutableMap<String, PanelState>
+        ) {
+            if (changedPanelIds.contains("app_panel")) {
+                viewModel.primaryCallLiveData?.value?.let { call ->
+                    checkSameDialerSource(call)
+                }
+            }
+        }
+    }
+
+    private val taskStackListener = object : TaskStackListener() {
+        override fun onTaskStackChanged() {
+            viewModel.primaryCallLiveData?.value?.let { call: Call ->
+                checkSameDialerSource(call)
+            }
+        }
+    }
+
     override fun onViewCreated(view: MinimizedDialerControlsView) {
         val baseContext = view.context
         if (baseContext != null) {
@@ -78,12 +113,18 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
             userContext = userContextFactory.create(baseContext, userId)
         }
         setupObservers(view)
+        StateManager.getInstance().addPanelStateObserver(panelStateObserver)
+        shellExecutor.execute {
+            activityTaskManager.registerTaskStackListener(taskStackListener)
+        }
     }
 
     private fun setupObservers(view: MinimizedDialerControlsView) {
         viewModel.primaryCallLiveData?.observe(this) { call ->
             val wasCallActive = isCallActive
-            isCallActive = call != null
+            isCallActive = call != null && call.details?.state != Call.STATE_DISCONNECTED &&
+                    call.details?.state != Call.STATE_DISCONNECTING
+
             if (wasCallActive != isCallActive) {
                 val eventId = if (isCallActive) {
                     MinimizedDialerControlsEventConstants.SYSTEM_CALL_CONNECTED_EVENT_ID
@@ -95,6 +136,11 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
             }
 
             if (call != null) {
+                checkSameDialerSource(call)
+                val isOnHold = call.details?.state == android.telecom.Call.STATE_HOLDING
+                shellExecutor.execute {
+                    view.setMuteButtonEnabled(!isOnHold)
+                }
                 userContext?.let { context ->
                     java.util.concurrent.CompletableFuture.runAsync {
                         val packageName = getAppPackageName(call, context)
@@ -117,36 +163,56 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                     userContext?.let { uContext ->
                         TelecomUtils.getPhoneNumberInfo(uContext, number)
                             .thenAccept { info ->
-                            val callerDisplayName = call.details?.callerDisplayName
-                            var displayName = if (!callerDisplayName.isNullOrEmpty()) {
-                                callerDisplayName
-                            } else {
-                                info.displayName
-                            }
-                            displayName = resolveEnterpriseName(
-                                uContext,
-                                number,
-                                displayName
-                            ) ?: displayName
+                                val callerDisplayName = call.details?.callerDisplayName
+                                var displayName = if (!callerDisplayName.isNullOrEmpty()) {
+                                    callerDisplayName
+                                } else {
+                                    info.displayName
+                                }
+                                displayName = resolveEnterpriseName(
+                                    uContext,
+                                    number,
+                                    displayName
+                                ) ?: displayName
 
-                        shellExecutor.execute {
-                            val initials = if (info.initials.isNullOrEmpty()) {
-                                TelecomUtils.getInitials(displayName, info.displayNameAlt)
-                            } else {
-                                info.initials
+                                val avatarUri = info.avatarUri
+                                val bitmap: Bitmap? = if (avatarUri != null) {
+                                    try {
+                                        Glide.with(uContext.applicationContext)
+                                            .asBitmap()
+                                            .load(avatarUri)
+                                            .submit()
+                                            .get()
+                                    } catch (e: Exception) {
+                                        Log.w(TAG, "Failed to load avatar from $avatarUri", e)
+                                        null
+                                    }
+                                } else {
+                                    null
+                                }
+
+                                val callStateStr =
+                                    getCallStateStr(uContext, call, ignoreActive = true)
+
+                                shellExecutor.execute {
+                                    val initials = if (info.initials.isNullOrEmpty()) {
+                                        TelecomUtils.getInitials(displayName, info.displayNameAlt)
+                                    } else {
+                                        info.initials
+                                    }
+                                    val connectTimeMillis = if (
+                                        call.details?.state == android.telecom.Call.STATE_ACTIVE
+                                    ) {
+                                        call.details?.connectTimeMillis
+                                    } else {
+                                        null
+                                    }
+                                    view.updateAvatar(bitmap, initials, displayName)
+                                    view.updateDisplay(displayName, connectTimeMillis)
+                                    view.updateCallState(callStateStr)
+                                }
                             }
-                            val connectTimeMillis = if (
-                                call.state == android.telecom.Call.STATE_ACTIVE
-                            ) {
-                                call.details?.connectTimeMillis
-                            } else {
-                                null
-                            }
-                            view.updateAvatar(info.avatarUri, initials, displayName)
-                            view.updateDisplay(displayName, connectTimeMillis)
                         }
-                        }
-                    }
                 } else {
                 shellExecutor.execute {
                     view.updateAvatar(null, null, null)
@@ -158,7 +224,17 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                     view.updateAppIcon(null)
                     view.updateAvatar(null, null, null)
                     view.updateDisplay(null, null)
+                    view.updateCallState(null)
                 }
+            }
+        }
+        viewModel.ongoingCallsLiveData.observe(this) { ongoingCalls ->
+            val nonPrimaryCall = ongoingCalls.getOrNull(1)
+            val uCtx = userContext ?: view.context
+            val secondaryStateStr = nonPrimaryCall?.let { getCallStateStr(uCtx, it) }
+            shellExecutor.execute {
+                view.updateSecondaryCallState(secondaryStateStr)
+                view.updateSeparatorVisibility(nonPrimaryCall != null)
             }
         }
         viewModel.isMutedLiveData?.observe(this) { isMuted ->
@@ -172,9 +248,8 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                 launchInCallUi(showDialpad = false)
             }
 
-            view.setOnDialpadClickListener { v ->
-                v.isSelected = !v.isSelected
-                launchInCallUi(showDialpad = v.isSelected)
+            view.setOnDialpadClickListener { _ ->
+                launchInCallUi(showDialpad = true)
             }
 
             view.setOnMuteClickListener {
@@ -188,6 +263,12 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
     }
 
     override fun destroy() {
+        StateManager.getInstance().removePanelStateObserver(panelStateObserver)
+        try {
+            activityTaskManager.unregisterTaskStackListener(taskStackListener)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to unregister task stack listener", e)
+        }
         viewModel.tearDown()
         super.destroy()
     }
@@ -202,6 +283,61 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
         }
         val telecomManager = context.getSystemService(TelecomManager::class.java)
         return telecomManager?.systemDialerPackage ?: CAR_DIALER_PACKAGE_NAME
+    }
+
+    private fun getCallStateStr(
+        context: Context,
+        call: Call,
+        ignoreActive: Boolean = false
+    ): String? {
+        val state = call.details?.state ?: return null
+        return try {
+            if (ignoreActive && state == Call.STATE_ACTIVE) {
+                null
+            } else {
+                TelecomUtils.callStateToUiString(context, state)
+            }
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "Encountered unsupported call state: $state", e)
+            null
+        }
+    }
+
+    private fun checkSameDialerSource(call: Call) {
+        val appContext = userContext ?: return
+        shellExecutor.execute {
+            val appPanelState = StateManager.getPanelState("app_panel")
+            val isAppPanelOpen = appPanelState?.currentVariant?.isVisible ?: false
+
+            val isCallActive = call.details?.state != Call.STATE_DISCONNECTED &&
+                    call.details?.state != Call.STATE_DISCONNECTING
+            if (!isCallActive) {
+                return@execute
+            }
+
+            var isSame = false
+            if (isAppPanelOpen) {
+                val activityManager = appContext.getSystemService(ActivityManager::class.java)
+                val topActivity = activityManager?.getRunningTasks(1)?.firstOrNull()?.topActivity
+                val topPackageName = topActivity?.packageName
+                val callPackageName = getAppPackageName(call, appContext)
+
+                if (topPackageName != null && topPackageName == callPackageName) {
+                    isSame = true
+                    if (callPackageName == CAR_DIALER_PACKAGE_NAME) {
+                        isSame = topActivity?.className == CAR_DIALER_INCALL_ACTIVITY
+                    }
+                }
+            }
+
+            val eventId = if (isSame) {
+                MinimizedDialerControlsEventConstants.SAME_DIALER_SOURCE_EVENT_ID
+            } else {
+                MinimizedDialerControlsEventConstants.NOT_SAME_DIALER_SOURCE_EVENT_ID
+            }
+            val event = Event.Builder(eventId).build()
+            eventDispatcher.executeEvent(event)
+        }
     }
 
     companion object {

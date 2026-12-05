@@ -24,8 +24,6 @@ import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.Log;
 
-
-
 /** Helper class for resolving element controllers */
 public class CarSystemBarElementResolver {
     private static final String TAG = CarSystemBarElementResolver.class.getSimpleName();
@@ -47,13 +45,13 @@ public class CarSystemBarElementResolver {
 
     /** Get the element controller class from the specified view attributes */
     @Nullable
-    public static Class<?> getElementControllerClassFromAttributes(@NonNull Context context,
-            @Nullable AttributeSet attrs) {
+    public static Class<?> getElementControllerClassFromAttributes(
+            @NonNull Context context, @Nullable AttributeSet attrs) {
         if (attrs == null) {
             return null;
         }
-        TypedArray typedArray = context.obtainStyledAttributes(attrs,
-                R.styleable.CarSystemBarElement);
+        TypedArray typedArray =
+                context.obtainStyledAttributes(attrs, R.styleable.CarSystemBarElement);
         String str = typedArray.getString(R.styleable.CarSystemBarElement_controller);
         typedArray.recycle();
         if (TextUtils.isEmpty(str)) {

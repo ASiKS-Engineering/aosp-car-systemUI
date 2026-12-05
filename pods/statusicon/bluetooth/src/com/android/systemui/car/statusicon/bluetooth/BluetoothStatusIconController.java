@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.statusicon.bluetooth;
 
+
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 
@@ -32,11 +33,9 @@ import dagger.assisted.Assisted;
 import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
-/**
- * A controller for Bluetooth status icon.
- */
-public class BluetoothStatusIconController extends StatusIconViewController implements
-        BluetoothController.Callback {
+/** A controller for Bluetooth status icon. */
+public class BluetoothStatusIconController extends StatusIconViewController
+        implements BluetoothController.Callback {
     private final BluetoothController mBluetoothController;
     private final Drawable mBluetoothOffDrawable;
     private final Drawable mBluetoothOnDisconnectedDrawable;
@@ -58,28 +57,29 @@ public class BluetoothStatusIconController extends StatusIconViewController impl
         super(view, disableController, stateController);
         mBluetoothController = bluetoothController;
 
-        mBluetoothOffDrawable = resources.getDrawable(
-                R.drawable.ic_bluetooth_status_off,
-                /* theme= */ view.getContext().getTheme());
-        mBluetoothOnDisconnectedDrawable = resources.getDrawable(
-                R.drawable.ic_bluetooth_status_on_disconnected,
-                /* theme= */ view.getContext().getTheme());
-        mBluetoothOnConnectedDrawable = resources.getDrawable(
-                R.drawable.ic_bluetooth_status_on_connected,
-                /* theme= */ view.getContext().getTheme());
+        mBluetoothOffDrawable =
+                resources.getDrawable(
+                        R.drawable.car_ic_bluetooth_status_off,
+                        /* theme= */ view.getContext().getTheme());
+        mBluetoothOnDisconnectedDrawable =
+                resources.getDrawable(
+                        R.drawable.car_ic_bluetooth_status_on,
+                        /* theme= */ view.getContext().getTheme());
+        mBluetoothOnConnectedDrawable =
+                resources.getDrawable(
+                        R.drawable.car_ic_bluetooth_status_connected,
+                        /* theme= */ view.getContext().getTheme());
 
-        mBluetoothOffContentDescription = resources.getString(
-                R.string.status_icon_bluetooth_off);
-        mBluetoothOnDisconnectedContentDescription = resources.getString(
-                R.string.status_icon_bluetooth_disconnected);
-        mBluetoothOnConnectedContentDescription = resources.getString(
-                R.string.status_icon_bluetooth_connected);
+        mBluetoothOffContentDescription = resources.getString(R.string.status_icon_bluetooth_off);
+        mBluetoothOnDisconnectedContentDescription =
+                resources.getString(R.string.status_icon_bluetooth_disconnected);
+        mBluetoothOnConnectedContentDescription =
+                resources.getString(R.string.status_icon_bluetooth_connected);
     }
 
     @AssistedFactory
-    public interface Factory extends
-            StatusIconViewController.Factory<BluetoothStatusIconController> {
-    }
+    public interface Factory
+            extends StatusIconViewController.Factory<BluetoothStatusIconController> {}
 
     @Override
     protected void onViewAttached() {

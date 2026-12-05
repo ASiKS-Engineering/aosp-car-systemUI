@@ -20,15 +20,8 @@ import static android.car.VehiclePropertyIds.HVAC_AUTO_ON;
 import static android.car.VehiclePropertyIds.HVAC_FAN_DIRECTION;
 import static android.car.VehiclePropertyIds.HVAC_POWER_ON;
 
-import static com.android.systemui.car.hvac.referenceui.FanDirectionButtons.FAN_DIRECTION_FACE;
-import static com.android.systemui.car.hvac.referenceui.FanDirectionButtons.FAN_DIRECTION_FACE_FLOOR;
-import static com.android.systemui.car.hvac.referenceui.FanDirectionButtons.FAN_DIRECTION_FLOOR;
-import static com.android.systemui.car.hvac.referenceui.FanDirectionButtons.FAN_DIRECTION_FLOOR_DEFROSTER;
-
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -36,14 +29,14 @@ import android.car.hardware.CarPropertyValue;
 import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
 import android.view.LayoutInflater;
-import android.widget.ImageView;
+import android.view.ViewGroup;
 
 import androidx.annotation.Nullable;
 import androidx.test.filters.SmallTest;
 
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.hvac.referenceui.FanDirectionButtons;
+import com.android.systemui.car.hvac.toggle.HvacSelectionToggleButton;
 import com.android.systemui.car.tests.baselib.R;
 
 import org.junit.Before;
@@ -60,11 +53,16 @@ public class FanDirectionButtonTest extends CarSysuiTestCase {
     private static final int GLOBAL_AREA_ID = 117;
     private static final int PROPERTY_ID = HVAC_FAN_DIRECTION;
 
-    private FanDirectionButtons mFanDirectionButtons;
-    private ImageView mDirectionFaceButton;
-    private ImageView mDirectionFaceAndFloorButton;
-    private ImageView mDirectionFloorButton;
-    private ImageView mDirectionDefrostButton;
+    public static final int FAN_DIRECTION_FACE = 1;
+    public static final int FAN_DIRECTION_FACE_FLOOR = 3;
+    public static final int FAN_DIRECTION_FLOOR = 2;
+    public static final int FAN_DIRECTION_FLOOR_DEFROSTER = 6;
+
+    private ViewGroup mFanDirectionButtons;
+    private HvacSelectionToggleButton mDirectionFaceButton;
+    private HvacSelectionToggleButton mDirectionFaceAndFloorButton;
+    private HvacSelectionToggleButton mDirectionFloorButton;
+    private HvacSelectionToggleButton mDirectionDefrostButton;
 
     @Mock
     private CarPropertyValue mCarPropertyValue;
@@ -91,19 +89,47 @@ public class FanDirectionButtonTest extends CarSysuiTestCase {
         mDirectionDefrostButton = mFanDirectionButtons.findViewById(
                 com.android.systemui.car.hvac.ui.R.id.direction_defrost);
 
-        mFanDirectionButtons.setHvacPropertySetter(mHvacPropertySetter);
-        mFanDirectionButtons.setDisableViewIfPowerOff(true);
+        setupButton(mDirectionFaceButton);
+        setupButton(mDirectionFaceAndFloorButton);
+        setupButton(mDirectionFloorButton);
+        setupButton(mDirectionDefrostButton);
+    }
+
+    private void setupButton(HvacSelectionToggleButton button) {
+        button.setHvacPropertySetter(mHvacPropertySetter);
+        button.setDisableViewIfPowerOff(true);
+    }
+
+    private void pushPowerProperty(boolean value) {
+        setPowerPropertyValue(value);
+        mDirectionFaceButton.onPropertyChanged(mHvacPowerProperty);
+        mDirectionFaceAndFloorButton.onPropertyChanged(mHvacPowerProperty);
+        mDirectionFloorButton.onPropertyChanged(mHvacPowerProperty);
+        mDirectionDefrostButton.onPropertyChanged(mHvacPowerProperty);
+    }
+
+    private void pushAutoProperty(boolean value) {
+        setAutoPropertyValue(value);
+        mDirectionFaceButton.onPropertyChanged(mHvacAutoProperty);
+        mDirectionFaceAndFloorButton.onPropertyChanged(mHvacAutoProperty);
+        mDirectionFloorButton.onPropertyChanged(mHvacAutoProperty);
+        mDirectionDefrostButton.onPropertyChanged(mHvacAutoProperty);
+    }
+
+    private void pushDirectionProperty(Integer value) {
+        setCarPropertyValue(value);
+        mDirectionFaceButton.onPropertyChanged(mCarPropertyValue);
+        mDirectionFaceAndFloorButton.onPropertyChanged(mCarPropertyValue);
+        mDirectionFloorButton.onPropertyChanged(mCarPropertyValue);
+        mDirectionDefrostButton.onPropertyChanged(mCarPropertyValue);
     }
 
     @Test
     public void onPropertyChanged_fanDirectionFace_faceDirectionButtonSelected() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
+        pushPowerProperty(true);
+        pushAutoProperty(false);
 
-        setCarPropertyValue(FAN_DIRECTION_FACE);
-        mFanDirectionButtons.onPropertyChanged(mCarPropertyValue);
+        pushDirectionProperty(FAN_DIRECTION_FACE);
         waitForIdleSync();
 
         assertThat(mDirectionFaceButton.isSelected()).isTrue();
@@ -111,13 +137,10 @@ public class FanDirectionButtonTest extends CarSysuiTestCase {
 
     @Test
     public void onPropertyChanged_fanDirectionFace_otherButtonsUnselected() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
+        pushPowerProperty(true);
+        pushAutoProperty(false);
 
-        setCarPropertyValue(FAN_DIRECTION_FACE);
-        mFanDirectionButtons.onPropertyChanged(mCarPropertyValue);
+        pushDirectionProperty(FAN_DIRECTION_FACE);
         waitForIdleSync();
 
         assertThat(mDirectionFaceAndFloorButton.isSelected()).isFalse();
@@ -126,117 +149,56 @@ public class FanDirectionButtonTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void onPropertyChanged_fanDirectionFaceAndFloor_faceAndFloorDirectionButtonSelected() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
+    public void onClickFaceDirectionButton_unselectsOthers() {
+        pushPowerProperty(true);
+        pushAutoProperty(false);
 
-        setCarPropertyValue(FAN_DIRECTION_FACE_FLOOR);
-        mFanDirectionButtons.onPropertyChanged(mCarPropertyValue);
+        // Initially select floor
+        pushDirectionProperty(FAN_DIRECTION_FLOOR);
         waitForIdleSync();
-
-        assertThat(mDirectionFaceAndFloorButton.isSelected()).isTrue();
-    }
-
-    @Test
-    public void onPropertyChanged_fanDirectionFaceAndFloor_otherButtonsUnselected() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-
-        setCarPropertyValue(FAN_DIRECTION_FACE_FLOOR);
-        mFanDirectionButtons.onPropertyChanged(mCarPropertyValue);
-        waitForIdleSync();
-
-        assertThat(mDirectionFaceButton.isSelected()).isFalse();
-        assertThat(mDirectionFloorButton.isSelected()).isFalse();
-        assertThat(mDirectionDefrostButton.isSelected()).isFalse();
-    }
-
-    @Test
-    public void onPropertyChanged_fanDirectionFloor_floorDirectionButtonSelected() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-
-        setCarPropertyValue(FAN_DIRECTION_FLOOR);
-        mFanDirectionButtons.onPropertyChanged(mCarPropertyValue);
-        waitForIdleSync();
-
         assertThat(mDirectionFloorButton.isSelected()).isTrue();
-    }
 
-    @Test
-    public void onPropertyChanged_fanDirectionFloor_otherButtonsUnselected() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-
-        setCarPropertyValue(FAN_DIRECTION_FLOOR);
-        mFanDirectionButtons.onPropertyChanged(mCarPropertyValue);
+        mDirectionFaceButton.performClick();
         waitForIdleSync();
 
-        assertThat(mDirectionFaceButton.isSelected()).isFalse();
-        assertThat(mDirectionFaceAndFloorButton.isSelected()).isFalse();
-        assertThat(mDirectionDefrostButton.isSelected()).isFalse();
-    }
-
-    @Test
-    public void onPropertyChanged_fanDirectionDefrost_defrostDirectionButtonSelected() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-
-        setCarPropertyValue(FAN_DIRECTION_FLOOR_DEFROSTER);
-        mFanDirectionButtons.onPropertyChanged(mCarPropertyValue);
-        waitForIdleSync();
-
-        assertThat(mDirectionDefrostButton.isSelected()).isTrue();
-    }
-
-    @Test
-    public void onPropertyChanged_fanDirectionDefrost_otherButtonsUnselected() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-
-        setCarPropertyValue(FAN_DIRECTION_FLOOR_DEFROSTER);
-        mFanDirectionButtons.onPropertyChanged(mCarPropertyValue);
-        waitForIdleSync();
-
-        assertThat(mDirectionFaceButton.isSelected()).isFalse();
-        assertThat(mDirectionFaceAndFloorButton.isSelected()).isFalse();
+        assertThat(mDirectionFaceButton.isSelected()).isTrue();
         assertThat(mDirectionFloorButton.isSelected()).isFalse();
     }
 
     @Test
-    public void onPropertyChanged_fanDirectionInvalid_shouldDoNothing() {
-        setCarPropertyValue(FAN_DIRECTION_FACE);
-        mFanDirectionButtons.onPropertyChanged(mCarPropertyValue);
-        waitForIdleSync();
+    public void onPropertyChanged_allFanDirections_selectsCorrectButton() {
+        pushPowerProperty(true);
+        pushAutoProperty(false);
 
-        assertThat(mDirectionFaceButton.isSelected()).isTrue();
-        //set invalid property value
-        setCarPropertyValue(null);
-        mFanDirectionButtons.onPropertyChanged(mCarPropertyValue);
+        // Face & Floor
+        pushDirectionProperty(FAN_DIRECTION_FACE_FLOOR);
         waitForIdleSync();
+        assertThat(mDirectionFaceAndFloorButton.isSelected()).isTrue();
+        assertThat(mDirectionFaceButton.isSelected()).isFalse();
+        assertThat(mDirectionFloorButton.isSelected()).isFalse();
+        assertThat(mDirectionDefrostButton.isSelected()).isFalse();
 
-        //does not change the state of Fan Direction
-        assertThat(mDirectionFaceButton.isSelected()).isTrue();
+        // Floor
+        pushDirectionProperty(FAN_DIRECTION_FLOOR);
+        waitForIdleSync();
+        assertThat(mDirectionFloorButton.isSelected()).isTrue();
+        assertThat(mDirectionFaceAndFloorButton.isSelected()).isFalse();
+        assertThat(mDirectionFaceButton.isSelected()).isFalse();
+        assertThat(mDirectionDefrostButton.isSelected()).isFalse();
+
+        // Defrost
+        pushDirectionProperty(FAN_DIRECTION_FLOOR_DEFROSTER);
+        waitForIdleSync();
+        assertThat(mDirectionDefrostButton.isSelected()).isTrue();
+        assertThat(mDirectionFloorButton.isSelected()).isFalse();
+        assertThat(mDirectionFaceAndFloorButton.isSelected()).isFalse();
+        assertThat(mDirectionFaceButton.isSelected()).isFalse();
     }
 
     @Test
     public void onClickFaceDirectionButton_allowsControl_setsFanDirectionToFace() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
+        pushPowerProperty(true);
+        pushAutoProperty(false);
         waitForIdleSync();
 
         mDirectionFaceButton.performClick();
@@ -246,126 +208,33 @@ public class FanDirectionButtonTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void onClickFaceAndFloorDirectionButton_allowsControl_setsFanDirectionToFaceAndFloor() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
+    public void onClick_allFanDirectionButtons_allowsControl_setsCorrectFanDirection() {
+        pushPowerProperty(true);
+        pushAutoProperty(false);
         waitForIdleSync();
 
         mDirectionFaceAndFloorButton.performClick();
-
         verify(mHvacPropertySetter).setHvacProperty(PROPERTY_ID, GLOBAL_AREA_ID,
                 FAN_DIRECTION_FACE_FLOOR);
-    }
-
-    @Test
-    public void onClickFloorDirectionButton_allowsControl_setsFanDirectionToFloor() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-        waitForIdleSync();
 
         mDirectionFloorButton.performClick();
-
         verify(mHvacPropertySetter).setHvacProperty(PROPERTY_ID, GLOBAL_AREA_ID,
                 FAN_DIRECTION_FLOOR);
-    }
-
-    @Test
-    public void onClickDefrostDirectionButton_allowsControl_setsFanDirectionToDefrost() {
-        setPowerPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-        waitForIdleSync();
 
         mDirectionDefrostButton.performClick();
-
         verify(mHvacPropertySetter).setHvacProperty(PROPERTY_ID, GLOBAL_AREA_ID,
                 FAN_DIRECTION_FLOOR_DEFROSTER);
     }
 
     @Test
-    public void onClickFaceDirectionButton_doesNotAllowsControl_doesNotSetNewValue() {
-        setPowerPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
+    public void onClickFaceDirectionButton_doesNotAllowControl_setsPowerOn() {
+        pushPowerProperty(false);
+        pushAutoProperty(true);
         waitForIdleSync();
 
         mDirectionFaceButton.performClick();
 
-        verify(mHvacPropertySetter, never()).setHvacProperty(anyInt(), anyInt(), anyInt());
-    }
-
-    @Test
-    public void onClickFaceAndFloorDirectionButton_doesNotAllowsControl_doesNotSetNewValue() {
-        setPowerPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-        waitForIdleSync();
-
-        mDirectionFaceAndFloorButton.performClick();
-
-        verify(mHvacPropertySetter, never()).setHvacProperty(anyInt(), anyInt(), anyInt());
-    }
-
-    @Test
-    public void onClickFloorDirectionButton_doesNotAllowsControl_doesNotSetNewValue() {
-        setPowerPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-        waitForIdleSync();
-
-        mDirectionFloorButton.performClick();
-
-        verify(mHvacPropertySetter, never()).setHvacProperty(anyInt(), anyInt(), anyInt());
-    }
-
-    @Test
-    public void onClickDefrostDirectionButton_doesNotAllowsControl_doesNotSetNewValue() {
-        setPowerPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-        waitForIdleSync();
-
-        mDirectionDefrostButton.performClick();
-
-        verify(mHvacPropertySetter, never()).setHvacProperty(anyInt(), anyInt(), anyInt());
-    }
-
-    @Test
-    public void onClickWhenNotHvacPowerDependent_autoOff_setsNewValue() {
-        mFanDirectionButtons.setDisableViewIfPowerOff(false);
-        setPowerPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-        waitForIdleSync();
-
-        mDirectionFaceButton.performClick();
-
-        verify(mHvacPropertySetter).setHvacProperty(PROPERTY_ID, GLOBAL_AREA_ID,
-                FAN_DIRECTION_FACE);
-    }
-
-    @Test
-    public void onClickWhenNotHvacPowerDependent_autoOn_doesNotSetNewValue() {
-        mFanDirectionButtons.setDisableViewIfPowerOff(false);
-        setPowerPropertyValue(false);
-        mFanDirectionButtons.onPropertyChanged(mHvacPowerProperty);
-        setAutoPropertyValue(true);
-        mFanDirectionButtons.onPropertyChanged(mHvacAutoProperty);
-        waitForIdleSync();
-
-        mDirectionFaceButton.performClick();
-
-        verify(mHvacPropertySetter, never()).setHvacProperty(anyInt(), anyInt(), anyInt());
+        verify(mHvacPropertySetter).setHvacProperty(HVAC_POWER_ON, GLOBAL_AREA_ID, true);
     }
 
     private void setCarPropertyValue(@Nullable Integer value) {

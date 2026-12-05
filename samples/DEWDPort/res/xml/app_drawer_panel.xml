@@ -57,6 +57,7 @@
         <Transition fromVariant="@id/opened" toVariant="@id/closed">
             <Event id="_System_TaskOpenEvent" panel="panel_app_grid"/>
             <Event id="_System_TaskOpenEvent" panel="panel_calm_mode"/>
+            <Event id="_System_TaskOpenEvent" panel="panel_widget_picker"/>
             <Event id="_System_TaskPanelEmptyEvent" panel="app_panel"/>
             <Event id="_System_BeforeUserSwitch"/>
             <Event id="_System_OnHomeEvent"/>

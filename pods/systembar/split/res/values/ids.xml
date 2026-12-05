@@ -18,6 +18,7 @@
 <resources>
     <!-- Id values for system bar windows (to guarantee root view id uniqueness for the individual bars) -->
     <item type="id" name="car_top_bar_left_window"/>
+    <item type="id" name="car_top_bar_center_window"/>
     <item type="id" name="car_top_bar_right_window"/>
     <item type="id" name="car_bottom_bar_left_window"/>
     <item type="id" name="car_bottom_bar_center_window"/>

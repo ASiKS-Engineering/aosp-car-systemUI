@@ -19,17 +19,17 @@
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
         <Bounds left="0" top="0" topOffset="@dimen/floating_app_panel_top_offset"  width="100%" bottom="100%" bottomOffset="@dimen/floating_app_panel_bottom_offset"/>
-        <SafeBounds left="@dimen/toolbar_width" top="0" topOffset="@dimen/floating_app_panel_top_offset" right="100%" bottom="100%" bottomOffset="@dimen/floating_app_panel_bottom_offset" />
+        <SafeBounds left="0" top="@dimen/toolbar_height" topOffset="@dimen/floating_app_panel_top_offset" right="100%" bottom="100%" bottomOffset="@dimen/floating_app_panel_bottom_offset" />
         <Visibility isVisible="true"/>
         <Alpha alpha="1.0"/>
-        <TaskToolbarBounds left="0" top="0" width="@dimen/toolbar_width" bottom="100%" topOffset="@dimen/floating_app_panel_top_offset" bottomOffset="@dimen/floating_app_panel_bottom_offset" />
+        <TaskToolbarBounds left="0" top="0" topOffset="@dimen/floating_app_panel_top_offset" right="100%" height="@dimen/toolbar_height" />
     </Variant>
     <Variant id="@+id/closed" parent="@id/base">
         <Bounds left="100%" top="0" topOffset="@dimen/floating_app_panel_top_offset"  width="100%" bottom="100%" bottomOffset="@dimen/floating_app_panel_bottom_offset"/>
-        <SafeBounds left="@dimen/toolbar_width" top="100%" topOffset="@dimen/floating_app_panel_top_offset" right="100%" bottom="100%" bottomOffset="@dimen/floating_app_panel_bottom_offset" />
+        <SafeBounds left="100%" top="@dimen/toolbar_height" topOffset="@dimen/floating_app_panel_top_offset" width="100%" bottom="100%" bottomOffset="@dimen/floating_app_panel_bottom_offset" />
         <Visibility isVisible="false"/>
         <Alpha alpha="0.0"/>
-        <TaskToolbarBounds left="100%" top="0" width="@dimen/toolbar_width" bottom="100%" topOffset="@dimen/floating_app_panel_top_offset" bottomOffset="@dimen/floating_app_panel_bottom_offset" />
+        <TaskToolbarBounds left="100%" top="0" topOffset="@dimen/floating_app_panel_top_offset" width="100%" height="@dimen/toolbar_height" />
     </Variant>
 
     <Variant id="@+id/suw_open" parent="@id/opened">

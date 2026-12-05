@@ -15,13 +15,33 @@
   limitations under the License.
   -->
 <resources>
-    <dimen name="minimized_controls_album_art_size">88dp</dimen>
-
-    <dimen name="minimized_controls_button_size">56dp</dimen>
+    <dimen name="minimized_controls_album_art_container_size">88dp</dimen>
+    <dimen name="minimized_controls_album_art_size">72dp</dimen>
+    <dimen name="minimized_controls_button_size">72dp</dimen>
     <dimen name="minimized_controls_app_icon_size">36dp</dimen>
-    <dimen name="minimized_controls_app_icon_offset">18dp</dimen>
+    <dimen name="minimized_controls_app_icon_offset">44dp</dimen>
     <dimen name="minimized_controls_app_icon_outline_thickness">2dp</dimen>
-    <dimen name="minimized_controls_icon_padding">10dp</dimen>
-    <dimen name="minimized_controls_button_padding">16dp</dimen>
-    <dimen name="minimize_controls_padding">16dp</dimen>
+    <dimen name="minimized_controls_icon_size">36dp</dimen>
+    <dimen name="minimized_controls_icon_padding">18dp</dimen>
+    <dimen name="minimize_controls_padding">24dp</dimen>
+    <dimen name="minimized_controls_button_padding">8dp</dimen>
+
+    <!-- Spacers & Padding grid intervals -->
+    <dimen name="minimized_controls_padding_0">@*android:dimen/car_padding_0</dimen>
+    <dimen name="minimized_controls_padding_1">@*android:dimen/car_padding_1</dimen>
+    <dimen name="minimized_controls_padding_2">@*android:dimen/car_padding_2</dimen>
+    <dimen name="minimized_controls_padding_3">@*android:dimen/car_padding_3</dimen>
+    <dimen name="minimized_controls_padding_4">@*android:dimen/car_padding_4</dimen>
+
+    <!-- Breakpoints, Transition Limits & Radius Tokens -->
+    <dimen name="minimized_controls_breakpoint_small_min">376dp</dimen>
+    <dimen name="minimized_controls_breakpoint_small_stretch_threshold">392dp</dimen>
+    <dimen name="minimized_controls_breakpoint_medium">452dp</dimen>
+    <dimen name="minimized_controls_breakpoint_medium_stretch_threshold">536dp</dimen>
+    <dimen name="minimized_controls_breakpoint_wide">674dp</dimen>
+    <dimen name="minimized_controls_breakpoint_wide_expand_threshold">895dp</dimen>
+    <dimen name="minimized_controls_breakpoint_wide_max">1200dp</dimen>
+    <dimen name="minimized_controls_album_art_radius">8dp</dimen>
+    <dimen name="minimized_controls_pill_min_width">156dp</dimen>
+    <dimen name="minimized_controls_pill_max_width">240dp</dimen>
 </resources>

@@ -97,9 +97,11 @@ public class ButtonSelectionStateController {
                         Log.d(TAG, "onBeforePanelStateChanged: changedPanelIds="
                                 + changedPanelIds + " panelStates=" + panelStatesString);
                     }
-                    panelVisibilityChanged(panelStates);
+                    panelVisibilityChanged(panelStates, /* updateSelection= */ false);
                     // also trigger task change since it depends on panel visibility
-                    panelTaskChanged(changedPanelIds, /* changedComponentNames= */ null);
+                    panelTaskChanged(changedPanelIds, /* changedComponentNames= */ null,
+                            /* updateSelection= */ false);
+                    updatePanelButtonsSelection();
                 }
 
                 @Override
@@ -145,11 +147,11 @@ public class ButtonSelectionStateController {
 
     /** Removes a button from the button maps. */
     protected void removeButton(CarSystemBarButton button) {
-        mButtonsByCategory.values().forEach(set -> set.remove(button));
-        mButtonsByPackage.values().forEach(set -> set.remove(button));
-        mButtonsByComponentName.values().forEach(set -> set.remove(button));
-        mSelectedButtons.remove(button);
         synchronized (mRegisteredViews) {
+            mButtonsByCategory.values().forEach(set -> set.remove(button));
+            mButtonsByPackage.values().forEach(set -> set.remove(button));
+            mButtonsByComponentName.values().forEach(set -> set.remove(button));
+            mSelectedButtons.remove(button);
             mRegisteredViews.remove(button);
         }
     }
@@ -210,51 +212,67 @@ public class ButtonSelectionStateController {
      */
     protected void panelTaskChanged(@NonNull Collection<String> changedPanelIds,
             @Nullable List<ComponentName> changedComponentNames) {
-        List<ComponentName> changedComponentNamesFinal;
-        Set<String> changedPackageNames;
-        if (changedComponentNames == null || changedComponentNames.isEmpty()) {
-            mSelectedButtonsForPanelApp.clear();
-            changedComponentNamesFinal = mButtonsByComponentName.keySet().stream().toList();
-            changedPackageNames = mButtonsByPackage.keySet();
-        } else {
-            changedComponentNamesFinal = changedComponentNames;
-            changedPackageNames = changedComponentNamesFinal.stream().map(
-                    ComponentName::getPackageName).collect(Collectors.toSet());
-            mSelectedButtonsForPanelApp.removeIf(button ->
-                    !Collections.disjoint(button.getComponentNames(), changedComponentNamesFinal)
-                            || !Collections.disjoint(Arrays.asList(button.getPackages()),
-                            changedPackageNames));
+        panelTaskChanged(changedPanelIds, changedComponentNames, /* updateSelection= */ true);
+    }
+
+    protected void panelTaskChanged(@NonNull Collection<String> changedPanelIds,
+            @Nullable List<ComponentName> changedComponentNames, boolean updateSelection) {
+        synchronized (mRegisteredViews) {
+            List<ComponentName> changedComponentNamesFinal;
+            Set<String> changedPackageNames;
+            if (changedComponentNames == null || changedComponentNames.isEmpty()) {
+                mSelectedButtonsForPanelApp.clear();
+                changedComponentNamesFinal = mButtonsByComponentName.keySet().stream().toList();
+                changedPackageNames = mButtonsByPackage.keySet();
+            } else {
+                changedComponentNamesFinal = changedComponentNames;
+                changedPackageNames = changedComponentNamesFinal.stream().map(
+                        ComponentName::getPackageName).collect(Collectors.toSet());
+                mSelectedButtonsForPanelApp.removeIf(button ->
+                        !Collections.disjoint(button.getComponentNames(),
+                                changedComponentNamesFinal)
+                                || !Collections.disjoint(Arrays.asList(button.getPackages()),
+                                        changedPackageNames));
+            }
+
+            changedComponentNamesFinal.forEach(componentName -> {
+                mButtonsByComponentName.getOrDefault(componentName, new HashSet<>())
+                        .forEach(button -> {
+                            if (mTaskPanelInfoRepository.isComponentVisibleOnDisplay(
+                                    componentName, button.getDisplayId())) {
+                                mSelectedButtonsForPanelApp.add(button);
+                            }
+                        });
+            });
+
+            changedPackageNames.forEach(packageName -> {
+                mButtonsByPackage.getOrDefault(packageName, new HashSet<>())
+                        .forEach(button -> {
+                            if (mTaskPanelInfoRepository.isPackageVisibleOnDisplay(
+                                    packageName, button.getDisplayId())) {
+                                mSelectedButtonsForPanelApp.add(button);
+                            }
+                        });
+            });
         }
 
-        changedComponentNamesFinal.forEach(componentName -> {
-            mButtonsByComponentName.getOrDefault(componentName, new HashSet<>()).forEach(button -> {
-                if (mTaskPanelInfoRepository.isComponentVisibleOnDisplay(componentName,
-                        button.getDisplayId())) {
-                    mSelectedButtonsForPanelApp.add(button);
-                }
-            });
-        });
-
-        changedPackageNames.forEach(packageName -> {
-            mButtonsByPackage.getOrDefault(packageName, new HashSet<>()).forEach(button -> {
-                if (mTaskPanelInfoRepository.isPackageVisibleOnDisplay(packageName,
-                        button.getDisplayId())) {
-                    mSelectedButtonsForPanelApp.add(button);
-                }
-            });
-        });
-
         // TODO(b/409398038): handle categories for ScalableUI
-
-        updatePanelButtonsSelection();
+        if (updateSelection) {
+            updatePanelButtonsSelection();
+        }
     }
 
     /**
      * Determine which CarSystemBarButtons should be selected based on the current panel state
      */
     protected void panelVisibilityChanged(Map<String, PanelState> panelStates) {
-        mSelectedButtonsForPanelVisibility.clear();
+        panelVisibilityChanged(panelStates, /* updateSelection= */ true);
+    }
+
+    protected void panelVisibilityChanged(Map<String, PanelState> panelStates,
+            boolean updateSelection) {
         synchronized (mRegisteredViews) {
+            mSelectedButtonsForPanelVisibility.clear();
             mRegisteredViews.forEach(button -> {
                 if (button.getPanelNames().length > 0
                         && shouldSelectButtonForPanelStates(button, panelStates)) {
@@ -262,7 +280,9 @@ public class ButtonSelectionStateController {
                 }
             });
         }
-        updatePanelButtonsSelection();
+        if (updateSelection) {
+            updatePanelButtonsSelection();
+        }
     }
 
     /**
@@ -270,37 +290,39 @@ public class ButtonSelectionStateController {
      * if the button should be initially selected.
      */
     protected void selectForInitialPanelTaskState(CarSystemBarButton button) {
-        if (button.getPanelNames().length > 0) {
-            if (shouldSelectButtonForPanelStates(button, /* panelStates= */ null)) {
-                mSelectedButtonsForPanelVisibility.add(button);
-            } else {
-                mSelectedButtonsForPanelVisibility.remove(button);
+        synchronized (mRegisteredViews) {
+            if (button.getPanelNames().length > 0) {
+                if (shouldSelectButtonForPanelStates(button, /* panelStates= */ null)) {
+                    mSelectedButtonsForPanelVisibility.add(button);
+                } else {
+                    mSelectedButtonsForPanelVisibility.remove(button);
+                }
             }
-        }
 
-        boolean shouldSelectForApp = false;
-        String[] packages = button.getPackages();
-        for (String aPackage : packages) {
-            if (mTaskPanelInfoRepository.isPackageVisibleOnDisplay(
-                    aPackage, button.getDisplayId())) {
-                shouldSelectForApp = true;
-                break;
+            boolean shouldSelectForApp = false;
+            String[] packages = button.getPackages();
+            for (String aPackage : packages) {
+                if (mTaskPanelInfoRepository.isPackageVisibleOnDisplay(
+                        aPackage, button.getDisplayId())) {
+                    shouldSelectForApp = true;
+                    break;
+                }
             }
-        }
-        List<ComponentName> componentNames = button.getComponentNames();
-        for (ComponentName componentName : componentNames) {
-            if (mTaskPanelInfoRepository.isComponentVisibleOnDisplay(
-                    componentName,
-                    button.getDisplayId())) {
-                shouldSelectForApp = true;
-                break;
+            List<ComponentName> componentNames = button.getComponentNames();
+            for (ComponentName componentName : componentNames) {
+                if (mTaskPanelInfoRepository.isComponentVisibleOnDisplay(
+                        componentName,
+                        button.getDisplayId())) {
+                    shouldSelectForApp = true;
+                    break;
+                }
             }
-        }
-        // TODO(b/409398038): handle categories for ScalableUI
-        if (shouldSelectForApp) {
-            mSelectedButtonsForPanelApp.add(button);
-        } else {
-            mSelectedButtonsForPanelApp.remove(button);
+            // TODO(b/409398038): handle categories for ScalableUI
+            if (shouldSelectForApp) {
+                mSelectedButtonsForPanelApp.add(button);
+            } else {
+                mSelectedButtonsForPanelApp.remove(button);
+            }
         }
 
         updatePanelButtonsSelection();

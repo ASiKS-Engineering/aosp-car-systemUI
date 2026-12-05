@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.statusicon.mobile;
 
+
 import android.content.Context;
 
 import androidx.annotation.VisibleForTesting;
@@ -33,21 +34,21 @@ import dagger.assisted.Assisted;
 import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
-/**
- * A controller for the read-only status icon about mobile data.
- */
-public class MobileSignalStatusIconController extends StatusIconViewController implements
-        SignalCallback{
+/** A controller for the read-only status icon about mobile data. */
+public class MobileSignalStatusIconController extends StatusIconViewController
+        implements SignalCallback {
     private final NetworkController mNetworkController;
 
     private final SignalDrawable mMobileSignalIconDrawable;
     private final String mMobileSignalContentDescription;
 
     @AssistedInject
-    protected MobileSignalStatusIconController(@Assisted StatusIconView view,
+    protected MobileSignalStatusIconController(
+            @Assisted StatusIconView view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
-            Context context, NetworkController networkController) {
+            Context context,
+            NetworkController networkController) {
         super(view, disableController, stateController);
         mNetworkController = networkController;
 
@@ -56,9 +57,8 @@ public class MobileSignalStatusIconController extends StatusIconViewController i
     }
 
     @AssistedFactory
-    public interface Factory extends
-            StatusIconViewController.Factory<MobileSignalStatusIconController> {
-    }
+    public interface Factory
+            extends StatusIconViewController.Factory<MobileSignalStatusIconController> {}
 
     @Override
     public void onViewAttached() {

@@ -28,7 +28,7 @@
         android:strokeWidth="1"
         android:pathData="M 26 26 H 82 V 82 H 26 V 26 Z" />
     <path
-        android:fillColor="@color/hvac_icon_color"
+        android:fillColor="@color/hvac_button_foreground_color"
         android:strokeWidth="1"
         android:pathData="M61,63.6666667 L61,59 L49.3333333,59 C44.1883333,59 40,54.8116667 40,49.6666667
 C40,44.5216667 44.1883333,40.3333333 49.3333333,40.3333333 L61,40.3333333 L61,45

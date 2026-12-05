@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<TaskPanel id="minimized_dialer_controls_panel" defaultVariant="@id/closed" controller="@xml/minimized_dialer_controls_controller" displayId="0">
+    <Restart policy="LAST" maxRetry="3"/>
+    <Variant id="@+id/base">
+        <Layer layer="@integer/minimized_controls_layer"/>
+    </Variant>
+    <Variant id="@+id/opened" parent="@id/base">
+        <Bounds left="65%" top="0%" width="@dimen/minimized_controls_width" bottom="100%">
+            <Offset left="@dimen/minimized_controls_left_offset" />
+            <Offset top="@dimen/top_system_bar_height" />
+            <Offset top="@dimen/panel_margin" />
+            <Offset bottom="@dimen/bottom_system_bar_height" />
+            <Offset bottom="@dimen/panel_margin" />
+        </Bounds>
+        <Visibility isVisible="true"/>
+    </Variant>
+    <Variant id="@+id/closed" parent="@id/base">
+        <Visibility isVisible="false"/>
+    </Variant>
+
+    <Transitions>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=minimized_dialer_controls_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=minimized_dialer_controls_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=minimized_dialer_controls_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
+    </Transitions>
+</TaskPanel>

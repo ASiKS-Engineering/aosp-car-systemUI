@@ -19,6 +19,5 @@
 
     <!-- Location of the system bar privacy indicator. This value should be consistent with the
          system bar where the view for system bar privacy indicator is put. -->
-    <string name="config_privacyIndicatorLocation">TopCarSystemBar</string>
-    <string name="config_privacyIndicatorLocation" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">status</string>
+    <string name="config_privacyIndicatorLocation">status</string>
 </resources>

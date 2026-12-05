@@ -29,6 +29,7 @@ public abstract class CarSystemBarElementController<V extends View & CarSystemBa
         extends ViewController<V> {
     private final CarSystemBarElementStatusBarDisableController mElementDisableController;
     private final CarSystemBarElementStateController mElementStateController;
+    private final int mViewOriginalVisibility;
     private boolean mIsDisabledBySystemBarState;
     private boolean mDisableListenerRegistered = false;
     private boolean mStateControllerRegistered = false;
@@ -44,6 +45,7 @@ public abstract class CarSystemBarElementController<V extends View & CarSystemBa
         super(view);
         mElementDisableController = disableController;
         mElementStateController = stateController;
+        mViewOriginalVisibility = view.getVisibility();
     }
 
     /**
@@ -75,6 +77,7 @@ public abstract class CarSystemBarElementController<V extends View & CarSystemBa
             mElementStateController.registerController(/* CarSystemBarElementController= */ this);
             mStateControllerRegistered = true;
         }
+        updateVisibility();
     }
 
     @Override
@@ -96,8 +99,8 @@ public abstract class CarSystemBarElementController<V extends View & CarSystemBa
      * {@link #shouldBeVisible}.
      */
     protected final void updateVisibility() {
-        boolean visible = shouldBeVisible() && !mIsDisabledBySystemBarState;
-        mView.setVisibility(visible ? View.VISIBLE : View.GONE);
+        boolean useOriginalVisibility = shouldBeVisible() && !mIsDisabledBySystemBarState;
+        mView.setVisibility(useOriginalVisibility ? mViewOriginalVisibility : View.GONE);
     }
 
     /**

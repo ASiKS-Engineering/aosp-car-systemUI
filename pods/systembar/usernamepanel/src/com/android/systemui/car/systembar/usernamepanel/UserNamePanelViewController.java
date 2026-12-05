@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.usernamepanel;
 
+
 import android.app.ActivityOptions;
 import android.car.app.CarActivityManager;
 import android.content.Context;
@@ -26,7 +27,6 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
-import com.android.car.ui.utils.CarUxRestrictionsUtil;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
@@ -35,7 +35,8 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableCo
 import com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView;
 import com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonViewController;
 import com.android.systemui.car.systembar.panel.PanelViewController;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 
 import dagger.assisted.Assisted;
@@ -52,6 +53,8 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
     private final UserTracker mUserTracker;
     private final CarServiceProvider mCarServiceProvider;
     private final CarDeviceProvisionedController mCarDeviceProvisionedController;
+    private final CarUxRestrictionsUtil mCarUxRestrictionsUtil;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
     private final boolean mIsMUMDSystemUI;
     private CarActivityManager mCarActivityManager;
 
@@ -61,25 +64,31 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
             };
 
     @AssistedInject
-    protected UserNamePanelViewController(@Assisted CarSystemBarPanelButtonView view,
+    protected UserNamePanelViewController(
+            @Assisted CarSystemBarPanelButtonView view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
             Provider<PanelViewController.Factory> statusIconPanelFactoryProvider,
-            Context context, UserTracker userTracker, CarServiceProvider carServiceProvider,
-            CarDeviceProvisionedController deviceProvisionedController) {
+            Context context,
+            UserTracker userTracker,
+            CarServiceProvider carServiceProvider,
+            CarDeviceProvisionedController deviceProvisionedController,
+            CarUxRestrictionsUtil carUxRestrictionsUtil,
+            CarMUMDUserUtil carMUMDUserUtil) {
         super(view, disableController, stateController, statusIconPanelFactoryProvider);
         mContext = context;
         mUserTracker = userTracker;
         mCarServiceProvider = carServiceProvider;
         mCarDeviceProvisionedController = deviceProvisionedController;
-        mIsMUMDSystemUI = CarSystemUIUserUtil.isMUMDSystemUI();
+        mCarUxRestrictionsUtil = carUxRestrictionsUtil;
+        mCarMUMDUserUtil = carMUMDUserUtil;
+        mIsMUMDSystemUI = mCarMUMDUserUtil.isMUMDSystemUI();
     }
 
     @AssistedFactory
-    public interface Factory extends
-            CarSystemBarElementController.Factory<CarSystemBarPanelButtonView,
-                    UserNamePanelViewController> {
-    }
+    public interface Factory
+            extends CarSystemBarElementController.Factory<
+                    CarSystemBarPanelButtonView, UserNamePanelViewController> {}
 
     @Override
     protected void onInit() {
@@ -101,19 +110,20 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
                 return;
             }
             Intent finalIntent = intent;
-            mView.setOnLongClickListener(v -> {
-                Intent broadcast = new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
-                mContext.sendBroadcastAsUser(broadcast, mUserTracker.getUserHandle());
-                try {
-                    ActivityOptions options = ActivityOptions.makeBasic();
-                    options.setLaunchDisplayId(mContext.getDisplayId());
-                    mContext.startActivityAsUser(finalIntent, options.toBundle(),
-                            mUserTracker.getUserHandle());
-                } catch (Exception e) {
-                    Log.e(TAG, "Failed to launch intent", e);
-                }
-                return true;
-            });
+            mView.setOnLongClickListener(
+                    v -> {
+                        Intent broadcast = new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+                        mContext.sendBroadcastAsUser(broadcast, mUserTracker.getUserHandle());
+                        try {
+                            ActivityOptions options = ActivityOptions.makeBasic();
+                            options.setLaunchDisplayId(mContext.getDisplayId());
+                            mContext.startActivityAsUser(
+                                    finalIntent, options.toBundle(), mUserTracker.getUserHandle());
+                        } catch (Exception e) {
+                            Log.e(TAG, "Failed to launch intent", e);
+                        }
+                        return true;
+                    });
         }
     }
 
@@ -137,25 +147,23 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
     @Override
     protected boolean shouldRestoreState() {
         // TODO(b/269490856): consider removal of UserPicker carve-outs
-        return !CarSystemUIUserUtil.isMUMDSystemUI();
+        return !mCarMUMDUserUtil.isMUMDSystemUI();
     }
 
     private View.OnClickListener getMUMDUserPickerClickListener() {
-        CarUxRestrictionsUtil carUxRestrictionsUtil;
-        if (mView.isDisabledWhileDriving()) {
-            carUxRestrictionsUtil = CarUxRestrictionsUtil.getInstance(mContext);
-        } else {
-            carUxRestrictionsUtil = null;
-        }
         return v -> {
             if (mView.isDisabledWhileUnprovisioned() && !isDeviceSetupForUser()) {
                 return;
             }
-            if (mView.isDisabledWhileDriving() && carUxRestrictionsUtil.getCurrentRestrictions()
-                    .isRequiresDistractionOptimization()) {
-                Toast.makeText(mContext,
-                        com.android.car.ui.R.string.car_ui_restricted_while_driving,
-                        Toast.LENGTH_LONG).show();
+            if (mView.isDisabledWhileDriving()
+                    && mCarUxRestrictionsUtil
+                            .getCurrentRestrictions()
+                            .isRequiresDistractionOptimization()) {
+                Toast.makeText(
+                                mContext,
+                                com.android.car.ui.R.string.car_ui_restricted_while_driving,
+                                Toast.LENGTH_LONG)
+                        .show();
                 return;
             }
             if (mCarActivityManager != null) {

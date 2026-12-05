@@ -16,11 +16,5 @@
   -->
 
 <resources>
-    <!-- Values used for finding elements on the system ui nav bars -->
-    <item type="id" name="nav_buttons"/>
-    <item type="id" name="lock_screen_nav_buttons"/>
-    <item type="id" name="hvac_panel_close_button"/>
-    <item type="id" name="occlusion_buttons"/>
-    <item type="id" name="dock"/>
 
 </resources>

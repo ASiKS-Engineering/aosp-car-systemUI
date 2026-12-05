@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.qc.footer.base;
 
+
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.TypedArray;
@@ -33,10 +34,9 @@ import java.net.URISyntaxException;
 /**
  * Footer layout which contains one or multiple views for quick control panels.
  *
- * Allows for an intent action to be specified via the
- * {@link R.styleable.QCFooterView_intent} attribute and for enabled state to be set
- * according to driving mode via the {@link R.styleable.QCFooterView_disableWhileDriving}
- * attribute.
+ * <p>Allows for an intent action to be specified via the {@link R.styleable.QCFooterView_intent}
+ * attribute and for enabled state to be set according to driving mode via the {@link
+ * R.styleable.QCFooterView_disableWhileDriving} attribute.
  */
 public class QCFooterView extends ConstraintLayout implements CarSystemBarElement {
     private static final String TAG = QCFooterView.class.getSimpleName();
@@ -60,20 +60,19 @@ public class QCFooterView extends ConstraintLayout implements CarSystemBarElemen
         this(context, attrs, defStyleAttr, 0);
     }
 
-    public QCFooterView(Context context, AttributeSet attrs, int defStyleAttr,
-            int defStyleRes) {
+    public QCFooterView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
         mElementControllerClassAttr =
                 CarSystemBarElementResolver.getElementControllerClassFromAttributes(context, attrs);
         mSystemBarDisableFlags =
-                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(
+                        context, attrs);
         mSystemBarDisable2Flags =
-                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(
+                        context, attrs);
         mDisableForLockTaskModeLocked =
-                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(
+                        context, attrs);
 
         if (attrs == null) {
             mIntent = null;
@@ -81,8 +80,7 @@ public class QCFooterView extends ConstraintLayout implements CarSystemBarElemen
             return;
         }
 
-        TypedArray typedArray = context.obtainStyledAttributes(attrs,
-                R.styleable.QCFooterView);
+        TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.QCFooterView);
         String intentString = typedArray.getString(R.styleable.QCFooterView_intent);
         if (intentString != null) {
             try {
@@ -93,8 +91,9 @@ public class QCFooterView extends ConstraintLayout implements CarSystemBarElemen
         } else {
             mIntent = null;
         }
-        mDisableWhileDriving = typedArray.getBoolean(
-                R.styleable.QCFooterView_disableWhileDriving, /* defValue= */ false);
+        mDisableWhileDriving =
+                typedArray.getBoolean(
+                        R.styleable.QCFooterView_disableWhileDriving, /* defValue= */ false);
         typedArray.recycle();
     }
 

@@ -50,7 +50,9 @@ import android.car.hardware.CarPropertyValue;
 import android.car.hardware.property.CarPropertyManager;
 import android.content.res.Resources;
 import android.os.Build;
+import android.util.ArraySet;
 import android.util.Log;
+import android.util.SparseArray;
 import android.util.SparseBooleanArray;
 import android.view.View;
 import android.view.ViewGroup;
@@ -59,6 +61,7 @@ import androidx.annotation.GuardedBy;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.systemui.car.CarServiceProvider;
+import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.Main;
 import com.android.systemui.dagger.qualifiers.UiBackground;
 import com.android.systemui.statusbar.policy.ConfigurationController;
@@ -80,17 +83,36 @@ import javax.inject.Inject;
  * Grants {@link HvacView}s access to {@link HvacPropertySetter} with API's to write new values
  * for HVAC properties.
  */
+@SysUISingleton
 public class HvacController implements HvacPropertySetter,
         ConfigurationController.ConfigurationListener {
     private static final String TAG = HvacController.class.getSimpleName();
     private static final boolean DEBUG = Build.IS_ENG || Build.IS_USERDEBUG;
-    private static final int[] HVAC_PROPERTIES =
-            {HVAC_FAN_SPEED, HVAC_FAN_DIRECTION, HVAC_TEMPERATURE_CURRENT, HVAC_TEMPERATURE_SET,
-                    HVAC_DEFROSTER, HVAC_AC_ON, HVAC_MAX_AC_ON, HVAC_MAX_DEFROST_ON, HVAC_RECIRC_ON,
-                    HVAC_DUAL_ON, HVAC_AUTO_ON, HVAC_SEAT_TEMPERATURE, HVAC_SIDE_MIRROR_HEAT,
-                    HVAC_STEERING_WHEEL_HEAT, HVAC_TEMPERATURE_DISPLAY_UNITS,
-                    HVAC_ACTUAL_FAN_SPEED_RPM, HVAC_POWER_ON, HVAC_FAN_DIRECTION_AVAILABLE,
-                    HVAC_AUTO_RECIRC_ON, HVAC_SEAT_VENTILATION, HVAC_ELECTRIC_DEFROSTER_ON};
+    private static final ArraySet<Integer> HVAC_PROPERTIES =
+            new ArraySet<>(
+                    new Integer[] {
+                        HVAC_FAN_SPEED,
+                        HVAC_FAN_DIRECTION,
+                        HVAC_TEMPERATURE_CURRENT,
+                        HVAC_TEMPERATURE_SET,
+                        HVAC_DEFROSTER,
+                        HVAC_AC_ON,
+                        HVAC_MAX_AC_ON,
+                        HVAC_MAX_DEFROST_ON,
+                        HVAC_RECIRC_ON,
+                        HVAC_DUAL_ON,
+                        HVAC_AUTO_ON,
+                        HVAC_SEAT_TEMPERATURE,
+                        HVAC_SIDE_MIRROR_HEAT,
+                        HVAC_STEERING_WHEEL_HEAT,
+                        HVAC_TEMPERATURE_DISPLAY_UNITS,
+                        HVAC_ACTUAL_FAN_SPEED_RPM,
+                        HVAC_POWER_ON,
+                        HVAC_FAN_DIRECTION_AVAILABLE,
+                        HVAC_AUTO_RECIRC_ON,
+                        HVAC_SEAT_VENTILATION,
+                        HVAC_ELECTRIC_DEFROSTER_ON
+                    });
     private static final int[] HVAC_PROPERTIES_TO_GET_ON_INIT =
             {HVAC_POWER_ON, HVAC_AUTO_ON, HVAC_FAN_DIRECTION_AVAILABLE};
     private static final int GLOBAL_AREA_ID = 0;
@@ -117,6 +139,8 @@ public class HvacController implements HvacPropertySetter,
     private final Object mLock = new Object();
     @GuardedBy("mLock")
     private final SparseBooleanArray mAreaIdToIsHvacPowerOn = new SparseBooleanArray();
+
+    private volatile SparseArray<CarPropertyConfig<?>> mPropertyIdToConfig = new SparseArray<>();
 
     /**
      * Contains views to init until car service is connected.
@@ -150,8 +174,9 @@ public class HvacController implements HvacPropertySetter,
                         mIsConnectedToCar = true;
                         mCarPropertyManager =
                                 (CarPropertyManager) car.getCarManager(Car.PROPERTY_SERVICE);
+                        cacheCarPropertyConfigs();
                         CarPropertyConfig hvacPowerOnConfig =
-                                mCarPropertyManager.getCarPropertyConfig(HVAC_POWER_ON);
+                                mPropertyIdToConfig.get(HVAC_POWER_ON);
                         if (hvacPowerOnConfig != null
                                 && hvacPowerOnConfig.getConfigArray() != null) {
                             mHvacPowerDependentProperties = hvacPowerOnConfig.getConfigArray();
@@ -165,6 +190,7 @@ public class HvacController implements HvacPropertySetter,
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to connect to HVAC", e);
                         mIsConnectedToCar = false;
+                        mPropertyIdToConfig = new SparseArray<>();
                     }
                 });
             };
@@ -180,10 +206,7 @@ public class HvacController implements HvacPropertySetter,
     }
 
     private int[] getSupportedAreaIds(int propertyId) {
-        if (mCarPropertyManager == null) {
-            return new int[] {};
-        }
-        CarPropertyConfig config = mCarPropertyManager.getCarPropertyConfig(propertyId);
+        CarPropertyConfig<?> config = mPropertyIdToConfig.get(propertyId);
         if (config == null) {
             // This property isn't supported/exposed by the CarPropertyManager. So an empty array is
             // returned here to signify that no areaIds with this propertyId are going to be
@@ -294,8 +317,7 @@ public class HvacController implements HvacPropertySetter,
                     @HvacProperty Integer propId = hvacView.getHvacPropertyToView();
                     @AreaId Integer targetAreaId = hvacView.getAreaId();
 
-                    CarPropertyConfig carPropertyConfig =
-                            mCarPropertyManager.getCarPropertyConfig(propId);
+                    CarPropertyConfig carPropertyConfig = mPropertyIdToConfig.get(propId);
                     if (carPropertyConfig == null) {
                         throw new IllegalArgumentException(
                                 "Cannot register hvac view for property: "
@@ -421,8 +443,14 @@ public class HvacController implements HvacPropertySetter,
             return;
         }
 
-        int valueAreaType = mCarPropertyManager.getCarPropertyConfig(value.getPropertyId())
-                .getAreaType();
+        CarPropertyConfig<?> valueConfig = mPropertyIdToConfig.get(propertyId);
+        if (valueConfig == null) {
+            Log.w(TAG, "handleHvacPropertyChange - CarPropertyConfig is null for propertyId: "
+                    + VehiclePropertyIds.toString(propertyId));
+            return;
+        }
+
+        int valueAreaType = valueConfig.getAreaType();
         if (valueAreaType == VEHICLE_AREA_TYPE_GLOBAL) {
             synchronized (mHvacPropertyViewMap) {
                 mHvacPropertyViewMap.forEach((propId, areaIds) -> {
@@ -434,8 +462,8 @@ public class HvacController implements HvacPropertySetter,
         } else {
             synchronized (mHvacPropertyViewMap) {
                 mHvacPropertyViewMap.forEach((propId, areaIds) -> {
-                    if (valueAreaType
-                            == mCarPropertyManager.getCarPropertyConfig(propId).getAreaType()) {
+                    CarPropertyConfig<?> propConfig = mPropertyIdToConfig.get(propId);
+                    if (propConfig != null && valueAreaType == propConfig.getAreaType()) {
                         areaIds.forEach((areaId, views) -> {
                             if ((value.getAreaId() & areaId) == areaId) {
                                 views.forEach(v -> v.onPropertyChanged(value));
@@ -526,9 +554,10 @@ public class HvacController implements HvacPropertySetter,
     }
 
     private void registerHvacPropertyEventListeners() {
-        for (int i = 0; i < HVAC_PROPERTIES.length; i++) {
-            @HvacProperty Integer propertyId = HVAC_PROPERTIES[i];
-            if (mCarPropertyManager.getCarPropertyConfig(propertyId) == null) {
+        for (int i = 0; i < HVAC_PROPERTIES.size(); i++) {
+            @HvacProperty Integer propertyId = HVAC_PROPERTIES.valueAt(i);
+            CarPropertyConfig<?> config = mPropertyIdToConfig.get(propertyId);
+            if (config == null) {
                 Log.w(TAG, "registerHvacPropertyEventListeners - propertyId: + "
                         + VehiclePropertyIds.toString(propertyId) + " is not implemented."
                         + " Skipping registering callback.");
@@ -564,5 +593,14 @@ public class HvacController implements HvacPropertySetter,
                 }
             }
         }
+    }
+
+    private void cacheCarPropertyConfigs() {
+        SparseArray<CarPropertyConfig<?>> newCache = new SparseArray<>();
+        List<CarPropertyConfig> configs = mCarPropertyManager.getPropertyList(HVAC_PROPERTIES);
+        for (CarPropertyConfig config : configs) {
+            newCache.put(config.getPropertyId(), config);
+        }
+        mPropertyIdToConfig = newCache;
     }
 }

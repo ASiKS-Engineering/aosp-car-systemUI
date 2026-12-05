@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+ -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="system_bar_applications_label" msgid="3267023073073366117">"Приложения"</string>
+    <string name="system_bar_assistant_label" msgid="3265920514011419205">"Асистент"</string>
+    <string name="system_bar_control_center_label" msgid="5522559460364722481">"Контролен център"</string>
+    <string name="system_bar_home_label" msgid="8016303830563215117">"Начален екран"</string>
+    <string name="system_bar_mic_privacy_chip" msgid="4393582685513527889">"Чип за поверителност на микрофона"</string>
+    <string name="system_bar_notifications_label" msgid="1220245420498743167">"Известия"</string>
+    <string name="status_icon_debug_status" msgid="365556012196659054">"Настройки за отстраняване на грешки"</string>
+    <string name="status_icon_display_status" msgid="4368937728549662108">"Настройки за показване"</string>
+    <string name="qc_footer_bluetooth_settings" msgid="3199709921574015454">"Настройки за Bluetooth"</string>
+    <string name="qc_footer_display_settings" msgid="5323799112755565800">"Настройки за дисплея"</string>
+    <string name="qc_footer_network_internet_settings" msgid="4644300556495957881">"Настройки за мрежата и интернет"</string>
+    <string name="qc_footer_network_sound_settings" msgid="2554031282552739552">"Настройки за звука"</string>
+</resources>

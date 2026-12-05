@@ -15,6 +15,7 @@
  */
 package com.android.systemui.car.systembar.base;
 
+
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.Context;
@@ -31,7 +32,6 @@ import androidx.annotation.VisibleForTesting;
 import com.android.car.ui.FocusParkingView;
 import com.android.car.ui.utils.ViewUtils;
 import com.android.systemui.Gefingerpoken;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.systembar.base.element.CarSystemBarElementInitializer;
 import com.android.systemui.car.window.OverlayPanelViewController;
 import com.android.systemui.car.window.OverlayViewController;
@@ -45,9 +45,7 @@ import dagger.assisted.AssistedInject;
 
 import java.util.Set;
 
-/**
- * A controller for initializing the system bar views.
- */
+/** A controller for initializing the system bar views. */
 public class CarSystemBarViewControllerImpl
         extends ViewController<CarSystemBarViewControllerImpl.TouchInterceptingFrameLayout>
         implements CarSystemBarViewController, Gefingerpoken {
@@ -73,7 +71,8 @@ public class CarSystemBarViewControllerImpl
     private Set<View.OnTouchListener> mSystemBarTouchListeners;
 
     @AssistedInject
-    public CarSystemBarViewControllerImpl(Context context,
+    public CarSystemBarViewControllerImpl(
+            Context context,
             UserTracker userTracker,
             CarSystemBarElementInitializer elementInitializer,
             SystemBarConfigs systemBarConfigs,
@@ -91,9 +90,16 @@ public class CarSystemBarViewControllerImpl
         mName = name;
         mOverlayVisibilityMediator = overlayVisibilityMediator;
 
-        mConsumeTouchWhenPanelOpen = getResources().getBoolean(
-                R.bool.config_consumeSystemBarTouchWhenNotificationPanelOpen);
-        mButtonsDraggable = getResources().getBoolean(R.bool.config_systemBarButtonsDraggable);
+        mConsumeTouchWhenPanelOpen =
+                getResources()
+                        .getBoolean(
+                                com.android.systemui.car.shared.R.bool
+                                        .config_consumeSystemBarTouchWhenNotificationPanelOpen);
+        mButtonsDraggable =
+                getResources()
+                        .getBoolean(
+                                com.android.systemui.car.shared.R.bool
+                                        .config_systemBarButtonsDraggable);
     }
 
     @Override
@@ -106,9 +112,16 @@ public class CarSystemBarViewControllerImpl
         setupSystemBarButtons(mView, mUserTracker);
         mCarSystemBarElementInitializer.initializeCarSystemBarElements(mView);
 
-        mNavButtons = mView.findViewById(R.id.nav_buttons);
-        mLockScreenButtons = mView.findViewById(R.id.lock_screen_nav_buttons);
-        mOcclusionButtons = mView.findViewById(R.id.occlusion_buttons);
+        mNavButtons =
+                mView.findViewById(
+                        com.android.systemui.car.systembar.base.controller.R.id.nav_buttons);
+        mLockScreenButtons =
+                mView.findViewById(
+                        com.android.systemui.car.systembar.base.controller.R.id
+                                .lock_screen_nav_buttons);
+        mOcclusionButtons =
+                mView.findViewById(
+                        com.android.systemui.car.systembar.base.controller.R.id.occlusion_buttons);
         // Needs to be clickable so that it will receive ACTION_MOVE events.
         mView.setClickable(true);
         // Needs to not be focusable so rotary won't highlight the entire nav bar.
@@ -139,35 +152,32 @@ public class CarSystemBarViewControllerImpl
     }
 
     @Override
-    public void setSystemBarTouchListeners(
-            Set<View.OnTouchListener> systemBarTouchListeners) {
+    public void setSystemBarTouchListeners(Set<View.OnTouchListener> systemBarTouchListeners) {
         mSystemBarTouchListeners = systemBarTouchListeners;
     }
 
     @Override
     public void showButtonsOfType(@ButtonsType int buttonsType) {
-        switch(buttonsType) {
-            case BUTTON_TYPE_NAVIGATION:
+        switch (buttonsType) {
+            case BUTTON_TYPE_NAVIGATION -> {
                 setNavigationButtonsVisibility(View.VISIBLE);
                 setKeyguardButtonsVisibility(View.GONE);
                 setOcclusionButtonsVisibility(View.GONE);
-                break;
-            case BUTTON_TYPE_KEYGUARD:
+            }
+            case BUTTON_TYPE_KEYGUARD -> {
                 setNavigationButtonsVisibility(View.GONE);
                 setKeyguardButtonsVisibility(View.VISIBLE);
                 setOcclusionButtonsVisibility(View.GONE);
-                break;
-            case BUTTON_TYPE_OCCLUSION:
+            }
+            case BUTTON_TYPE_OCCLUSION -> {
                 setNavigationButtonsVisibility(View.GONE);
                 setKeyguardButtonsVisibility(View.GONE);
                 setOcclusionButtonsVisibility(View.VISIBLE);
-                break;
+            }
         }
     }
 
-    /**
-     * Used to forward touch events even if the touch was initiated from a child component
-     */
+    /** Used to forward touch events even if the touch was initiated from a child component */
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
         if (mSystemBarTouchListeners != null && !mSystemBarTouchListeners.isEmpty()) {
@@ -177,12 +187,14 @@ public class CarSystemBarViewControllerImpl
 
             OverlayViewController topOverlay =
                     mOverlayVisibilityMediator.getHighestZOrderOverlayViewController();
-            boolean shouldConsumeEvent = topOverlay instanceof OverlayPanelViewController
-                    ? ((OverlayPanelViewController) topOverlay).shouldPanelConsumeSystemBarTouch()
-                    : false;
+            boolean shouldConsumeEvent =
+                    topOverlay instanceof OverlayPanelViewController
+                            ? ((OverlayPanelViewController) topOverlay)
+                                    .shouldPanelConsumeSystemBarTouch()
+                            : false;
 
             // Forward touch events to the status bar window so it can drag
-            // windows if required (ex. Notification shade)
+            // windows if required (ex. Notification shade).
             triggerAllTouchListeners(mView, ev);
 
             if (mConsumeTouchWhenPanelOpen && shouldConsumeEvent) {
@@ -192,9 +204,7 @@ public class CarSystemBarViewControllerImpl
         return false;
     }
 
-    /**
-     * Used for forwarding onTouch events on the systembar.
-     */
+    /** Used for forwarding onTouch events on the systembar. */
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         triggerAllTouchListeners(mView, event);
@@ -215,8 +225,7 @@ public class CarSystemBarViewControllerImpl
 
     @AssistedFactory
     public interface Factory
-            extends CarSystemBarViewControllerFactory<CarSystemBarViewControllerImpl> {
-    }
+            extends CarSystemBarViewControllerFactory<CarSystemBarViewControllerImpl> {}
 
     private void setupSystemBarButtons(View v, UserTracker userTracker) {
         if (v instanceof CarSystemBarButton) {
@@ -275,8 +284,7 @@ public class CarSystemBarViewControllerImpl
     }
 
     static class TouchInterceptingFrameLayout extends FrameLayout {
-        @Nullable
-        private Gefingerpoken mTouchListener;
+        @Nullable private Gefingerpoken mTouchListener;
 
         TouchInterceptingFrameLayout(Context context, ViewGroup content) {
             super(context);
@@ -290,15 +298,17 @@ public class CarSystemBarViewControllerImpl
         /** Called when a touch is being intercepted in a ViewGroup. */
         @Override
         public boolean onInterceptTouchEvent(MotionEvent ev) {
-            return (mTouchListener != null && mTouchListener
-                    .onInterceptTouchEvent(ev)) ? true : super.onInterceptTouchEvent(ev);
+            return (mTouchListener != null && mTouchListener.onInterceptTouchEvent(ev))
+                    ? true
+                    : super.onInterceptTouchEvent(ev);
         }
 
         /** Called when a touch is being handled by a view. */
         @Override
         public boolean onTouchEvent(MotionEvent ev) {
-            return (mTouchListener != null && mTouchListener
-                    .onTouchEvent(ev)) ? true : super.onTouchEvent(ev);
+            return (mTouchListener != null && mTouchListener.onTouchEvent(ev))
+                    ? true
+                    : super.onTouchEvent(ev);
         }
     }
 }

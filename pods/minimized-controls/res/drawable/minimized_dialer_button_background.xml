@@ -44,7 +44,7 @@
             <item>
                 <shape android:shape="rectangle">
                     <corners android:radius="?oemShapeCornerSmall" />
-                    <solid android:color="?oemColorSurfaceContainer"/>
+                    <solid android:color="?oemColorSurfaceContainerHighest"/>
                 </shape>
             </item>
         </selector>

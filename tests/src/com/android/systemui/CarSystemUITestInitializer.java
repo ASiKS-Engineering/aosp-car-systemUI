@@ -24,10 +24,10 @@ import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.ScalableUIWMInitializer;
 import com.android.systemui.car.wm.scalableui.configuration.SystemUiConfigurationProvider;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
+import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.SysUIComponent;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
-import com.android.wm.shell.dagger.WMComponent;
 
 import java.util.Optional;
 
@@ -38,13 +38,14 @@ public class CarSystemUITestInitializer extends CarSystemUIInitializer {
 
     @Override
     protected SysUIComponent.Builder prepareSysUIComponentBuilder(
-            SysUIComponent.Builder sysUIBuilder, WMComponent wm) {
+            SysUIComponent.Builder sysUIBuilder) {
         return ((CarSysUIComponent.Builder) sysUIBuilder).setRootTaskDisplayAreaOrganizer(
                 Optional.of(mock(RootTaskDisplayAreaOrganizer.class)))
                 .setScalableUIWMInitializer(Optional.of(mock(ScalableUIWMInitializer.class)))
                 .setTaskPanelInfoRepository(mock(TaskPanelInfoRepository.class))
                 .setScalableUIEventDispatcher(mock(EventDispatcher.class))
                 .setSystemUiWindowProvider(mock(SystemUiWindowProvider.class))
-                .setSystemUiConfigurationProvider(mock(SystemUiConfigurationProvider.class));
+                .setSystemUiConfigurationProvider(mock(SystemUiConfigurationProvider.class))
+                .setPanelConfigReadStateMonitor(mock(PanelConfigReadStateMonitor.class));
     }
 }

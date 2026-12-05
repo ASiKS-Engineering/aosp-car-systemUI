@@ -17,7 +17,7 @@
     <item android:color="?oemColorOnSurface"
           android:state_enabled="true"
           android:state_selected="false"/>
-    <item android:color="?oemColorOnPrimary"
+    <item android:color="?oemColorOnSurface"
           android:state_enabled="true"
           android:state_selected="true"/>
     <item android:color="?oemColorOnSurfaceVariant"

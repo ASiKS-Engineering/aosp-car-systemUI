@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.statusicon.wifi;
 
+
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
@@ -35,11 +36,9 @@ import dagger.assisted.Assisted;
 import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
-/**
- * A controller for the read-only status icon about Wi-Fi.
- */
-public class WifiSignalStatusIconController extends StatusIconViewController implements
-        SignalCallback {
+/** A controller for the read-only status icon about Wi-Fi. */
+public class WifiSignalStatusIconController extends StatusIconViewController
+        implements SignalCallback {
 
     private final Context mContext;
     private final Resources mResources;
@@ -49,10 +48,13 @@ public class WifiSignalStatusIconController extends StatusIconViewController imp
     private String mWifiConnectedContentDescription;
 
     @AssistedInject
-    protected WifiSignalStatusIconController(@Assisted StatusIconView view,
+    protected WifiSignalStatusIconController(
+            @Assisted StatusIconView view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
-            @Main Resources resources, Context context, NetworkController networkController) {
+            @Main Resources resources,
+            Context context,
+            NetworkController networkController) {
         super(view, disableController, stateController);
         mResources = resources;
         mContext = context;
@@ -62,9 +64,8 @@ public class WifiSignalStatusIconController extends StatusIconViewController imp
     }
 
     @AssistedFactory
-    public interface Factory extends
-            StatusIconViewController.Factory<WifiSignalStatusIconController> {
-    }
+    public interface Factory
+            extends StatusIconViewController.Factory<WifiSignalStatusIconController> {}
 
     @Override
     protected void onViewAttached() {
@@ -88,13 +89,13 @@ public class WifiSignalStatusIconController extends StatusIconViewController imp
     @Override
     public void setWifiIndicators(WifiIndicators indicators) {
         if (indicators.enabled) {
-            mWifiSignalIconDrawable = mResources.getDrawable(indicators.statusIcon.icon,
-                    mContext.getTheme());
+            mWifiSignalIconDrawable =
+                    mResources.getDrawable(indicators.statusIcon.icon, mContext.getTheme());
         } else {
             // Base implementation of Wi-Fi icons does not include a disabled state (uses same icon
             // as disconnected state). For clarity, use a specific icon for disabled Wi-Fi state.
-            mWifiSignalIconDrawable = mResources.getDrawable(R.drawable.ic_status_wifi_disabled,
-                    mContext.getTheme());
+            mWifiSignalIconDrawable =
+                    mResources.getDrawable(R.drawable.ic_status_wifi_disabled, mContext.getTheme());
         }
         updateStatus();
     }

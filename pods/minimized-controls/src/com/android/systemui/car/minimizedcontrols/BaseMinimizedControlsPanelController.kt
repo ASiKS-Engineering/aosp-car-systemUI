@@ -65,10 +65,10 @@ abstract class BaseMinimizedControlsPanelController<V : View>(
     @MainThread
     protected abstract fun onViewCreated(view: V)
 
-    override fun getView(): View? {
+    override fun getView(): View {
         @Suppress("UNCHECKED_CAST")
-        val currentView = super.getView() as? V
-        if (currentView != null && currentView !== panelView) {
+        val currentView = super.getView() as V
+        if (currentView !== panelView) {
             panelView = currentView
             mainExecutor.execute {
                 (lifecycle as LifecycleRegistry).let {

@@ -1,0 +1,71 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<TaskPanel id="panel_widget_picker" defaultVariant="@id/closed" controller="@xml/widget_picker_panel_controller" displayId="0">
+    <Variant id="@+id/base">
+        <Layer layer="@integer/widget_picker_panel_layer"/>
+        <Corner bottomRightRadius="?attr/oemShapeCornerExtraLarge" bottomLeftRadius="?attr/oemShapeCornerExtraLarge" />
+    </Variant>
+
+    <Variant id="@+id/opened" parent="@id/base">
+        <Bounds left="45%" bottom="100%" right="85%" top="30%">
+            <Offset top="@dimen/grip_bar_height" />
+            <Offset bottom="@dimen/bottom_system_bar_height" />
+            <Offset bottom="@dimen/panel_margin" />
+        </Bounds>
+    </Variant>
+
+    <Variant id="@+id/closed" parent="@id/base">
+        <Visibility isVisible="false"/>
+        <Bounds left="45%" top="100%" right="85%" bottom="170%">
+            <Offset top="@dimen/grip_bar_height" />
+            <Offset bottom="@dimen/bottom_system_bar_height" />
+            <Offset bottom="@dimen/panel_margin" />
+        </Bounds>
+    </Variant>
+
+    <KeyFrameVariant id="@+id/drag" parent="@id/base">
+        <KeyFrame frame="0" variant="@id/opened" />
+        <KeyFrame frame="100" variant="@id/closed" />
+    </KeyFrameVariant>
+
+    <Transitions>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_calm_mode" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=suw_panel" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened" toVariant="@id/closed"/>
+
+        <Transition onEvent="_System_OnHomeEvent" toVariant="@id/closed"/>
+
+        <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/closed"/>
+        <Transition onEvent="_System_ExitSuwEvent" toVariant="@id/closed"/>
+
+        <!-- Drag -->
+
+        <Transition toVariant="@id/drag">
+            <Event id="_Drag_PanelDragEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition toVariant="@id/closed">
+            <Event id="_Drag_PanelCloseEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition toVariant="@id/opened">
+            <Event id="_Drag_PanelOpenEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+    </Transitions>
+</TaskPanel>

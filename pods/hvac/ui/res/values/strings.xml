@@ -24,4 +24,12 @@
     <string name="fan_speed_max">MAX</string>
     <!-- String to represent fan being turned off [CHAR LIMIT=10]-->
     <string name="fan_speed_off">OFF</string>
-    </resources>
+    <!-- String to represent HVAC power being turned off [CHAR LIMIT=10]-->
+    <string name="hvac_off">OFF</string>
+
+
+    <!-- Adjust temperature view lower temperature label-->
+    <string name="hvac_decrease_button_label">Lower temperature</string>
+    <!-- Adjust temperature view raise temperature label-->
+    <string name="hvac_increase_button_label">Raise temperature</string>
+</resources>

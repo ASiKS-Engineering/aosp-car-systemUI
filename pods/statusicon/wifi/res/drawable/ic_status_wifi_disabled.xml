@@ -1,6 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Copyright (C) 2023 The Android Open Source Project
+  ~ Copyright (C) 2021 The Android Open Source Project
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -14,14 +13,12 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-
-<vector
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="@dimen/car_quick_controls_icon_drawable_width"
     android:height="@dimen/car_quick_controls_icon_drawable_height"
-    android:viewportHeight="24.0"
-    android:viewportWidth="24.0">
+    android:viewportWidth="960"
+    android:viewportHeight="960">
     <path
-        android:fillColor="?oemColorOnSurface"
-        android:pathData="M23.64,7c-0.45,-0.34 -4.93,-4 -11.64,-4 -1.5,0 -2.89,0.19 -4.15,0.48L18.18,13.8 23.64,7zM17.04,15.22L3.27,1.44 2,2.72l2.05,2.06C1.91,5.76 0.59,6.82 0.36,7l11.63,14.49 0.01,0.01 0.01,-0.01 3.9,-4.86 3.32,3.32 1.27,-1.27 -3.46,-3.46z"/>
+        android:fillColor="@color/car_quick_controls_icon_drawable_color"
+        android:pathData="M480,817.52q-38.65,0-65.83-27.17T387,724.52t27.17-65.83T480,631.52t65.83,27.17T573,724.52t-27.17,65.83T480,817.52ZM276,438.3l-88.52-61.74q-6.04,3.74-11.93,7.98t-11.5,8.41q-23.96,18.83-54.26,18.33T58.65,389.39q-19.26-19.83-20.11-46.8T56,296.09q2.17-1.74 4.13-3.04T64.26,290l-11.22-8.04q-17-11.43-20.5-31.43t8.5-37q11.43-16.43 31.37-19.87t36.93,8L835.39,710.91q17,11.43 20.72,31.43t-8.28,37q-11.43,17-31.65,20.22t-37.22-8.22L417.78,537.44q-21.48,5-41.74,13.09t-39.87,19.26q-26.52,15.7-56.61,14.76t-50.91-22.33q-20.96-21.52-20.17-50.83t24.74-46.7q10.48-7.61 20.89-13.85T276,438.3Zm119.04-144L242.52,186.87q56.17-22.48 115.83-34.28T480,140.78q115.26,0 221.96,38.41T897.78,289.3q23.39,18.39 23.96,48.48t-20.39,51.61q-20.83,21.39-51.13,21.89t-54.26-18.33q-67.74-52.3-148.48-79.52T480,286.22q-21.35,0-42.76,1.91t-42.2,6.17Z" />
 </vector>

@@ -14,7 +14,7 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 -->
-<SystemBar id="top_bar_right_panel"
+<SystemBar id="top_right_system_bar_panel"
     type="status"
     barZOrder="5"
     defaultVariant="@id/open">

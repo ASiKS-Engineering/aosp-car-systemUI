@@ -23,6 +23,8 @@ import android.graphics.drawable.Drawable
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
+import com.android.car.media.common.R as MediaCommonR
 import com.android.car.media.common.MediaItemMetadata
 import com.android.car.media.common.browse.MediaItemsRepository
 import com.android.car.media.common.playback.PlaybackViewModel
@@ -59,16 +61,8 @@ class MinimizedMediaControlsPlaybackCardController(
         }
 
         shellExecutor.execute {
-            val isPortrait = mContext.resources.configuration.orientation ==
-                    Configuration.ORIENTATION_PORTRAIT
-            if (isPortrait) {
-                mView.findViewById<View>(R.id.card_container)
-                    ?.setOnClickListener(clickListener)
-            } else {
-                mView.findViewById<View>(
-                    R.id.minimized_control_album_art_container
-                )?.setOnClickListener(clickListener)
-            }
+            (mView.findViewById<View>(R.id.card_container) ?: mView)
+                .setOnClickListener(clickListener)
         }
     }
 
@@ -99,22 +93,52 @@ class MinimizedMediaControlsPlaybackCardController(
     override fun updatePlaybackState(playbackState: PlaybackViewModel.PlaybackStateWrapper?) {
         shellExecutor.execute {
             super.updatePlaybackState(playbackState)
-            if (playbackState != null) {
-                // The background for these actions can be overridden by the super class when the
-                // playback state is active. We need to reset it to the correct drawable.
-                mView.findViewById<View>(R.id.playback_action_id1)?.setBackgroundResource(
-                    R.drawable.minimized_media_controls_action_item_background
-                )
-                mView.findViewById<View>(R.id.playback_action_id2)?.setBackgroundResource(
-                    R.drawable.minimized_media_controls_action_item_background
-                )
-                mView.findViewById<View>(R.id.play_pause_button)?.isEnabled = true
-            } else {
-                mView.findViewById<View>(R.id.playback_action_id1)?.setBackgroundResource(0)
-                mView.findViewById<View>(R.id.playback_action_id2)?.setBackgroundResource(0)
-                mView.findViewById<View>(R.id.play_pause_button)?.isEnabled = false
+            val action1 = mView.findViewById<ImageButton>(R.id.playback_action_id1)
+            val action2 = mView.findViewById<ImageButton>(R.id.playback_action_id2)
+            val isPlaybackActive = playbackState != null
+
+            updatePlaybackActionFallback(
+                action1,
+                isPlaybackActive,
+                MediaCommonR.drawable.ic_skip_previous,
+                R.drawable.ic_skip_previous_disabled
+            )
+            updatePlaybackActionFallback(
+                action2,
+                isPlaybackActive,
+                MediaCommonR.drawable.ic_skip_next,
+                R.drawable.ic_skip_next_disabled
+            )
+            mView.findViewById<View>(R.id.play_pause_button)?.isEnabled = isPlaybackActive
+        }
+    }
+
+    private fun updatePlaybackActionFallback(
+        action: ImageButton?,
+        isPlaybackActive: Boolean,
+        fallbackDrawableId: Int,
+        disabledDrawableId: Int
+    ) {
+        val button = action ?: return
+        val hasAction = isPlaybackActive && button.isEnabled
+
+        // Apply disabled state styling when action is unavailable, or fallback icon if unset.
+        // Visibility is kept explicitly at VISIBLE to preserve layout dimensions and prevent
+        // the action container from reflowing when actions are disabled or unavailable.
+        if (!hasAction && disabledDrawableId != 0) {
+            button.setImageResource(disabledDrawableId)
+            button.tag = "disabled"
+        } else if (hasAction) {
+            if (button.drawable == null || button.tag == "disabled") {
+                if (fallbackDrawableId != 0) {
+                    button.setImageResource(fallbackDrawableId)
+                }
+                button.tag = null
             }
         }
+        button.visibility = View.VISIBLE
+        button.isEnabled = hasAction
+        button.isClickable = hasAction
     }
 
     /** Factory for creating [MinimizedMediaControlsPlaybackCardController]. */

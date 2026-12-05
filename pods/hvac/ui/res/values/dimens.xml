@@ -18,27 +18,34 @@
 <resources>
     <!-- dimensions for HVAC   -->
 
-    <dimen name="hvac_panel_full_expanded_height">500dp</dimen>
+    <dimen name="hvac_panel_full_expanded_height">480dp</dimen>
+    <dimen name="hvac_panel_max_width">1424dp</dimen>
+    <dimen name="hvac_panel_margin_bottom">0dp</dimen>
+    <dimen name="hvac_panel_margin_start">0dp</dimen>
+    <dimen name="hvac_panel_margin_end">0dp</dimen>
+    <dimen name="hvac_panel_padding_horizontal">24dp</dimen>
+    <dimen name="hvac_panel_border_width">2dp</dimen>
 
-    <dimen name="hvac_panel_handle_bar_frame_padding">10dp</dimen>
-    <dimen name="hvac_panel_handle_bar_width">64dp</dimen>
-    <dimen name="hvac_panel_handle_bar_height">10dp</dimen>
+    <dimen name="hvac_panel_handle_bar_frame_padding">24dp</dimen>
+    <dimen name="hvac_panel_handle_bar_width">144dp</dimen>
+    <dimen name="hvac_panel_handle_bar_height">8dp</dimen>
     <dimen name="hvac_panel_button_dimen">96dp</dimen>
+    <dimen name="hvac_panel_element_spacing">16dp</dimen>
 
     <dimen name="temperature_bar_text_size">32sp</dimen>
-    <dimen name="temperature_bar_expanded_width">96dp</dimen>
-    <dimen name="temperature_bar_expanded_height">356dp</dimen>
     <dimen name="temperature_bar_icon_margin">20dp</dimen>
-    <dimen name="hvac_panel_top_padding">50dp</dimen>
-    <dimen name="hvac_panel_bottom_padding">40dp</dimen>
+    <dimen name="hvac_panel_top_padding">64dp</dimen>
+    <dimen name="hvac_panel_bottom_padding">64dp</dimen>
 
-    <dimen name="hvac_panel_group_height">244dp</dimen>
+    <dimen name="hvac_panel_group_height">230dp</dimen>
 
-    <dimen name="hvac_fan_speed_bar_height">72dp</dimen>
-    <dimen name="hvac_fan_speed_bar_vertical_inset">8dp</dimen>
+    <dimen name="hvac_fan_speed_bar_height">56dp</dimen>
+    <dimen name="hvac_fan_speed_bar_vertical_inset">12dp</dimen>
     <dimen name="hvac_fan_speed_bar_width">680dp</dimen>
     <dimen name="hvac_fan_speed_bar_end_button_margin">12dp</dimen>
-    <dimen name="hvac_fan_speed_bar_segment_margin">4dp</dimen>
+    <dimen name="hvac_fan_speed_bar_segment_margin">2dp</dimen>
+    <dimen name="hvac_fan_control_padding">24dp</dimen>
+    <dimen name="hvac_fan_control_between_spacing">30dp</dimen>
 
     <dimen name="hvac_fan_speed_bar_margin">16dp</dimen>
     <dimen name="hvac_fan_speed_bar_text_size">18sp</dimen>
@@ -48,7 +55,7 @@
     <dimen name="hvac_text_left_margin">26dp</dimen>
 
     <dimen name="hvac_turned_on_alpha">1</dimen>
-    <dimen name="hvac_turned_off_alpha">0.4</dimen>
+    <dimen name="hvac_turned_off_alpha">0.2</dimen>
 
     <dimen name="hvac_icon_drawable_width">108dp</dimen>
     <dimen name="hvac_icon_drawable_height">108dp</dimen>
@@ -73,10 +80,12 @@
     <dimen name="hvac_container_padding">16dp</dimen>
     <dimen name="hvac_temperature_bar_margin">32dp</dimen>
     <dimen name="hvac_temperature_text_size">44sp</dimen>
-    <dimen name="hvac_temperature_text_padding">10dp</dimen>
-    <dimen name="hvac_temperature_button_size">64dp</dimen>
+    <dimen name="hvac_temperature_text_padding">8dp</dimen>
+    <dimen name="hvac_temperature_button_size">76dp</dimen>
     <dimen name="hvac_temperature_icon_size">36dp</dimen>
-    <dimen name="hvac_temperature_button_padding">12dp</dimen>
+    <dimen name="hvac_temperature_icon_inset">14dp</dimen>
+    <dimen name="hvac_temperature_button_padding">20dp</dimen>
+    <dimen name="hvac_element_spacing">8dp</dimen>
     <!--These values represent MIN and MAX for hvac-->
     <item name="hvac_min_value_celsius" format="float" type="dimen">16</item>
     <item name="hvac_max_value_celsius" format="float" type="dimen">28</item>

@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.privacy.mic;
 
+
 import static android.hardware.SensorPrivacyManager.Sensors.MICROPHONE;
 
 import android.content.Context;
@@ -45,7 +46,8 @@ import javax.inject.Provider;
 public class MicPrivacyChipViewController extends PrivacyChipViewController {
 
     @AssistedInject
-    public MicPrivacyChipViewController(@Assisted PrivacyChip view,
+    public MicPrivacyChipViewController(
+            @Assisted PrivacyChip view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
             Context context,
@@ -54,16 +56,22 @@ public class MicPrivacyChipViewController extends PrivacyChipViewController {
             UserTracker userTracker,
             CarDeviceProvisionedController carDeviceProvisionedController,
             Provider<PanelViewController.Factory> panelControllerFactoryProvider) {
-        super(view, disableController, stateController, context, privacyItemController,
-                sensorPrivacyManager, userTracker, carDeviceProvisionedController,
+        super(
+                view,
+                disableController,
+                stateController,
+                context,
+                privacyItemController,
+                sensorPrivacyManager,
+                userTracker,
+                carDeviceProvisionedController,
                 panelControllerFactoryProvider);
     }
 
     @AssistedFactory
-    public interface Factory extends
-            CarSystemBarElementController.Factory<PrivacyChip,
-                    MicPrivacyChipViewController> {
-    }
+    public interface Factory
+            extends CarSystemBarElementController.Factory<
+                    PrivacyChip, MicPrivacyChipViewController> {}
 
     @Override
     protected @SensorPrivacyManager.Sensors.Sensor int getChipSensor() {

@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.debugpanel;
 
+
 import static android.provider.Settings.Global.DEVELOPMENT_SETTINGS_ENABLED;
 
 import android.content.Context;
@@ -44,37 +45,37 @@ import dagger.assisted.AssistedInject;
 
 import javax.inject.Provider;
 
-/**
- * A controller for the debug panel button.
- */
+/** A controller for the debug panel button. */
 public class DebugPanelViewController extends CarSystemBarPanelButtonViewController {
     private final GlobalSettings mGlobalSettings;
     private final Uri mDevelopEnabled;
     private final ContentObserver mDeveloperSettingsObserver;
 
     @AssistedInject
-    protected DebugPanelViewController(@Assisted CarSystemBarPanelButtonView view,
+    protected DebugPanelViewController(
+            @Assisted CarSystemBarPanelButtonView view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
             Provider<PanelViewController.Factory> statusIconPanelFactoryProvider,
-            @Main Handler mainHandler, GlobalSettings globalSettings) {
+            @Main Handler mainHandler,
+            GlobalSettings globalSettings) {
         super(view, disableController, stateController, statusIconPanelFactoryProvider);
         mGlobalSettings = globalSettings;
         mDevelopEnabled = globalSettings.getUriFor(DEVELOPMENT_SETTINGS_ENABLED);
-        mDeveloperSettingsObserver = new ContentObserver(mainHandler) {
-            @Override
-            public void onChange(boolean selfChange, Uri uri) {
-                super.onChange(selfChange, uri);
-                updateVisibility();
-            }
-        };
+        mDeveloperSettingsObserver =
+                new ContentObserver(mainHandler) {
+                    @Override
+                    public void onChange(boolean selfChange, Uri uri) {
+                        super.onChange(selfChange, uri);
+                        updateVisibility();
+                    }
+                };
     }
 
     @AssistedFactory
-    public interface Factory extends
-            CarSystemBarElementController.Factory<CarSystemBarPanelButtonView,
-                    DebugPanelViewController> {
-    }
+    public interface Factory
+            extends CarSystemBarElementController.Factory<
+                    CarSystemBarPanelButtonView, DebugPanelViewController> {}
 
     @Override
     protected void onViewAttached() {
@@ -112,8 +113,9 @@ public class DebugPanelViewController extends CarSystemBarPanelButtonViewControl
             if (xmlPanelLayout != null) {
                 return xmlPanelLayout;
             }
-            return (ViewGroup) LayoutInflater.from(context).inflate(
-                    R.layout.qc_debug_panel, /* root= */ null);
+            return (ViewGroup)
+                    LayoutInflater.from(context).inflate(R.layout.qc_debug_panel, /* root= */ null);
         }
-    };
+    }
+    ;
 }

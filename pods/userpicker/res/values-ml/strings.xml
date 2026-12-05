@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="already_logged_in_message" msgid="139621204720355711">"തുടരാൻ, <xliff:g id="SEAT_LOCATION">%2$s</xliff:g> സ്ക്രീനിൽ നിന്ന് <xliff:g id="USER_NAME">%1$s</xliff:g> സൈൻ ഔട്ട് ചെയ്യണം"</string>
+    <string name="car_guest" msgid="4635840040153331584">"അതിഥി"</string>
+    <string name="confirm_add_user_title" msgid="126203645146447831">"പുതിയ പ്രൊഫൈൽ ചേർക്കണോ?"</string>
+    <string name="create_user_failed_message" msgid="1614549012525439951">"പുതിയ പ്രൊഫൈൽ ചേർക്കാനാകില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക."</string>
+    <string name="guest_creation_failed_message" msgid="2570476199126413293">"അതിഥി പ്രൊഫൈൽ ആരംഭിക്കാനാകില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക."</string>
+    <string name="header_bar_text_in_logged_out_state" msgid="2627053240395897715">"ആരംഭിക്കാൻ, പ്രൊഫൈൽ തിരഞ്ഞെടുക്കുക"</string>
+    <string name="logged_in_text" msgid="2189594641489016346">"സൈൻ ഇൻ ചെയ്‌തു"</string>
+    <string name="max_user_limit_reached_message" msgid="8770660461166576772">"നിങ്ങൾക്ക് <xliff:g id="USER_LIMIT">%d</xliff:g> പ്രൊഫൈലുകൾ വരെ ചേർക്കാനാകും"</string>
+    <string name="max_user_limit_reached_title" msgid="925207936150369215"></string>
+    <string name="prefix_logged_in_info_for_other_seat" msgid="6529412496060636200">"<xliff:g id="SEAT_LOCATION">%s</xliff:g> സ്ക്രീനിൽ സൈൻ ഇൻ ചെയ്‌തു"</string>
+    <string name="seat_center_side" msgid="4815038530809583853">"മധ്യഭാഗം"</string>
+    <string name="seat_driver" msgid="2584362015378447062">"ഡ്രൈവർ"</string>
+    <string name="seat_front" msgid="4413294558396010925">"മുൻവശം"</string>
+    <string name="seat_left_side" msgid="3865741580317488713">"ഇടതുവശം"</string>
+    <string name="seat_rear" msgid="4310950457376234319">"പിൻഭാഗം"</string>
+    <string name="seat_right_side" msgid="5454117240481840993">"വലതുവശം"</string>
+    <string name="stopping_user_text" msgid="8898586848805908901">"സൈൻ ഔട്ട് ചെയ്യുന്നു…"</string>
+    <string name="unavailable_secure_user_text" msgid="3367118167744233791">"ഉപയോക്താവ് നിലവിൽ ലഭ്യമല്ല"</string>
+    <string name="user_adding_message" msgid="7512878421889325139">"പുതിയ പ്രൊഫൈൽ ചേർക്കുന്നു…"</string>
+    <string name="user_switching_message" msgid="3181261561746705991">"പ്രൊഫൈൽ മാറുന്നു…"</string>
+    <string name="wait_for_until_stopped_message" msgid="5704921618683486692">"<xliff:g id="USER_NAME">%s</xliff:g> സൈൻ ഔട്ട് ചെയ്‌തു. പിന്നീട് വീണ്ടും ശ്രമിക്കുക."</string>
+</resources>

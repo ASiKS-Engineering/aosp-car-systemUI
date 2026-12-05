@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.qc.base;
 
+
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
@@ -30,7 +31,7 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementResolver;
 /**
  * Quick Control View Element for CarSystemUI.
  *
- * This extended class allows for specifying a local or remote quick controls provider via xml
+ * <p>This extended class allows for specifying a local or remote quick controls provider via xml
  * attributes. This is then retrieved by a {@link SystemUIQCViewController} to be bound and
  * controlled.
  *
@@ -69,14 +70,14 @@ public class SystemUIQCView extends QCView implements CarSystemBarElement {
         mElementControllerClassAttr =
                 CarSystemBarElementResolver.getElementControllerClassFromAttributes(context, attrs);
         mSystemBarDisableFlags =
-                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(
+                        context, attrs);
         mSystemBarDisable2Flags =
-                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(
+                        context, attrs);
         mDisableForLockTaskModeLocked =
-                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(
+                        context, attrs);
         TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.SystemUIQCView);
         mRemoteUri = a.getString(R.styleable.SystemUIQCView_remoteQCProvider);
         mLocalClass = a.getString(R.styleable.SystemUIQCView_localQCProvider);

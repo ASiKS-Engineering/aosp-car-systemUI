@@ -26,12 +26,4 @@
     <integer name="hvac_min_fan_speed">1</integer>
     <!-- The maximum fan speed value. -->
     <integer name="hvac_max_fan_speed">6</integer>
-
-    <!-- The upper bounds for background colors used in Adjustable Background Temperature Control
-    View. Note that these integers should be in Celsius and will be divided by 10 so that the first
-    decimal can be expressed. The corresponding background color for each level is defined in
-    arrays.xml (see hvac_temperature_level_backgrounds). -->
-    <integer-array name="hvac_temperature_control_levels">
-        <item>9999</item>
-    </integer-array>
 </resources>

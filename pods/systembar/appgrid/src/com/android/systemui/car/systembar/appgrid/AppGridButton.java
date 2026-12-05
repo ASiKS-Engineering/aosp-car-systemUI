@@ -16,21 +16,20 @@
 
 package com.android.systemui.car.systembar.appgrid;
 
+
 import android.content.Context;
 import android.util.AttributeSet;
 
 import com.android.systemui.car.systembar.base.CarSystemBarButton;
 import com.android.systemui.statusbar.AlphaOptimizedImageView;
 
-/**
- * AppGridButton is used to display the app grid and toggle recents.
- */
+/** AppGridButton is used to display the app grid and toggle recents. */
 public class AppGridButton extends CarSystemBarButton {
     private boolean mIsRecentsActive;
 
     /**
      * @param context the context
-     * @param attrs   the attribute set
+     * @param attrs the attribute set
      */
     public AppGridButton(Context context, AttributeSet attrs) {
         super(context, attrs);

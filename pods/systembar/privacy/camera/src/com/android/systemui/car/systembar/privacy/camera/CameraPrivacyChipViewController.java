@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.privacy.camera;
 
+
 import static android.hardware.SensorPrivacyManager.Sensors.CAMERA;
 
 import android.content.Context;
@@ -45,7 +46,8 @@ import javax.inject.Provider;
 public class CameraPrivacyChipViewController extends PrivacyChipViewController {
 
     @AssistedInject
-    public CameraPrivacyChipViewController(@Assisted PrivacyChip view,
+    public CameraPrivacyChipViewController(
+            @Assisted PrivacyChip view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
             Context context,
@@ -54,16 +56,22 @@ public class CameraPrivacyChipViewController extends PrivacyChipViewController {
             UserTracker userTracker,
             CarDeviceProvisionedController carDeviceProvisionedController,
             Provider<PanelViewController.Factory> panelControllerFactoryProvider) {
-        super(view, disableController, stateController, context, privacyItemController,
-                sensorPrivacyManager, userTracker, carDeviceProvisionedController,
+        super(
+                view,
+                disableController,
+                stateController,
+                context,
+                privacyItemController,
+                sensorPrivacyManager,
+                userTracker,
+                carDeviceProvisionedController,
                 panelControllerFactoryProvider);
     }
 
     @AssistedFactory
-    public interface Factory extends
-            CarSystemBarElementController.Factory<PrivacyChip,
-                    CameraPrivacyChipViewController> {
-    }
+    public interface Factory
+            extends CarSystemBarElementController.Factory<
+                    PrivacyChip, CameraPrivacyChipViewController> {}
 
     @Override
     protected @SensorPrivacyManager.Sensors.Sensor int getChipSensor() {

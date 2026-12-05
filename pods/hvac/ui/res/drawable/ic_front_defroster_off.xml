@@ -28,14 +28,14 @@
         android:strokeWidth="1"
         android:pathData="M 26 26 L 82 26 L 82 82 L 26 82 Z" />
     <path
-        android:fillColor="@color/hvac_icon_color"
+        android:fillColor="@color/hvac_button_foreground_color"
         android:strokeWidth="1"
         android:pathData="M81.321,48.891 C80.989,48.405 72.987,37 54,37 C50.433,37 47.254,37.403
 44.44,38.06 L47.866,41.486 C49.832,41.176 51.871,41.001 54,41.001 C61.044,41.001
 67.223,42.704 72.365,46.064 C74.813,47.665 76.43,49.281 77.285,50.248
 L70.149,63.769 L73.11,66.73 L82,49.887 L81.321,48.891 Z" />
     <path
-        android:fillColor="@color/hvac_icon_color"
+        android:fillColor="@color/hvac_button_foreground_color"
         android:strokeWidth="1"
         android:pathData="M31.3689,36.8655 L35.8109,41.3075 C29.7069,44.5945 26.8729,48.6065
 26.6789,48.8905 L25.9999,49.8865 L35.6459,68.1635 L39.1839,66.2955

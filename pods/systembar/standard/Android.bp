@@ -27,6 +27,7 @@ android_library {
         "CarSystemUI-Shared",
         "CarSystemUI-SystemBar-Base-Controller",
         "CarSystemUI-SystemBar-Base-View",
+        "CarSystemUI-SystemBar-Panel",
     ],
     manifest: "AndroidManifest.xml",
     plugins: [

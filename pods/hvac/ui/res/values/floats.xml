@@ -18,7 +18,7 @@
         The amount of dimming to apply to the hvac overlay window when fully opened.
         Range is from 1.0 for completely opaque to 0.0 for no dim.
     -->
-    <item name="hvac_overlay_window_dim_amount" format="float" type="fraction">0.72</item>
+    <item name="hvac_overlay_window_dim_amount" format="float" type="fraction">0.0</item>
 
     <!-- Temperature increment float for degrees celsius (in degrees celsius) -->
     <item name="celsius_temperature_increment" format="float" type="fraction">0.5</item>

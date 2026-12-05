@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.statusicon.connectivity;
 
+
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
@@ -41,11 +42,9 @@ import dagger.assisted.Assisted;
 import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
-/**
- * A controller for status icon about mobile data, Wi-Fi, and hotspot.
- */
-public class ActiveConnectivityStatusIconController extends StatusIconViewController implements
-        SignalCallback, HotspotController.Callback {
+/** A controller for status icon about mobile data, Wi-Fi, and hotspot. */
+public class ActiveConnectivityStatusIconController extends StatusIconViewController
+        implements SignalCallback, HotspotController.Callback {
 
     private final Context mContext;
     private final Resources mResources;
@@ -81,8 +80,9 @@ public class ActiveConnectivityStatusIconController extends StatusIconViewContro
         mNetworkController = networkController;
         mDataSubscriptionToolkitView = dataSubscriptionToolkitView;
         mMobileSignalIconDrawable = new SignalDrawable(mContext);
-        mHotSpotIconDrawable = mResources.getDrawable(
-                com.android.systemui.res.R.drawable.ic_hotspot, mContext.getTheme());
+        mHotSpotIconDrawable =
+                mResources.getDrawable(
+                        com.android.systemui.res.R.drawable.ic_hotspot, mContext.getTheme());
 
         mMobileSignalContentDescription = resources.getString(R.string.status_icon_signal_mobile);
         mWifiConnectedContentDescription = resources.getString(R.string.status_icon_signal_wifi);
@@ -90,9 +90,8 @@ public class ActiveConnectivityStatusIconController extends StatusIconViewContro
     }
 
     @AssistedFactory
-    public interface Factory extends
-            StatusIconViewController.Factory<ActiveConnectivityStatusIconController> {
-    }
+    public interface Factory
+            extends StatusIconViewController.Factory<ActiveConnectivityStatusIconController> {}
 
     @Override
     protected void onViewAttached() {
@@ -100,7 +99,9 @@ public class ActiveConnectivityStatusIconController extends StatusIconViewContro
         mNetworkController.addCallback(this);
         mHotspotController.addCallback(this);
         if (Flags.dataSubscriptionPopUp()
-                && mResources.getBoolean(R.bool.config_enableDataSubscriptionToolkit)) {
+                && mResources.getBoolean(
+                        com.android.systemui.car.statusicon.connectivity.R.bool
+                                .config_enableDataSubscriptionToolkit)) {
             mDataSubscriptionToolkitView.setAnchorView(mView);
         }
     }
@@ -111,7 +112,9 @@ public class ActiveConnectivityStatusIconController extends StatusIconViewContro
         mNetworkController.removeCallback(this);
         mHotspotController.removeCallback(this);
         if (Flags.dataSubscriptionPopUp()
-                && mResources.getBoolean(R.bool.config_enableDataSubscriptionToolkit)) {
+                && mResources.getBoolean(
+                        com.android.systemui.car.statusicon.connectivity.R.bool
+                                .config_enableDataSubscriptionToolkit)) {
             mDataSubscriptionToolkitView.setAnchorView(null);
         }
     }
@@ -143,8 +146,8 @@ public class ActiveConnectivityStatusIconController extends StatusIconViewContro
     @Override
     public void setWifiIndicators(WifiIndicators indicators) {
         mIsWifiEnabledAndConnected = indicators.enabled && indicators.statusIcon.visible;
-        mWifiSignalIconDrawable = mResources.getDrawable(indicators.statusIcon.icon,
-                mContext.getTheme());
+        mWifiSignalIconDrawable =
+                mResources.getDrawable(indicators.statusIcon.icon, mContext.getTheme());
         updateStatus();
     }
 

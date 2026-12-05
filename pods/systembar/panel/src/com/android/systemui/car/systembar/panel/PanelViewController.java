@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.panel;
 
+
 import static android.view.WindowManager.LayoutParams.TYPE_SYSTEM_DIALOG;
 import static android.widget.ListPopupWindow.WRAP_CONTENT;
 import static android.widget.PopupWindow.INPUT_METHOD_NOT_NEEDED;
@@ -43,12 +44,12 @@ import androidx.annotation.VisibleForTesting;
 import com.android.car.qc.QCItem;
 import com.android.car.qc.view.QCView;
 import com.android.car.ui.FocusParkingView;
-import com.android.car.ui.utils.CarUxRestrictionsUtil;
 import com.android.systemui.broadcast.BroadcastDispatcher;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.qc.base.SystemUIQCViewController;
 import com.android.systemui.car.systembar.base.element.CarSystemBarElementInitializer;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.statusbar.policy.ConfigurationController;
 import com.android.systemui.util.ViewController;
@@ -60,9 +61,7 @@ import dagger.assisted.AssistedInject;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * A controller for a panel view associated with a status icon.
- */
+/** A controller for a panel view associated with a status icon. */
 public class PanelViewController extends ViewController<View> {
     private final Context mContext;
     private final UserTracker mUserTracker;
@@ -70,6 +69,7 @@ public class PanelViewController extends ViewController<View> {
     private final ConfigurationController mConfigurationController;
     private final CarDeviceProvisionedController mCarDeviceProvisionedController;
     private final CarSystemBarElementInitializer mCarSystemBarElementInitializer;
+    private final CarUxRestrictionsUtil mCarUxRestrictionsUtil;
     private final String mIdentifier;
     private final PanelContentProvider mPanelContentProvider;
     private final boolean mIsDisabledWhileDriving;
@@ -78,7 +78,6 @@ public class PanelViewController extends ViewController<View> {
 
     private PopupWindow mPanel;
     private ViewGroup mPanelContent;
-    private CarUxRestrictionsUtil mCarUxRestrictionsUtil;
     private float mDimValue = -1.0f;
     private View.OnClickListener mOnClickListener;
 
@@ -93,8 +92,16 @@ public class PanelViewController extends ViewController<View> {
     private final View.OnLayoutChangeListener mPanelContentLayoutChangeListener =
             new View.OnLayoutChangeListener() {
                 @Override
-                public void onLayoutChange(View v, int left, int top, int right, int bottom,
-                        int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                public void onLayoutChange(
+                        View v,
+                        int left,
+                        int top,
+                        int right,
+                        int bottom,
+                        int oldLeft,
+                        int oldTop,
+                        int oldRight,
+                        int oldBottom) {
                     if (mPanelContent != null) {
                         mPanelContent.invalidateOutline();
                     }
@@ -103,40 +110,47 @@ public class PanelViewController extends ViewController<View> {
 
     private final CarUxRestrictionsUtil.OnUxRestrictionsChangedListener
             mUxRestrictionsChangedListener =
-            new CarUxRestrictionsUtil.OnUxRestrictionsChangedListener() {
+                    new CarUxRestrictionsUtil.OnUxRestrictionsChangedListener() {
+                        @Override
+                        public void onRestrictionsChanged(
+                                @NonNull CarUxRestrictions carUxRestrictions) {
+                            if (mIsDisabledWhileDriving
+                                    && carUxRestrictions.isRequiresDistractionOptimization()
+                                    && isPanelShowing()) {
+                                mPanel.dismiss();
+                            }
+                        }
+                    };
+
+    private final BroadcastReceiver mBroadcastReceiver =
+            new BroadcastReceiver() {
                 @Override
-                public void onRestrictionsChanged(@NonNull CarUxRestrictions carUxRestrictions) {
-                    if (mIsDisabledWhileDriving
-                            && carUxRestrictions.isRequiresDistractionOptimization()
+                public void onReceive(Context context, Intent intent) {
+                    String action = intent.getAction();
+                    boolean isIntentFromSelf =
+                            intent.getIdentifier() != null
+                                    && intent.getIdentifier().equals(mIdentifier);
+
+                    if (Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(action)
+                            && !isIntentFromSelf
                             && isPanelShowing()) {
                         mPanel.dismiss();
                     }
                 }
             };
 
-    private final BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            String action = intent.getAction();
-            boolean isIntentFromSelf =
-                    intent.getIdentifier() != null && intent.getIdentifier().equals(mIdentifier);
-
-            if (Intent.ACTION_CLOSE_SYSTEM_DIALOGS.equals(action) && !isIntentFromSelf
-                    && isPanelShowing()) {
-                mPanel.dismiss();
-            }
-        }
-    };
-
-    private final UserTracker.Callback mUserTrackerCallback = new UserTracker.Callback() {
-        @Override
-        public void onUserChanged(int newUser, Context userContext) {
-            mBroadcastDispatcher.unregisterReceiver(mBroadcastReceiver);
-            mBroadcastDispatcher.registerReceiver(mBroadcastReceiver,
-                    new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS), /* executor= */ null,
-                    mUserTracker.getUserHandle());
-        }
-    };
+    private final UserTracker.Callback mUserTrackerCallback =
+            new UserTracker.Callback() {
+                @Override
+                public void onUserChanged(int newUser, Context userContext) {
+                    mBroadcastDispatcher.unregisterReceiver(mBroadcastReceiver);
+                    mBroadcastDispatcher.registerReceiver(
+                            mBroadcastReceiver,
+                            new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS),
+                            /* executor= */ null,
+                            mUserTracker.getUserHandle());
+                }
+            };
 
     private final ViewTreeObserver.OnGlobalFocusChangeListener mFocusChangeListener =
             (oldFocus, newFocus) -> {
@@ -148,38 +162,43 @@ public class PanelViewController extends ViewController<View> {
                 }
             };
 
-    private final QCView.QCActionListener mQCActionListener = (item, action) -> {
-        if (!isPanelShowing()) {
-            return;
-        }
-        if (action instanceof PendingIntent) {
-            if (((PendingIntent) action).isActivity()) {
-                mPanel.dismiss();
-            }
-        } else if (action instanceof QCItem.ActionHandler) {
-            if (((QCItem.ActionHandler) action).isActivity()) {
-                mPanel.dismiss();
-            }
-        }
-    };
+    private final QCView.QCActionListener mQCActionListener =
+            (item, action) -> {
+                if (!isPanelShowing()) {
+                    return;
+                }
+                if (action instanceof PendingIntent) {
+                    if (((PendingIntent) action).isActivity()) {
+                        mPanel.dismiss();
+                    }
+                } else if (action instanceof QCItem.ActionHandler) {
+                    if (((QCItem.ActionHandler) action).isActivity()) {
+                        mPanel.dismiss();
+                    }
+                }
+            };
 
     @AssistedInject
-    public PanelViewController(Context context,
+    public PanelViewController(
+            Context context,
             UserTracker userTracker,
             BroadcastDispatcher broadcastDispatcher,
             ConfigurationController configurationController,
             CarDeviceProvisionedController deviceProvisionedController,
             CarSystemBarElementInitializer elementInitializer,
+            CarUxRestrictionsUtil carUxRestrictionsUtil,
             @Assisted View anchorView,
             @Assisted PanelContentProvider panelContentProvider) {
         super(anchorView);
-        mContext = context.createWindowContext(context.getDisplay(),
-                WindowManager.LayoutParams.TYPE_SYSTEM_DIALOG, null);
+        mContext =
+                context.createWindowContext(
+                        context.getDisplay(), WindowManager.LayoutParams.TYPE_SYSTEM_DIALOG, null);
         mUserTracker = userTracker;
         mBroadcastDispatcher = broadcastDispatcher;
         mConfigurationController = configurationController;
         mCarDeviceProvisionedController = deviceProvisionedController;
         mCarSystemBarElementInitializer = elementInitializer;
+        mCarUxRestrictionsUtil = carUxRestrictionsUtil;
         mPanelContentProvider = panelContentProvider;
         mIsDisabledWhileDriving = mPanelContentProvider.isDisabledWhileDriving();
         mIsDisabledWhileUnprovisioned = mPanelContentProvider.isDisabledWhileUnprovisioned();
@@ -188,53 +207,59 @@ public class PanelViewController extends ViewController<View> {
 
     @Override
     protected void onInit() {
-        mOnClickListener = v -> {
-            if (mIsDisabledWhileUnprovisioned && !isDeviceSetupForUser()) {
-                return;
-            }
-            if (mIsDisabledWhileDriving && mCarUxRestrictionsUtil.getCurrentRestrictions()
-                    .isRequiresDistractionOptimization()) {
-                dismissAllSystemDialogs();
-                Toast.makeText(mContext,
-                        com.android.car.ui.R.string.car_ui_restricted_while_driving,
-                        Toast.LENGTH_LONG).show();
-                return;
-            }
+        mOnClickListener =
+                v -> {
+                    if (mIsDisabledWhileUnprovisioned && !isDeviceSetupForUser()) {
+                        return;
+                    }
+                    if (mIsDisabledWhileDriving
+                            && mCarUxRestrictionsUtil
+                                    .getCurrentRestrictions()
+                                    .isRequiresDistractionOptimization()) {
+                        dismissAllSystemDialogs();
+                        Toast.makeText(
+                                        mContext,
+                                        com.android.car.ui.R.string.car_ui_restricted_while_driving,
+                                        Toast.LENGTH_LONG)
+                                .show();
+                        return;
+                    }
 
-            if (mPanel == null && !createPanel()) {
-                return;
-            }
+                    if (mPanel == null && !createPanel()) {
+                        return;
+                    }
 
-            if (mPanel.isShowing()) {
-                mPanel.dismiss();
-                return;
-            }
+                    if (mPanel.isShowing()) {
+                        mPanel.dismiss();
+                        return;
+                    }
 
-            // Dismiss all currently open system dialogs before opening this panel.
-            dismissAllSystemDialogs();
+                    // Dismiss all currently open system dialogs before opening this panel.
+                    dismissAllSystemDialogs();
 
-            registerFocusListener(true);
+                    registerFocusListener(true);
 
-            int xOffsetPx = mPanelContentProvider.getXOffsetPx();
-            int yOffsetPx = mPanelContentProvider.getYOffsetPx();
-            int gravity = mPanelContentProvider.getPanelGravity();
-            boolean showAsDropDown = mPanelContentProvider.getShowAsDropDown();
+                    int xOffsetPx = mPanelContentProvider.getXOffsetPx();
+                    int yOffsetPx = mPanelContentProvider.getYOffsetPx();
+                    int gravity = mPanelContentProvider.getPanelGravity();
+                    boolean showAsDropDown = mPanelContentProvider.getShowAsDropDown();
 
-            if (showAsDropDown) {
-                // TODO(b/202563671): remove yOffsetPx when the PopupWindow API is updated.
-                mPanel.showAsDropDown(mView, xOffsetPx, yOffsetPx, gravity);
-            } else {
-                int verticalGravity = gravity & Gravity.VERTICAL_GRAVITY_MASK;
-                int animationStyle = verticalGravity == Gravity.BOTTOM
-                        ? com.android.internal.R.style.Animation_DropDownUp
-                        : com.android.internal.R.style.Animation_DropDownDown;
-                mPanel.setAnimationStyle(animationStyle);
-                mPanel.showAtLocation(mView, gravity, xOffsetPx, yOffsetPx);
-            }
-            mView.setSelected(true);
-            setAnimatedStatusIconHighlightedStatus(true);
-            dimBehind(mPanel);
-        };
+                    if (showAsDropDown) {
+                        // TODO(b/202563671): remove yOffsetPx when the PopupWindow API is updated.
+                        mPanel.showAsDropDown(mView, xOffsetPx, yOffsetPx, gravity);
+                    } else {
+                        int verticalGravity = gravity & Gravity.VERTICAL_GRAVITY_MASK;
+                        int animationStyle =
+                                verticalGravity == Gravity.BOTTOM
+                                        ? com.android.internal.R.style.Animation_DropDownUp
+                                        : com.android.internal.R.style.Animation_DropDownDown;
+                        mPanel.setAnimationStyle(animationStyle);
+                        mPanel.showAtLocation(mView, gravity, xOffsetPx, yOffsetPx);
+                    }
+                    mView.setSelected(true);
+                    setAnimatedStatusIconHighlightedStatus(true);
+                    dimBehind(mPanel);
+                };
 
         mView.setOnClickListener(mOnClickListener);
     }
@@ -244,14 +269,15 @@ public class PanelViewController extends ViewController<View> {
         if (mPanel == null) {
             createPanel();
         }
-        mBroadcastDispatcher.registerReceiver(mBroadcastReceiver,
-                new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS), /* executor= */ null,
+        mBroadcastDispatcher.registerReceiver(
+                mBroadcastReceiver,
+                new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS),
+                /* executor= */ null,
                 mUserTracker.getUserHandle());
         mUserTracker.addCallback(mUserTrackerCallback, mContext.getMainExecutor());
         mConfigurationController.addCallback(mConfigurationListener);
 
         if (mIsDisabledWhileDriving) {
-            mCarUxRestrictionsUtil = CarUxRestrictionsUtil.getInstance(mContext);
             mCarUxRestrictionsUtil.register(mUxRestrictionsChangedListener);
         }
     }
@@ -259,7 +285,7 @@ public class PanelViewController extends ViewController<View> {
     @Override
     protected void onViewDetached() {
         reset();
-        if (mCarUxRestrictionsUtil != null) {
+        if (mIsDisabledWhileDriving) {
             mCarUxRestrictionsUtil.unregister(mUxRestrictionsChangedListener);
         }
         mConfigurationController.removeCallback(mConfigurationListener);
@@ -319,8 +345,9 @@ public class PanelViewController extends ViewController<View> {
         }
 
         int panelWidth = mPanelContentProvider.getPanelWidthPx();
-        Drawable panelBackgroundDrawable = mContext.getResources()
-                .getDrawable(R.drawable.status_icon_panel_bg, mContext.getTheme());
+        Drawable panelBackgroundDrawable =
+                mContext.getResources()
+                        .getDrawable(R.drawable.status_icon_panel_bg, mContext.getTheme());
         // clip content to the panel background (to handle rounded corners)
         mPanelContent.setOutlineProvider(new DrawableViewOutlineProvider(panelBackgroundDrawable));
         mPanelContent.setClipToOutline(true);
@@ -336,11 +363,12 @@ public class PanelViewController extends ViewController<View> {
         mPanel.setFocusable(true);
         mPanel.setInputMethodMode(INPUT_METHOD_NOT_NEEDED);
         mPanel.setOutsideTouchable(false);
-        mPanel.setOnDismissListener(() -> {
-            setAnimatedStatusIconHighlightedStatus(false);
-            mView.setSelected(false);
-            registerFocusListener(false);
-        });
+        mPanel.setOnDismissListener(
+                () -> {
+                    setAnimatedStatusIconHighlightedStatus(false);
+                    mView.setSelected(false);
+                    registerFocusListener(false);
+                });
 
         return true;
     }
@@ -376,11 +404,13 @@ public class PanelViewController extends ViewController<View> {
             return;
         }
         if (register) {
-            mPanelContent.getViewTreeObserver().addOnGlobalFocusChangeListener(
-                    mFocusChangeListener);
+            mPanelContent
+                    .getViewTreeObserver()
+                    .addOnGlobalFocusChangeListener(mFocusChangeListener);
         } else {
-            mPanelContent.getViewTreeObserver().removeOnGlobalFocusChangeListener(
-                    mFocusChangeListener);
+            mPanelContent
+                    .getViewTreeObserver()
+                    .removeOnGlobalFocusChangeListener(mFocusChangeListener);
         }
     }
 
@@ -460,9 +490,7 @@ public class PanelViewController extends ViewController<View> {
         }
     }
 
-    /**
-     * Factory for creating {@link PanelViewController} instances.
-     */
+    /** Factory for creating {@link PanelViewController} instances. */
     @AssistedFactory
     public interface Factory {
         /**
@@ -472,7 +500,6 @@ public class PanelViewController extends ViewController<View> {
          * @param panelContentProvider The provider for the panel's content.
          * @return A new {@link PanelViewController} instance.
          */
-        PanelViewController create(View anchorView,
-                PanelContentProvider panelContentProvider);
+        PanelViewController create(View anchorView, PanelContentProvider panelContentProvider);
     }
 }

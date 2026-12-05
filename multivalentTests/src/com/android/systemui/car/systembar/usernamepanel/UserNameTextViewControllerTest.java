@@ -39,6 +39,7 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableCo
 import com.android.systemui.car.flexibleui.layout.CarSystemBarTextView;
 import com.android.systemui.settings.UserTracker;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -88,6 +89,14 @@ public class UserNameTextViewControllerTest extends CarSysuiTestCase {
         mController = new UserNameTextViewController(mView, mDisableController,
                 mStateController, mExecutor, mUserTracker, mUserManager, mBroadcastDispatcher);
     }
+
+    @After
+    public void tearDown() {
+        if (mController != null) {
+            mController.onViewDetached();
+        }
+    }
+
 
     @Test
     public void onViewAttached_registersListeners() {

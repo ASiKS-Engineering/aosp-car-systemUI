@@ -16,6 +16,9 @@
 
 package com.android.systemui.car.minimizedcontrols
 
+import android.app.Application
+import android.app.IActivityTaskManager
+import android.app.TaskStackListener
 import android.content.Context
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
@@ -30,8 +33,12 @@ import com.android.car.media.common.source.MediaModels
 import com.android.car.media.common.source.MediaSessionHelper
 import com.android.car.media.common.ui.PlaybackCardController
 import com.android.car.media.common.ui.PlaybackCardViewModel
+import com.android.car.scalableui.manager.StateManager
+import com.android.car.scalableui.model.Event
 import com.android.car.scalableui.model.PanelControllerMetadata
+import com.android.car.scalableui.model.PanelState
 import com.android.car.scalableui.panel.DecorPanelController
+import com.android.systemui.car.wm.scalableui.EventDispatcher
 import com.android.systemui.car.wm.scalableui.panel.controller.DecorPanelViewMap
 import com.android.systemui.dagger.qualifiers.Main
 import com.android.wm.shell.common.ShellExecutor
@@ -58,7 +65,9 @@ class MinimizedMediaControlsPanelController @AssistedInject constructor(
     private val userContextFactory: UserContextUtils.UserContextFactory,
     private val minimizedMediaControlsPlaybackCardControllerFactory:
         MinimizedMediaControlsPlaybackCardController.Factory,
-    private val mediaModelsFactory: MediaModelsFactory
+    private val mediaModelsFactory: MediaModelsFactory,
+    private val eventDispatcher: EventDispatcher,
+    private val activityTaskManager: IActivityTaskManager
 ) : BaseMinimizedControlsPanelController<MinimizedMediaControlsView>(
     panelId,
     metadata,
@@ -69,7 +78,7 @@ class MinimizedMediaControlsPanelController @AssistedInject constructor(
     /** Factory for creating [PlaybackCardViewModel]. */
     fun interface PlaybackCardViewModelFactory {
         fun create(
-            application: android.app.Application,
+            application: Application,
             context: Context,
             mediaModels: MediaModels
         ): PlaybackCardViewModel
@@ -87,29 +96,77 @@ class MinimizedMediaControlsPanelController @AssistedInject constructor(
 
     private var viewModel: MinimizedMediaControlsViewModel? = null
     private var currentUserId: Int = UserHandle.USER_NULL
+    private var isDestroyed = false
+    private var isUserChangeListenerRegistered = false
+    private var isPanelStateObserverRegistered = false
+    private var isTaskStackListenerRegistered = false
+    private var mLastIsSame: Boolean? = null
+    private var mAppPanelId: String? = null
+    private var mMediaCenterPackageName: String? = null
 
     private val userChangeListener = object : UserChangeListener {
         override fun onUserChanged(newUserId: Int, userContext: Context) {
-            Log.d(TAG, "onUserChanged: newUserId=$newUserId")
             reinitMedia(newUserId)
+        }
+    }
+
+    private val panelStateObserver = object : StateManager.PanelStateObserver {
+        override fun onBeforePanelStateChanged(
+            changedPanelIds: MutableSet<String>,
+            panelStates: MutableMap<String, PanelState>
+        ) {
+        }
+
+        override fun onPanelStateChanged(
+            changedPanelIds: MutableSet<String>,
+            panelStates: MutableMap<String, PanelState>
+        ) {
+            val appPanelId = mAppPanelId
+            if (appPanelId != null && changedPanelIds.contains(appPanelId)) {
+                checkSameMediaSource()
+            }
+        }
+    }
+
+    private val taskStackListener = object : TaskStackListener() {
+        override fun onTaskStackChanged() {
+            checkSameMediaSource()
         }
     }
 
     private var playbackCardController: PlaybackCardController? = null
 
-    override fun onViewCreated(view: MinimizedMediaControlsView) {
-        initMedia()
+    @VisibleForTesting
+    public override fun onViewCreated(view: MinimizedMediaControlsView) {
+        panelView = view
+        val context = view.context
+        if (context != null) {
+            mAppPanelId = context.getString(R.string.app_panel_id)
+            mMediaCenterPackageName = context.getString(R.string.car_media_package)
+        }
+        initMedia(view)
+        if (!isPanelStateObserverRegistered) {
+            isPanelStateObserverRegistered = true
+            StateManager.getInstance().addPanelStateObserver(panelStateObserver)
+        }
+        if (!isTaskStackListenerRegistered) {
+            isTaskStackListenerRegistered = true
+            shellExecutor.execute {
+                activityTaskManager.registerTaskStackListener(taskStackListener)
+            }
+        }
     }
 
-    private fun initMedia() {
-        if (viewModel != null) return // Already initialized
-
-        // Register listener
-        shellController.addUserChangeListener(userChangeListener)
+    private fun initMedia(view: MinimizedMediaControlsView? = null) {
+        if (!isUserChangeListenerRegistered) {
+            isUserChangeListenerRegistered = true
+            shellExecutor.execute {
+                shellController.addUserChangeListener(userChangeListener)
+            }
+        }
 
         val userId = shellController.currentUserId
-        Log.d(TAG, "initMedia: userId=$userId")
-        reinitMedia(userId)
+        reinitMedia(userId, view = view, forceRebind = true)
     }
 
     @VisibleForTesting
@@ -166,16 +223,34 @@ class MinimizedMediaControlsPanelController @AssistedInject constructor(
             MinimizedMediaControlsViewModel(models)
         }
 
-    private fun reinitMedia(userId: Int) {
+    private fun reinitMedia(
+        userId: Int,
+        view: MinimizedMediaControlsView? = null,
+        forceRebind: Boolean = false
+    ) {
         mainExecutor.execute {
-            if (currentUserId == userId) {
+            if (isDestroyed || lifecycle.currentState == Lifecycle.State.DESTROYED) {
+                Log.d(TAG, "reinitMedia: controller is destroyed, ignoring")
+                return@execute
+            }
+
+            val currentView = view ?: panelView
+            val appCtx = currentView?.context?.applicationContext
+            if (appCtx == null) {
+                Log.d(
+                    TAG,
+                    "reinitMedia: panelView not ready yet for user $userId, wait for onViewCreated"
+                )
+                return@execute
+            }
+
+            val isSameUserAndInitialized =
+                currentUserId == userId && viewModel != null && playbackCardController != null
+            if (isSameUserAndInitialized && !forceRebind) {
                 Log.d(TAG, "reinitMedia: Skipping re-initialization for same user $userId")
                 return@execute
             }
             currentUserId = userId
-
-            val appCtx = panelView?.context?.applicationContext ?: return@execute
-            Log.d(TAG, "reinitMedia: userId=$userId")
 
             // Destroy previous lifecycle to clean up observers and recreate it
             resetLifecycle()
@@ -199,12 +274,16 @@ class MinimizedMediaControlsPanelController @AssistedInject constructor(
             // Use the standard PlaybackViewModel from MediaModels
             val playbackViewModel = mediaModels.playbackViewModel
 
+            newViewModel.mediaSource?.observe(this) {
+                checkSameMediaSource()
+            }
+
             val mediaItemsRepository = newViewModel.mediaItemsRepository
 
             if (mediaItemsRepository != null) {
                 // Initialize PlaybackCardViewModel manually as we are in a Controller, not a Fragment/Activity
                 // Initialize PlaybackCardViewModel using the factory
-                val app = appCtx.applicationContext as android.app.Application
+                val app = appCtx.applicationContext as Application
                 val playbackCardViewModel = playbackCardViewModelFactory.create(
                     app,
                     wrappedContext,
@@ -213,7 +292,7 @@ class MinimizedMediaControlsPanelController @AssistedInject constructor(
 
                 // Use factory to create controller
                 val controller = minimizedMediaControlsPlaybackCardControllerFactory.create(
-                    panelView as ViewGroup,
+                    currentView as ViewGroup,
                     playbackViewModel,
                     playbackCardViewModel,
                     mediaItemsRepository,
@@ -231,13 +310,101 @@ class MinimizedMediaControlsPanelController @AssistedInject constructor(
     }
 
     override fun destroy() {
-        Log.d(TAG, "destroy")
-        shellController.removeUserChangeListener(userChangeListener)
-        super.destroy()
+        isDestroyed = true
+        isUserChangeListenerRegistered = false
+        val unregisterTaskStack = isTaskStackListenerRegistered
+        isTaskStackListenerRegistered = false
+        shellExecutor.execute {
+            shellController.removeUserChangeListener(userChangeListener)
+            if (unregisterTaskStack) {
+                try {
+                    activityTaskManager.unregisterTaskStackListener(taskStackListener)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to unregister task stack listener", e)
+                }
+            }
+        }
         currentUserId = UserHandle.USER_NULL
         mainExecutor.execute {
+            if (isPanelStateObserverRegistered) {
+                isPanelStateObserverRegistered = false
+                StateManager.getInstance().removePanelStateObserver(panelStateObserver)
+            }
             viewModel?.cleanUp()
             viewModel = null
+            playbackCardController = null
+        }
+        super.destroy()
+    }
+
+    private fun checkSameMediaSource() {
+        mainExecutor.execute {
+            if (isDestroyed || lifecycle.currentState == Lifecycle.State.DESTROYED) {
+                return@execute
+            }
+            val mediaSourceValue = viewModel?.mediaSource?.value
+            val mediaPackageName = mediaSourceValue?.packageName
+            val activeMediaComponent = mediaSourceValue
+                ?.ignoredBrowseServiceComponentName?.flattenToString()
+                ?: mediaSourceValue?.browseServiceComponentName?.flattenToString()
+
+            val appPanelId = mAppPanelId
+            val mediaCenterPackage = mMediaCenterPackageName
+            val displayId = panelView?.display?.displayId ?: android.view.Display.DEFAULT_DISPLAY
+
+            val isAppPanelOpen = if (appPanelId != null) {
+                val appPanelState = StateManager.getPanelState(appPanelId)
+                appPanelState?.currentVariant?.isVisible ?: false
+            } else {
+                false
+            }
+
+            shellExecutor.execute {
+                var isSame = false
+
+                if (isAppPanelOpen) {
+                    val topTask = try {
+                        activityTaskManager.getTasks(
+                            1, // maxNum (topmost task)
+                            false, // filterOnlyVisibleRecents
+                            false, // keepIntentToRecreate
+                            displayId
+                        ).firstOrNull()
+                    } catch (e: android.os.RemoteException) {
+                        Log.e(TAG, "Failed to get running tasks", e)
+                        null
+                    }
+
+                    val topActivity = topTask?.topActivity
+                    val topPackageName = topActivity?.packageName
+
+                    isSame = topPackageName != null && topPackageName == mediaPackageName
+
+                    if (!isSame && topPackageName != null && mediaCenterPackage != null &&
+                        topPackageName == mediaCenterPackage
+                    ) {
+                        val baseIntent = topTask?.baseIntent
+                        if (baseIntent?.data?.scheme == "custom") {
+                            val topMediaComponent = baseIntent.data?.path?.removePrefix("/")
+                            isSame = topMediaComponent != null &&
+                                topMediaComponent == activeMediaComponent
+                        }
+                    }
+                }
+
+                mainExecutor.execute {
+                    if (mLastIsSame != isSame) {
+                        mLastIsSame = isSame
+                        val eventId = if (isSame) {
+                            MinimizedMediaControlsEventConstants.SAME_MEDIA_SOURCE_EVENT_ID
+                        } else {
+                            MinimizedMediaControlsEventConstants.NOT_SAME_MEDIA_SOURCE_EVENT_ID
+                        }
+                        val event = Event.Builder(eventId).build()
+                        eventDispatcher.executeEvent(event)
+                    }
+                }
+            }
         }
     }
 

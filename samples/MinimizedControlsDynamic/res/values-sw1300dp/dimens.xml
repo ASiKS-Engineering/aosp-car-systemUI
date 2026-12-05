@@ -18,10 +18,10 @@
 <resources>
 
   <!-- Center Panel -->
-  <dimen name="car_bottom_center_system_bar_left">930px</dimen>
-  <dimen name="car_bottom_center_system_bar_width">700px</dimen>
+  <dimen name="car_bottom_center_system_bar_left">1063dp</dimen>
+  <dimen name="car_bottom_center_system_bar_width">800dp</dimen>
 
   <!-- Minimized Controls Decor Panel (in between left and center) -->
-  <dimen name="minimized_controls_left">415px</dimen>
+  <dimen name="minimized_controls_left">474dp</dimen>
 
 </resources>

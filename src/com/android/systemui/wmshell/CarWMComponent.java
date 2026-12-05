@@ -22,14 +22,13 @@ import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.ScalableUIWMInitializer;
 import com.android.systemui.car.wm.scalableui.configuration.SystemUiConfigurationProvider;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
+import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.car.wm.taskview.RemoteCarTaskViewTransitions;
-import com.android.systemui.wm.DisplaySystemBarsController;
+import com.android.systemui.wm.systembar.DisplaySystemBarsController;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
-import com.android.wm.shell.automotive.AutoDecorManager;
-import com.android.wm.shell.automotive.AutoLayoutManager;
-import com.android.wm.shell.automotive.AutoTaskStackController;
-import com.android.wm.shell.dagger.WMComponent;
+import com.android.wm.shell.automotive.mumd.host.CarWmShellHostInjector;
+import com.android.wm.shell.dagger.BaseWMComponent;
 import com.android.wm.shell.dagger.WMSingleton;
 
 import dagger.Subcomponent;
@@ -41,13 +40,14 @@ import java.util.Optional;
  */
 @WMSingleton
 @Subcomponent(modules = {CarWMShellModule.class})
-public interface CarWMComponent extends WMComponent {
+public interface CarWMComponent extends BaseWMComponent {
 
     /**
      * Builder for a SysUIComponent.
      */
     @Subcomponent.Builder
-    interface Builder extends WMComponent.Builder {
+    interface Builder extends BaseWMComponent.Builder {
+        @Override
         CarWMComponent build();
     }
 
@@ -79,13 +79,6 @@ public interface CarWMComponent extends WMComponent {
 
 
     /**
-     * Provides the {@link AutoTaskStackController} used to implement custom
-     * windowing behavior.
-     */
-    @WMSingleton
-    AutoTaskStackController getAutoTaskStackController();
-
-    /**
      * Optional {@link ScalableUIWMInitializer} component for initializing scalable ui
      */
     @WMSingleton
@@ -99,14 +92,6 @@ public interface CarWMComponent extends WMComponent {
     @WMSingleton
     EventDispatcher getScalableUIEventDispatcher();
 
-    /** Provides the {@link AutoDecorManager} used to manage {@link AutoDecor}. */
-    @WMSingleton
-    AutoDecorManager getAutoDecorManager();
-
-    /** Provides the {@link AutoLayoutManager} used to set ScalableUI Insets. */
-    @WMSingleton
-    AutoLayoutManager getAutoLayoutManager();
-
     /** Provides the {@link SystemUiWindowProvider} */
     @WMSingleton
     SystemUiWindowProvider getSystemUiWindowProvider();
@@ -114,4 +99,12 @@ public interface CarWMComponent extends WMComponent {
     /** Provides the {@link SystemUiConfigurationProvider} */
     @WMSingleton
     SystemUiConfigurationProvider getSystemUiConfigurationProvider();
+
+    /** Provides the {@link CarWmShellHostInjector} */
+    @WMSingleton
+    CarWmShellHostInjector getCarWmShellHostInjector();
+
+    /** Provides the {@link PanelConfigReadStateMonitor} */
+    @WMSingleton
+    PanelConfigReadStateMonitor getPanelConfigReadStateMonitor();
 }

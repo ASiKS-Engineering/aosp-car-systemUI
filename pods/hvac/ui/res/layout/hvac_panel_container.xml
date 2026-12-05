@@ -21,6 +21,7 @@
     android:id="@+id/hvac_panel_container"
     android:layout_width="match_parent"
     android:layout_height="@dimen/hvac_panel_full_expanded_height"
-    android:layout_gravity="bottom">
+    android:layout_gravity="bottom"
+    android:gravity="center_horizontal">
     <include layout="@layout/hvac_panel"/>
 </com.android.car.ui.FocusArea>

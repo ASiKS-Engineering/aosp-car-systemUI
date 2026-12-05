@@ -190,6 +190,8 @@ public class SeatTemperatureLevelButton extends ImageButton implements HvacView 
             drawableIds[i] = seatTemperatureIcons.getResourceId(i, 0);
             mIcons.set(i, mContext.getResources().getDrawable(drawableIds[i], mContext.getTheme()));
         }
+        mCurrentLevel = 0;
+        mCurrentIcon = mIcons.get(mCurrentLevel);
         typedArray.recycle();
         seatTemperatureIcons.recycle();
     }

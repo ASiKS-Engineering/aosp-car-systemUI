@@ -15,6 +15,6 @@
   ~ limitations under the License.
   -->
 <resources>
-    <!-- Whether to enable the Recents entry point. -->
+    <!-- Determines whether Recents entry point should be shown / should trigger to open Recents -->
     <bool name="config_enableRecentsEntryPoint">true</bool>
 </resources>

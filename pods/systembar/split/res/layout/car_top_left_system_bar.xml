@@ -16,18 +16,44 @@
   -->
 <com.android.systemui.car.systembar.base.CarSystemBarView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:systemui="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="ltr"
-    android:padding="@dimen/split_system_bar_padding">
+    android:paddingTop="@dimen/split_top_system_bar_top_margin"
+    android:paddingBottom="@dimen/split_top_system_bar_bottom_margin">
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:background="@drawable/split_system_bar_background"
-        android:layout_centerInParent="true"
+        android:background="@drawable/split_system_bar_background_top"
+        android:layout_alignParentStart="true"
         android:gravity="center"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/split_top_system_bar_horizontal_padding"
+        android:paddingEnd="@dimen/split_top_system_bar_horizontal_padding">
+
+        <com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView
+            android:id="@+id/user_name"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            style="@style/HorizontalBarButton"
+            android:layout_gravity="center"
+            systemui:controller="com.android.systemui.car.systembar.usernamepanel.UserNamePanelViewController"
+            systemui:panelLayoutRes="@layout/qc_profile_switcher"
+            systemui:panelWidthRes="@dimen/car_profile_quick_controls_panel_width"
+            systemui:disabledWhileUnprovisioned="true"
+            systemui:disabledWhileDriving="@bool/config_profile_panel_disabled_while_driving"
+            systemui:systemBarDisable2Flags="quickSettings">
+            <com.android.systemui.car.flexibleui.layout.CarSystemBarImageView
+                android:id="@+id/user_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                android:padding="@dimen/car_system_bar_user_icon_padding"
+                systemui:controller="com.android.systemui.car.systembar.usernamepanel.UserNameImageViewController"/>
+        </com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView>
 
         <include layout="@layout/qc_status_icons_horizontal"
             android:layout_width="wrap_content"

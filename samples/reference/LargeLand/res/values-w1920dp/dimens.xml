@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingDefaultResource">
+    <dimen name="panel_margin">16dp</dimen>
+    <dimen name="screen_margin">16dp</dimen>
+    <dimen name="app_grid_side_margin">400dp</dimen>
+
+    <dimen name="grip_bar_width">56dp</dimen>
+    <dimen name="grip_bar_height">56dp</dimen>
+    <dimen name="grip_bar_top_offset">-56dp</dimen>
+
+    <dimen name="minimized_controls_width">376dp</dimen>
+    <dimen name="minimized_controls_height">120dp</dimen>
+    <!-- (negative) minimized_controls_width / 2 -->
+    <dimen name="minimized_controls_left_offset">-188dp</dimen>
+
+    <dimen name="notification_panel_top_margin">24dp</dimen>
+    <dimen name="notification_panel_bottom_margin">16dp</dimen>
+    <dimen name="notification_panel_start_margin">24dp</dimen>
+    <dimen name="notification_panel_end_margin">24dp</dimen>
+
+    <dimen name="hvac_panel_margin_bottom">16dp</dimen>
+    <dimen name="hvac_panel_margin_start">24dp</dimen>
+    <dimen name="hvac_panel_margin_end">24dp</dimen>
+
+    <dimen name="split_top_system_bar_top_margin">@dimen/screen_margin</dimen>
+    <dimen name="split_top_system_bar_bottom_margin">0dp</dimen>
+    <dimen name="split_bottom_system_bar_top_margin">0dp</dimen>
+    <dimen name="split_bottom_system_bar_bottom_margin">@dimen/screen_margin</dimen>
+
+    <dimen name="top_system_bar_height">92dp</dimen>
+    <!-- 108dp pill height + @dimen/screen_margin (16dp) -->
+    <dimen name="bottom_system_bar_height">124dp</dimen>
+    <dimen name="bottom_left_system_bar_width">380dp</dimen>
+    <dimen name="bottom_right_system_bar_width">380dp</dimen>
+
+</resources>

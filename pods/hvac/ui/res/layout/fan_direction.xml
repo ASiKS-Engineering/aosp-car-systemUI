@@ -14,25 +14,50 @@
   ~ limitations under the License.
   -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:systemui="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-    <ImageView
+    <com.android.systemui.car.hvac.toggle.HvacSelectionToggleButton
         android:id="@+id/direction_face"
-        android:src="@drawable/ic_fan_direction_face"
+        android:background="@drawable/hvac_panel_button_bg"
+        systemui:hvacPropertyId="356517121"
+        systemui:hvacPropertyValue="1"
+        systemui:hvacAreaId="@integer/hvac_global_area_id"
+        systemui:hvacToggleOnButtonDrawable="@drawable/ic_fan_direction_face"
+        systemui:hvacToggleOffButtonDrawable="@drawable/ic_fan_direction_face"
+        systemui:hvacDisableViewIfAutoOn="true"
         style="@style/HvacButton.FanDirection"/>
     <View style="@style/HvacSpacerView"/>
-    <ImageView
+    <com.android.systemui.car.hvac.toggle.HvacSelectionToggleButton
         android:id="@+id/direction_face_and_floor"
-        android:src="@drawable/ic_fan_direction_face_and_floor"
+        android:background="@drawable/hvac_panel_button_bg"
+        systemui:hvacPropertyId="356517121"
+        systemui:hvacPropertyValue="3"
+        systemui:hvacAreaId="@integer/hvac_global_area_id"
+        systemui:hvacToggleOnButtonDrawable="@drawable/ic_fan_direction_face_and_floor"
+        systemui:hvacToggleOffButtonDrawable="@drawable/ic_fan_direction_face_and_floor"
+        systemui:hvacDisableViewIfAutoOn="true"
         style="@style/HvacButton.FanDirection"/>
     <View style="@style/HvacSpacerView"/>
-    <ImageView
+    <com.android.systemui.car.hvac.toggle.HvacSelectionToggleButton
         android:id="@+id/direction_floor"
-        android:src="@drawable/ic_fan_direction_floor"
+        android:background="@drawable/hvac_panel_button_bg"
+        systemui:hvacPropertyId="356517121"
+        systemui:hvacPropertyValue="2"
+        systemui:hvacAreaId="@integer/hvac_global_area_id"
+        systemui:hvacToggleOnButtonDrawable="@drawable/ic_fan_direction_floor"
+        systemui:hvacToggleOffButtonDrawable="@drawable/ic_fan_direction_floor"
+        systemui:hvacDisableViewIfAutoOn="true"
         style="@style/HvacButton.FanDirection"/>
     <View style="@style/HvacSpacerView"/>
-    <ImageView
+    <com.android.systemui.car.hvac.toggle.HvacSelectionToggleButton
         android:id="@+id/direction_defrost"
-        android:src="@drawable/ic_fan_direction_defrost"
+        android:background="@drawable/hvac_panel_button_bg"
+        systemui:hvacPropertyId="356517121"
+        systemui:hvacPropertyValue="6"
+        systemui:hvacAreaId="@integer/hvac_global_area_id"
+        systemui:hvacToggleOnButtonDrawable="@drawable/ic_fan_direction_defrost"
+        systemui:hvacToggleOffButtonDrawable="@drawable/ic_fan_direction_defrost"
+        systemui:hvacDisableViewIfAutoOn="true"
         style="@style/HvacButton.FanDirection"/>
 </merge>

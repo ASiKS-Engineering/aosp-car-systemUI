@@ -72,25 +72,12 @@ enum class Flag(
 ) {
 
     /**
-     * Checks if the Scalable UI feature is enabled.
-     */
-    ScalableUIEnabled(
-        "com.android.systemui.car.Flags.scalableUi",
-        R.bool.scalable_ui
-    ),
-
-    /**
      * Checks if the Scalable UI design compose feature is enabled.
      */
     ScalableUiDesignCompose(
         "com.android.systemui.car.Flags.scalableUiDesignCompose",
         R.bool.scalable_ui_design_compose
     ),
-
-    /**
-     * Checks if the decor feature is enabled.
-     */
-    EnableDecor("com.android.car.scalableui.Flags.enableDecor", R.bool.enable_decor),
 
     /**
      * Checks if the display compatibility auto decor safe region feature is enabled.
@@ -109,16 +96,11 @@ enum class Flag(
     ),
 
     /**
-     * Checks if the external panel updates feature is enabled.
+     * Checks if the Scalable UI Data Pipeline feature is enabled.
      */
-    EnableExtPanelUpdates(
-        "com.android.car.scalableui.Flags.enableExtPanelUpdates",
-        R.bool.enable_ext_panel_updates
-    ),
-
-    ScalableUiHandleConfigurationChange(
-        "com.android.car.scalableui.Flags.scalableUiHandleConfigurationChange",
-        R.bool.scalable_ui_handle_configuration_change
+    ScalableUiDataPipeline(
+        "com.android.systemui.car.Flags.scalableUiDataPipeline",
+        R.bool.scalable_ui_data_pipeline
     ),
 
     /**
@@ -135,14 +117,6 @@ enum class Flag(
     DisplayCompatV2(
         "com.android.systemui.car.Flags.displayCompatV2",
         R.bool.display_compat_v2
-    ),
-
-    /**
-     * Checks if the Media Projection indicator feature is enabled.
-     */
-    ShowMediaProjectionIndicator(
-        "com.android.systemui.car.Flags.showMediaProjectionIndicator",
-        R.bool.show_media_projection_indicator
     ),
 
     /**
@@ -167,6 +141,38 @@ enum class Flag(
     PromotedNotifications(
         "com.android.systemui.car.Flags.promotedNotifications",
         R.bool.promoted_notifications
+    ),
+
+    /**
+     * Checks if global gesture handling is enabled.
+     */
+    GlobalGestures(
+        "com.android.systemui.car.Flags.globalGestures",
+        R.bool.global_gestures
+    ),
+
+    /**
+     * Checks if root task cluster is enabled.
+     */
+    RootTaskCluster(
+        "android.car.feature.Flags.rootTaskCluster",
+        R.bool.root_task_cluster
+    ),
+
+    /**
+     * Checks if MagicCue is enabled.
+     */
+    MagicCue(
+        "com.android.systemui.car.Flags.magicCue",
+        R.bool.magic_cue
+    ),
+
+    /**
+     * Checks if Main display configuration is enabled.
+     */
+    ScalableUIMainDisplayConfig(
+        "com.android.car.scalableui.Flags.scalableUiMainDisplayConfig",
+        R.bool.scalable_ui_main_display_config
     );
 
     // These properties are now calculated from the fullFlagIdentifier.

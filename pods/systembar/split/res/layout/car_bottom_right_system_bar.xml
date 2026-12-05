@@ -20,23 +20,28 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="ltr"
-    android:gravity="center"
-    android:padding="@dimen/split_system_bar_padding">
+    android:gravity="end|center_vertical"
+    android:paddingTop="@dimen/split_bottom_system_bar_top_margin"
+    android:paddingBottom="@dimen/split_bottom_system_bar_bottom_margin">
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/split_system_bar_background"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/split_system_bar_background_bottom"
         android:layout_centerInParent="true"
         android:gravity="center"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingTop="@dimen/split_bottom_system_bar_vertical_padding"
+        android:paddingBottom="@dimen/split_bottom_system_bar_vertical_padding"
+        android:paddingStart="@dimen/split_bottom_system_bar_horizontal_padding"
+        android:paddingEnd="@dimen/split_bottom_system_bar_horizontal_padding">
 
         <com.android.systemui.car.hvac.TemperatureControlView
             android:id="@+id/passenger_hvac"
             style="@style/TemperatureControlView"
             systemui:hvacAreaId="68"
             systemui:controller="com.android.systemui.car.hvac.TemperatureControlViewController">
-            <include layout="@layout/adjustable_temperature_view"/>
+            <include layout="@layout/passenger_adjustable_temperature_view"/>
         </com.android.systemui.car.hvac.TemperatureControlView>
 
     </LinearLayout>

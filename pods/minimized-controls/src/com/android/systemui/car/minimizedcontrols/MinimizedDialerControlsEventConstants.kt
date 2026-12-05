@@ -19,4 +19,6 @@ package com.android.systemui.car.minimizedcontrols
 object MinimizedDialerControlsEventConstants {
     const val SYSTEM_CALL_CONNECTED_EVENT_ID: String = "_System_Call_Connected"
     const val SYSTEM_CALL_DISCONNECTED_EVENT_ID: String = "_System_Call_Disconnected"
+    const val SAME_DIALER_SOURCE_EVENT_ID: String = "_Same_Dialer_Source"
+    const val NOT_SAME_DIALER_SOURCE_EVENT_ID: String = "_Not_Same_Dialer_Source"
 }

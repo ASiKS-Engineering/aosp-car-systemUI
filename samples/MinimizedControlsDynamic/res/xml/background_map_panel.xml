@@ -30,7 +30,6 @@
             top="@dimen/status_bar_height"
             right="0"
             bottom="@dimen/navigation_bar_height" />
-        <Corner radius="@dimen/map_corner_radius" />
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>

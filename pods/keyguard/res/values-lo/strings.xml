@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="passenger_keyguard_wrong_pattern" msgid="1773762318208161719">"ຮູບແບບບໍ່ຖືກຕ້ອງ"</string>
+    <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"PIN ບໍ່ຖືກຕ້ອງ"</string>
+    <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ"</string>
+    <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{ພະຍາຍາມບໍ່ສຳເລັດຫຼາຍເທື່ອເກີນໄປ. ກະລຸນາລອງໃໝ່ໃນອີກ # ວິນາທີ.}other{ພະຍາຍາມບໍ່ສຳເລັດຫຼາຍເທື່ອເກີນໄປ. ກະລຸນາລອງໃໝ່ໃນອີກ # ວິນາທີ.}}"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"ຮູບແບບບໍ່ຮອງຮັບປຸ່ມໝຸນ; ກະລຸນາໃຊ້ໜ້າຈໍສຳຜັດ"</string>
+    <string name="backspace_key" msgid="1029619586525462292">"ປຸ່ມ Backspace"</string>
+    <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"ລະບຸລະຫັດຜ່ານຂອງທ່ານ"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"ລະບຸຮູບແບບຂອງທ່ານ"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"ລະບຸ PIN ຂອງທ່ານ"</string>
+    <string name="enter_key" msgid="150938729866921921">"ປຸ່ມ Enter"</string>
+</resources>

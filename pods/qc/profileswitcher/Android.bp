@@ -23,6 +23,7 @@ android_library {
     manifest: "AndroidManifest.xml",
     static_libs: [
         "CarSystemUI-Shared",
+        "CarSystemUI-Users",
         "car-qc-lib",
     ],
     libs: [

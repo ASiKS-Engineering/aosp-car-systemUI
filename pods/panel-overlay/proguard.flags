@@ -1,0 +1,3 @@
+-keep class com.android.systemui.car.wm.scalableui.view.overlay.DefaultPanelOverlay { *; }
+-keep class com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlayController { *; }
+-keep @interface com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlay

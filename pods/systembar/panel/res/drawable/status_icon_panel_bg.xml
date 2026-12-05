@@ -20,6 +20,10 @@
     <corners
         android:radius="?carStatusIconPanelBorderRadius"/>
 
+    <stroke
+        android:width="@dimen/car_status_icon_panel_border_width"
+        android:color="@color/status_icon_panel_border_color"/>
+
     <padding
         android:bottom="@dimen/car_status_icon_panel_padding_bottom"
         android:top="@dimen/car_status_icon_panel_padding_top"/>

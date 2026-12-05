@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/hvac_temperature_icon_size"
+    android:height="@dimen/hvac_temperature_icon_size"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="@color/hvac_seat_heater_icon_color"
+        android:pathData="M265.47 855.82V811.75Q265.47 775.66 290.62 750.44Q315.78 725.21 352.01 725.21H584.43Q602.88 725.21 618.42 731.37Q633.97 737.53 642.89 746.46L643.46 710.30Q643.46 636.42 665.02 566.50Q686.57 496.57 715.47 429.23L733.14 385.81Q744.34 360.21 740.95 333.34Q737.55 306.46 717.89 286.10Q708.57 277.17 704.92 266.42Q701.26 255.67 701.26 243.67Q701.26 218.14 719.19 200.03Q737.12 181.92 762.56 181.92Q783.20 181.92 801.32 193.54Q819.44 205.17 829.17 224.47Q842.07 251.36 849.13 279.86Q856.20 308.36 856.20 337.71Q856.20 354.24 854.06 370.16Q851.92 386.08 847.30 402.11L746.85 792.63Q739.05 820.59 716.33 838.21Q693.60 855.82 664.11 855.82Z" />
+    <path
+        android:fillColor="@color/hvac_seat_heater_icon_color"
+        android:pathData="M564.79 470.43 500.79 427.36 513.47 409.25Q520.52 398.92 524.05 387.09Q527.57 375.25 527.57 362.25Q527.57 345.59 521.79 330.25Q516.00 314.92 504.00 302.25Q481.68 278.41 469.07 248.80Q456.46 219.18 456.46 186.38Q456.46 162.50 463.88 139.93Q471.30 117.36 484.68 97.27L497.36 78.75L560.65 121.82L548.01 140.49Q540.86 150.25 537.10 162.04Q533.34 173.82 533.34 186.25Q533.34 203.39 539.84 218.73Q546.34 234.07 558.34 246.92Q580.66 271.70 592.94 301.37Q605.21 331.04 605.21 364.00Q605.21 388.01 598.22 410.51Q591.23 433.01 577.43 452.47Z" />
+</vector>

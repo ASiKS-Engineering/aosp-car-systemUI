@@ -19,13 +19,13 @@
     <item>
         <shape>
             <solid android:color="?oemColorSurface"/>
-            <corners android:topLeftRadius="?appPanelBackgroundRadius"
-                android:topRightRadius="?appPanelBackgroundRadius"
-                android:bottomLeftRadius="0dp" android:bottomRightRadius="0dp"/>
+            <stroke android:width="@dimen/panel_grip_bar_decor_border_width" android:color="?oemColorOutlineVariant" />
+            <corners android:radius="?appPanelBackgroundRadius" />
         </shape>
     </item>
 
-    <item android:top="@dimen/panel_grip_bar_decor_top_margin" android:gravity="center_horizontal|top">
+    <item android:id="@+id/grip_bar_handle"
+        android:top="@dimen/panel_grip_bar_decor_top_margin" android:gravity="center_horizontal|top">
         <shape>
             <corners android:radius="@dimen/panel_grip_bar_decor_corner_radius" />
             <size android:width="@dimen/panel_grip_bar_decor_width" android:height="@dimen/panel_grip_bar_decor_height" />

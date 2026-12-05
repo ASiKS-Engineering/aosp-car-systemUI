@@ -15,6 +15,6 @@
   ~ limitations under the License.
   -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.android.systemui.car.systembar.base">
+    package="com.android.systemui.car.systembar.base.controller">
     <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="33" />
 </manifest>

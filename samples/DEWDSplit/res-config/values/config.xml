@@ -15,7 +15,7 @@
   ~ limitations under the License.
   -->
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
-    <array name="window_states" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">
+    <array name="window_states">
         <item>@xml/status_bar</item>
         <item>@xml/nav_bar</item>
         <item>@xml/hun_panel</item>
@@ -30,17 +30,6 @@
         <item>@xml/unreactive_panel</item>
     </array>
 
-    <array name="window_states">
-        <item>@xml/map_panel</item>
-        <item>@xml/app_panel</item>
-        <item>@xml/grip_bar</item>
-        <item>@xml/map_panel_overlay</item>
-        <item>@xml/suw_panel</item>
-        <item>@xml/camera_panel</item>
-        <item>@xml/projected_panel</item>
-        <item>@xml/assistant_panel</item>
-        <item>@xml/unreactive_panel</item>
-    </array>
 
     <!-- Home state is when the app panel is not shown -->
     <string name="config_homePanelVisibilities" translatable="false">map_panel;-app_panel</string>

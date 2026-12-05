@@ -52,7 +52,6 @@ import androidx.annotation.Nullable;
 import com.android.car.scalableui.loader.xml.parser.SystemBarParser;
 import com.android.car.scalableui.model.Corner;
 import com.android.internal.annotations.VisibleForTesting;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.wm.scalableui.configuration.SystemBarConfiguration;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemBarWindow;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindow;
@@ -61,6 +60,7 @@ import com.android.systemui.dagger.qualifiers.Main;
 import com.android.systemui.settings.DisplayTracker;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -76,22 +76,10 @@ import javax.inject.Inject;
  */
 public class SystemBarConfigsImpl implements SystemBarConfigs {
     // The z-order from which system bars will start to appear on top of HUN's.
-    @VisibleForTesting
-    static final int HUN_Z_ORDER = 10;
+    @VisibleForTesting static final int HUN_Z_ORDER = 10;
     private static final String TAG = SystemBarConfigs.class.getSimpleName();
     private static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
     private static final Binder INSETS_OWNER = new Binder();
-
-    /*
-        NOTE: The elements' order in the map below must be preserved as-is since the correct
-        corresponding values are obtained by the index.
-     */
-    private static final InsetsFrameProvider[] BAR_PROVIDER_MAP = {new InsetsFrameProvider(
-            INSETS_OWNER, 0 /* index */, WindowInsets.Type.statusBars()), new InsetsFrameProvider(
-            INSETS_OWNER, 0 /* index */, WindowInsets.Type.navigationBars()),
-            new InsetsFrameProvider(INSETS_OWNER, 1 /* index */, WindowInsets.Type.statusBars()),
-            new InsetsFrameProvider(INSETS_OWNER, 1 /* index */,
-                    WindowInsets.Type.navigationBars())};
 
     private static final Map<String, Integer> BAR_GRAVITY_MAP = new ArrayMap<>();
     private static final Map<String, String> BAR_TITLE_MAP = new ArrayMap<>();
@@ -101,8 +89,10 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
     private final Resources mResources;
     private final int mDefaultDisplayId;
     private final List<String> mSystemBarNamesByZOrder = new ArrayList<>();
+
     /** Maps @WindowManager.LayoutParams.WindowType to window contexts for that type. */
     private final Map<Integer, Context> mWindowContexts = new ArrayMap<>();
+
     private final SystemUiWindowProvider mWindowProvider;
     private final Map<String, CarSystemBarViewSupplier> mViewSupplierMap;
     private final Map<String, CarSystemBarWindowSupplier> mWindowSupplierMap;
@@ -112,8 +102,13 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
     private boolean mLeftNavBarEnabled;
     private boolean mRightNavBarEnabled;
 
+    private List<String> mOpenBarNames;
+    private List<String> mCloseBarNames;
+
     @Inject
-    public SystemBarConfigsImpl(Context context, @Main Resources resources,
+    public SystemBarConfigsImpl(
+            Context context,
+            @Main Resources resources,
             SystemUiWindowProvider windowProvider,
             Map<String, CarSystemBarViewSupplier> viewSupplerMap,
             Map<String, CarSystemBarWindowSupplier> windowSupplierMap,
@@ -134,18 +129,27 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
         BAR_GRAVITY_MAP.put(LEFT_BAR_NAME, Gravity.LEFT);
         BAR_GRAVITY_MAP.put(RIGHT_BAR_NAME, Gravity.RIGHT);
 
-        BAR_GESTURE_MAP.put(TOP_BAR_NAME, new InsetsFrameProvider(INSETS_OWNER, 0 /* index */,
-                WindowInsets.Type.mandatorySystemGestures()));
-        BAR_GESTURE_MAP.put(BOTTOM_BAR_NAME, new InsetsFrameProvider(INSETS_OWNER, 1 /* index */,
-                WindowInsets.Type.mandatorySystemGestures()));
-        BAR_GESTURE_MAP.put(LEFT_BAR_NAME, new InsetsFrameProvider(INSETS_OWNER, 2 /* index */,
-                WindowInsets.Type.mandatorySystemGestures()));
-        BAR_GESTURE_MAP.put(RIGHT_BAR_NAME, new InsetsFrameProvider(INSETS_OWNER, 3 /* index */,
-                WindowInsets.Type.mandatorySystemGestures()));
+        BAR_GESTURE_MAP.put(
+                TOP_BAR_NAME,
+                new InsetsFrameProvider(
+                        INSETS_OWNER, 0 /* index */, WindowInsets.Type.mandatorySystemGestures()));
+        BAR_GESTURE_MAP.put(
+                BOTTOM_BAR_NAME,
+                new InsetsFrameProvider(
+                        INSETS_OWNER, 1 /* index */, WindowInsets.Type.mandatorySystemGestures()));
+        BAR_GESTURE_MAP.put(
+                LEFT_BAR_NAME,
+                new InsetsFrameProvider(
+                        INSETS_OWNER, 2 /* index */, WindowInsets.Type.mandatorySystemGestures()));
+        BAR_GESTURE_MAP.put(
+                RIGHT_BAR_NAME,
+                new InsetsFrameProvider(
+                        INSETS_OWNER, 3 /* index */, WindowInsets.Type.mandatorySystemGestures()));
     }
 
     private static int mapZOrderToBarType(int zOrder) {
-        return zOrder >= HUN_Z_ORDER ? WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL
+        return zOrder >= HUN_Z_ORDER
+                ? WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL
                 : WindowManager.LayoutParams.TYPE_STATUS_BAR_ADDITIONAL;
     }
 
@@ -162,14 +166,12 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
     }
 
     /**
-     * Invalidate cached resources and fetch from resources config file.
-     * TODO: b/260206944, Can remove this after we have a fix for overlaid resources not applied.
-     * <p>
-     * Since SystemBarConfig is a Scoped(Dagger Singleton Annotation), We will have stale values, of
-     * all the resources after the RRO is applied.
-     * Another way is to remove the Scope(Singleton), but the downside is that it will be re-created
-     * everytime.
-     * </p>
+     * Invalidate cached resources and fetch from resources config file. TODO: b/260206944, Can
+     * remove this after we have a fix for overlaid resources not applied.
+     *
+     * <p>Since SystemBarConfig is a Scoped(Dagger Singleton Annotation), We will have stale values,
+     * of all the resources after the RRO is applied. Another way is to remove the Scope(Singleton),
+     * but the downside is that it will be re-created everytime.
      */
     @Override
     public void resetSystemBarConfigs() {
@@ -198,9 +200,7 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
         return context;
     }
 
-    /**
-     * Returns the system bar layout. {@code null} if side is unknown.
-     */
+    /** Returns the system bar layout. {@code null} if side is unknown. */
     @Override
     public ViewGroup getSystemBarLayoutByName(@NonNull String name, boolean isSetUp) {
         CarSystemBarViewSupplier supplier = mViewSupplierMap.get(name);
@@ -216,9 +216,7 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
         return supplier.getSystemBarView(windowContext, isSetUp);
     }
 
-    /**
-     * Returns the system bar window for the given side.
-     */
+    /** Returns the system bar window for the given side. */
     @Override
     public ViewGroup getWindowLayoutByName(@NonNull String name) {
         CarSystemBarWindowSupplier supplier = mWindowSupplierMap.get(name);
@@ -236,8 +234,7 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
 
     @Override
     public WindowManager.LayoutParams getLayoutParamsByName(@NonNull String name) {
-        return mSystemBars.get(name) != null ? mSystemBars.get(name).getLayoutParams()
-                : null;
+        return mSystemBars.get(name) != null ? mSystemBars.get(name).getLayoutParams() : null;
     }
 
     @Override
@@ -261,10 +258,28 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
     }
 
     @Override
+    public boolean isDragOpenNotificationEnabledByName(@NonNull String name) {
+        if (mOpenBarNames != null && mOpenBarNames.contains(name)) {
+            return true;
+        }
+        SystemBarWindow systemBarWindow = mSystemBars.get(name);
+        return systemBarWindow != null && systemBarWindow.isDragOpenNotificationEnabled();
+    }
+
+    @Override
+    public boolean isDragCloseNotificationEnabledByName(@NonNull String name) {
+        if (mCloseBarNames != null && mCloseBarNames.contains(name)) {
+            return true;
+        }
+        SystemBarWindow systemBarWindow = mSystemBars.get(name);
+        return systemBarWindow != null && systemBarWindow.isDragCloseNotificationEnabled();
+    }
+
+    @Override
     public void insetSystemBar(@NonNull String name, ViewGroup view) {
-        if (mSystemBars.get(name) == null || !(mSystemBars.get(
-                name) instanceof InternalSystemBarWindow)) {
-            //This method only applies padding to InternalSystemBarWindow instances.
+        if (mSystemBars.get(name) == null
+                || !(mSystemBars.get(name) instanceof InternalSystemBarWindow)) {
+            // This method only applies padding to InternalSystemBarWindow instances.
             return;
         }
 
@@ -316,81 +331,120 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
         int defaultBottomPadding = 0;
 
         switch (name) {
-            case LEFT_BAR_NAME: {
-                defaultLeftPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_left_system_bar_left_padding);
-                defaultRightPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_left_system_bar_right_padding);
-                defaultTopPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_left_system_bar_top_padding);
-                defaultBottomPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_left_system_bar_bottom_padding);
+            case LEFT_BAR_NAME:
+                defaultLeftPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_left_system_bar_left_padding);
+                defaultRightPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_left_system_bar_right_padding);
+                defaultTopPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_left_system_bar_top_padding);
+                defaultBottomPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_left_system_bar_bottom_padding);
                 break;
-            }
-            case RIGHT_BAR_NAME: {
-                defaultLeftPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_right_system_bar_left_padding);
-                defaultRightPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_right_system_bar_right_padding);
-                defaultTopPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_right_system_bar_top_padding);
-                defaultBottomPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_right_system_bar_bottom_padding);
+            case RIGHT_BAR_NAME:
+                defaultLeftPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_right_system_bar_left_padding);
+                defaultRightPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_right_system_bar_right_padding);
+                defaultTopPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_right_system_bar_top_padding);
+                defaultBottomPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_right_system_bar_bottom_padding);
                 break;
-            }
-            case TOP_BAR_NAME: {
-                defaultLeftPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_top_system_bar_left_padding);
-                defaultRightPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_top_system_bar_right_padding);
-                defaultTopPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_top_system_bar_top_padding);
-                defaultBottomPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_top_system_bar_bottom_padding);
+            case TOP_BAR_NAME:
+                defaultLeftPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_top_system_bar_left_padding);
+                defaultRightPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_top_system_bar_right_padding);
+                defaultTopPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_top_system_bar_top_padding);
+                defaultBottomPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_top_system_bar_bottom_padding);
                 break;
-            }
-            case BOTTOM_BAR_NAME: {
-                defaultLeftPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_bottom_system_bar_left_padding);
-                defaultRightPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_bottom_system_bar_right_padding);
-                defaultTopPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_bottom_system_bar_top_padding);
-                defaultBottomPadding = mResources.getDimensionPixelSize(
-                        R.dimen.car_bottom_system_bar_bottom_padding);
+            case BOTTOM_BAR_NAME:
+                defaultLeftPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_bottom_system_bar_left_padding);
+                defaultRightPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_bottom_system_bar_right_padding);
+                defaultTopPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_bottom_system_bar_top_padding);
+                defaultBottomPadding =
+                        mResources.getDimensionPixelSize(
+                                com.android.systemui.car.systembar.base.controller.R.dimen
+                                        .car_bottom_system_bar_bottom_padding);
                 break;
-            }
             default:
         }
 
         if (isHorizontalBar(name)) {
-            if (mLeftNavBarEnabled && systemBarWindow.getZOrder() < mSystemBars.get(
-                    LEFT_BAR_NAME).getZOrder()) {
-                defaultLeftPadding = barVisibilities.get(LEFT_BAR_NAME) ? mSystemBars.get(
-                        LEFT_BAR_NAME).getWidth() : defaultLeftPadding;
+            if (mLeftNavBarEnabled
+                    && systemBarWindow.getZOrder() < mSystemBars.get(LEFT_BAR_NAME).getZOrder()) {
+                defaultLeftPadding =
+                        barVisibilities.get(LEFT_BAR_NAME)
+                                ? mSystemBars.get(LEFT_BAR_NAME).getWidth()
+                                : defaultLeftPadding;
             }
-            if (mRightNavBarEnabled && systemBarWindow.getZOrder() < mSystemBars.get(
-                    RIGHT_BAR_NAME).getZOrder()) {
-                defaultRightPadding = barVisibilities.get(RIGHT_BAR_NAME) ? mSystemBars.get(
-                        RIGHT_BAR_NAME).getWidth() : defaultLeftPadding;
+            if (mRightNavBarEnabled
+                    && systemBarWindow.getZOrder() < mSystemBars.get(RIGHT_BAR_NAME).getZOrder()) {
+                defaultRightPadding =
+                        barVisibilities.get(RIGHT_BAR_NAME)
+                                ? mSystemBars.get(RIGHT_BAR_NAME).getWidth()
+                                : defaultLeftPadding;
             }
         }
         if (isVerticalBar(name)) {
-            if (mTopNavBarEnabled && systemBarWindow.getZOrder() < mSystemBars.get(
-                    TOP_BAR_NAME).getZOrder()) {
-                defaultTopPadding = barVisibilities.get(TOP_BAR_NAME) ? mSystemBars.get(
-                        TOP_BAR_NAME).getHeight() : defaultTopPadding;
+            if (mTopNavBarEnabled
+                    && systemBarWindow.getZOrder() < mSystemBars.get(TOP_BAR_NAME).getZOrder()) {
+                defaultTopPadding =
+                        barVisibilities.get(TOP_BAR_NAME)
+                                ? mSystemBars.get(TOP_BAR_NAME).getHeight()
+                                : defaultTopPadding;
             }
-            if (mBottomNavBarEnabled && systemBarWindow.getZOrder() < mSystemBars.get(
-                    BOTTOM_BAR_NAME).getZOrder()) {
-                defaultBottomPadding = barVisibilities.get(BOTTOM_BAR_NAME) ? mSystemBars.get(
-                        BOTTOM_BAR_NAME).getHeight() : defaultBottomPadding;
+            if (mBottomNavBarEnabled
+                    && systemBarWindow.getZOrder() < mSystemBars.get(BOTTOM_BAR_NAME).getZOrder()) {
+                defaultBottomPadding =
+                        barVisibilities.get(BOTTOM_BAR_NAME)
+                                ? mSystemBars.get(BOTTOM_BAR_NAME).getHeight()
+                                : defaultBottomPadding;
             }
-
         }
 
-        Insets insets = Insets.of(defaultLeftPadding, defaultTopPadding, defaultRightPadding,
-                defaultBottomPadding);
+        Insets insets =
+                Insets.of(
+                        defaultLeftPadding,
+                        defaultTopPadding,
+                        defaultRightPadding,
+                        defaultBottomPadding);
 
         SystemUiWindow window = mSystemBars.get(name);
         if (window instanceof InternalSystemBarWindow) {
@@ -404,87 +458,189 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
     private void readConfigs() {
         mSystemBars.clear();
 
+        mOpenBarNames = Arrays.asList(mResources.getStringArray(
+                com.android.systemui.car.systembar.base.controller.R.array
+                        .config_notificationDragOpenListener));
+        mCloseBarNames = Arrays.asList(mResources.getStringArray(
+                com.android.systemui.car.systembar.base.controller.R.array
+                        .config_notificationDragCloseListener));
+
         if (!mWindowProvider.getSystemBarWindows().isEmpty()) {
-            mWindowProvider.getSystemBarWindows().forEach(systemUiWindow -> {
-                SystemBarWindow systemBarWindow = (SystemBarWindow) systemUiWindow;
-                mSystemBars.put(systemBarWindow.getName(), systemBarWindow);
-            });
+            mWindowProvider
+                    .getSystemBarWindows()
+                    .forEach(
+                            systemUiWindow -> {
+                                SystemBarWindow systemBarWindow = (SystemBarWindow) systemUiWindow;
+                                mSystemBars.put(systemBarWindow.getName(), systemBarWindow);
+                            });
             return;
         }
 
-        mTopNavBarEnabled = mResources.getBoolean(R.bool.config_enableTopSystemBar);
-        mBottomNavBarEnabled = mResources.getBoolean(R.bool.config_enableBottomSystemBar);
-        mLeftNavBarEnabled = mResources.getBoolean(R.bool.config_enableLeftSystemBar);
-        mRightNavBarEnabled = mResources.getBoolean(R.bool.config_enableRightSystemBar);
+        mTopNavBarEnabled =
+                mResources.getBoolean(
+                        com.android.systemui.car.systembar.base.controller.R.bool
+                                .config_enableTopSystemBar);
+        mBottomNavBarEnabled =
+                mResources.getBoolean(
+                        com.android.systemui.car.systembar.base.controller.R.bool
+                                .config_enableBottomSystemBar);
+        mLeftNavBarEnabled =
+                mResources.getBoolean(
+                        com.android.systemui.car.systembar.base.controller.R.bool
+                                .config_enableLeftSystemBar);
+        mRightNavBarEnabled =
+                mResources.getBoolean(
+                        com.android.systemui.car.systembar.base.controller.R.bool
+                                .config_enableRightSystemBar);
 
         if (mTopNavBarEnabled) {
-            int type = mResources.getInteger(R.integer.config_topSystemBarType);
-            SystemBarConfiguration topBarConfig = new SystemBarConfigBuilder()
-                    .setBarType(type == 0 ? STATUS_BAR : NAVIGATION_BAR)
-                    .setZOrder(mResources.getInteger(R.integer.config_topSystemBarZOrder))
-                    .setHideForKeyboard(
-                            mResources.getBoolean(R.bool.config_hideTopSystemBarForKeyboard))
-                    .setIndex(type == STATUS_BAR ? 0 : 1)
-                    .setIndexOffset(type == STATUS_BAR  ? 1 : 0)
-                    .setName(TOP_BAR_NAME)
-                    .build();
-            SystemBarWindow topBarWindow = new InternalSystemBarWindow(mContext,
-                    mResources.getDimensionPixelSize(R.dimen.car_top_system_bar_height),
-                    topBarConfig, this::isHorizontalBar, mDefaultDisplayId);
+            int type =
+                    mResources.getInteger(
+                            com.android.systemui.car.systembar.base.controller.R.integer
+                                    .config_topSystemBarType);
+            SystemBarConfiguration topBarConfig =
+                    new SystemBarConfigBuilder()
+                            .setBarType(type == 0 ? STATUS_BAR : NAVIGATION_BAR)
+                            .setZOrder(
+                                    mResources.getInteger(
+                                            com.android.systemui.car.systembar.base.controller.R
+                                                    .integer
+                                                    .config_topSystemBarZOrder))
+                            .setHideForKeyboard(
+                                    mResources.getBoolean(
+                                            com.android.systemui.car.systembar.base.controller.R
+                                                    .bool
+                                                    .config_hideTopSystemBarForKeyboard))
+                            .setIndex(type == STATUS_BAR ? 0 : 1)
+                            .setIndexOffset(type == STATUS_BAR ? 1 : 0)
+                            .setName(TOP_BAR_NAME)
+                            .setDragOpenNotificationEnabled(mOpenBarNames.contains(TOP_BAR_NAME))
+                            .setDragCloseNotificationEnabled(mCloseBarNames.contains(TOP_BAR_NAME))
+                            .build();
+            SystemBarWindow topBarWindow =
+                    new InternalSystemBarWindow(
+                            mContext,
+                            mResources.getDimensionPixelSize(
+                                    com.android.systemui.car.systembar.base.controller.R.dimen
+                                            .car_top_system_bar_height),
+                            topBarConfig,
+                            this::isHorizontalBar,
+                            mDefaultDisplayId);
 
             mSystemBars.put(TOP_BAR_NAME, topBarWindow);
         }
 
         if (mBottomNavBarEnabled) {
-            int type = mResources.getInteger(R.integer.config_bottomSystemBarType);
-            SystemBarConfiguration bottomBarConfig = new SystemBarConfigBuilder()
-                    .setBarType(type == 0 ? STATUS_BAR : NAVIGATION_BAR)
-                    .setZOrder(mResources.getInteger(R.integer.config_bottomSystemBarZOrder))
-                    .setHideForKeyboard(
-                            mResources.getBoolean(R.bool.config_hideBottomSystemBarForKeyboard))
-                    .setIndex(type == STATUS_BAR ? 0 : 1)
-                    .setIndexOffset(type == STATUS_BAR  ? 1 : 0)
-                    .setName(BOTTOM_BAR_NAME)
-                    .build();
-            SystemBarWindow bottomBarWindow = new InternalSystemBarWindow(mContext,
-                    mResources.getDimensionPixelSize(R.dimen.car_bottom_system_bar_height),
-                    bottomBarConfig, this::isHorizontalBar, mDefaultDisplayId);
+            int type =
+                    mResources.getInteger(
+                            com.android.systemui.car.systembar.base.controller.R.integer
+                                    .config_bottomSystemBarType);
+            SystemBarConfiguration bottomBarConfig =
+                    new SystemBarConfigBuilder()
+                            .setBarType(type == 0 ? STATUS_BAR : NAVIGATION_BAR)
+                            .setZOrder(
+                                    mResources.getInteger(
+                                            com.android.systemui.car.systembar.base.controller.R
+                                                    .integer
+                                                    .config_bottomSystemBarZOrder))
+                            .setHideForKeyboard(
+                                    mResources.getBoolean(
+                                            com.android.systemui.car.systembar.base.controller.R
+                                                    .bool
+                                                    .config_hideBottomSystemBarForKeyboard))
+                            .setIndex(type == STATUS_BAR ? 0 : 1)
+                            .setIndexOffset(type == STATUS_BAR ? 1 : 0)
+                            .setName(BOTTOM_BAR_NAME)
+                            .setDragOpenNotificationEnabled(
+                                    mOpenBarNames.contains(BOTTOM_BAR_NAME))
+                            .setDragCloseNotificationEnabled(
+                                    mCloseBarNames.contains(BOTTOM_BAR_NAME))
+                            .build();
+            SystemBarWindow bottomBarWindow =
+                    new InternalSystemBarWindow(
+                            mContext,
+                            mResources.getDimensionPixelSize(
+                                    com.android.systemui.car.systembar.base.controller.R.dimen
+                                            .car_bottom_system_bar_height),
+                            bottomBarConfig,
+                            this::isHorizontalBar,
+                            mDefaultDisplayId);
 
             mSystemBars.put(BOTTOM_BAR_NAME, bottomBarWindow);
         }
 
         if (mLeftNavBarEnabled) {
-            int type = mResources.getInteger(R.integer.config_leftSystemBarType);
-            SystemBarConfiguration leftBarConfig = new SystemBarConfigBuilder()
-                    .setBarType(type == 0 ? STATUS_BAR : NAVIGATION_BAR)
-                    .setZOrder(mResources.getInteger(R.integer.config_leftSystemBarZOrder))
-                    .setHideForKeyboard(
-                            mResources.getBoolean(R.bool.config_hideLeftSystemBarForKeyboard))
-                    .setIndex(type == STATUS_BAR ? 0 : 1)
-                    .setIndexOffset(type == STATUS_BAR  ? 1 : 0)
-                    .setName(LEFT_BAR_NAME)
-                    .build();
-            SystemBarWindow leftBarWindow = new InternalSystemBarWindow(mContext,
-                    mResources.getDimensionPixelSize(R.dimen.car_left_system_bar_width),
-                    leftBarConfig, this::isHorizontalBar, mDefaultDisplayId);
+            int type =
+                    mResources.getInteger(
+                            com.android.systemui.car.systembar.base.controller.R.integer
+                                    .config_leftSystemBarType);
+            SystemBarConfiguration leftBarConfig =
+                    new SystemBarConfigBuilder()
+                            .setBarType(type == 0 ? STATUS_BAR : NAVIGATION_BAR)
+                            .setZOrder(
+                                    mResources.getInteger(
+                                            com.android.systemui.car.systembar.base.controller.R
+                                                    .integer
+                                                    .config_leftSystemBarZOrder))
+                            .setHideForKeyboard(
+                                    mResources.getBoolean(
+                                            com.android.systemui.car.systembar.base.controller.R
+                                                    .bool
+                                                    .config_hideLeftSystemBarForKeyboard))
+                            .setIndex(type == STATUS_BAR ? 0 : 1)
+                            .setIndexOffset(type == STATUS_BAR ? 1 : 0)
+                            .setName(LEFT_BAR_NAME)
+                            .setDragOpenNotificationEnabled(mOpenBarNames.contains(LEFT_BAR_NAME))
+                            .setDragCloseNotificationEnabled(mCloseBarNames.contains(LEFT_BAR_NAME))
+                            .build();
+            SystemBarWindow leftBarWindow =
+                    new InternalSystemBarWindow(
+                            mContext,
+                            mResources.getDimensionPixelSize(
+                                    com.android.systemui.car.systembar.base.controller.R.dimen
+                                            .car_left_system_bar_width),
+                            leftBarConfig,
+                            this::isHorizontalBar,
+                            mDefaultDisplayId);
 
             mSystemBars.put(LEFT_BAR_NAME, leftBarWindow);
         }
 
         if (mRightNavBarEnabled) {
-            int type = mResources.getInteger(R.integer.config_rightSystemBarType);
-            SystemBarConfiguration rightBarConfig = new SystemBarConfigBuilder()
-                    .setBarType(type == 0 ? STATUS_BAR : NAVIGATION_BAR)
-                    .setZOrder(mResources.getInteger(R.integer.config_rightSystemBarZOrder))
-                    .setHideForKeyboard(
-                            mResources.getBoolean(R.bool.config_hideRightSystemBarForKeyboard))
-                    .setIndex(type == STATUS_BAR ? 0 : 1)
-                    .setIndexOffset(type == STATUS_BAR  ? 1 : 0)
-                    .setName(RIGHT_BAR_NAME)
-                    .build();
-            SystemBarWindow rightBarWindow = new InternalSystemBarWindow(mContext,
-                    mResources.getDimensionPixelSize(R.dimen.car_right_system_bar_width),
-                    rightBarConfig, this::isHorizontalBar, mDefaultDisplayId);
+            int type =
+                    mResources.getInteger(
+                            com.android.systemui.car.systembar.base.controller.R.integer
+                                    .config_rightSystemBarType);
+            SystemBarConfiguration rightBarConfig =
+                    new SystemBarConfigBuilder()
+                            .setBarType(type == 0 ? STATUS_BAR : NAVIGATION_BAR)
+                            .setZOrder(
+                                    mResources.getInteger(
+                                            com.android.systemui.car.systembar.base.controller.R
+                                                    .integer
+                                                    .config_rightSystemBarZOrder))
+                            .setHideForKeyboard(
+                                    mResources.getBoolean(
+                                            com.android.systemui.car.systembar.base.controller.R
+                                                    .bool
+                                                    .config_hideRightSystemBarForKeyboard))
+                            .setIndex(type == STATUS_BAR ? 0 : 1)
+                            .setIndexOffset(type == STATUS_BAR ? 1 : 0)
+                            .setName(RIGHT_BAR_NAME)
+                            .setDragOpenNotificationEnabled(
+                                    mOpenBarNames.contains(RIGHT_BAR_NAME))
+                            .setDragCloseNotificationEnabled(
+                                    mCloseBarNames.contains(RIGHT_BAR_NAME))
+                            .build();
+            SystemBarWindow rightBarWindow =
+                    new InternalSystemBarWindow(
+                            mContext,
+                            mResources.getDimensionPixelSize(
+                                    com.android.systemui.car.systembar.base.controller.R.dimen
+                                            .car_right_system_bar_width),
+                            rightBarConfig,
+                            this::isHorizontalBar,
+                            mDefaultDisplayId);
 
             mSystemBars.put(RIGHT_BAR_NAME, rightBarWindow);
         }
@@ -492,42 +648,56 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
 
     private void checkAllOverlappingBarsHaveDifferentZOrders() {
         Set<String> checkedSet = new HashSet<>();
-        mSystemBars.values().forEach(systemBarWindow -> {
-            String name = systemBarWindow.getName();
-            Rect bounds = systemBarWindow.getBounds();
-            if (bounds == null) {
-                return;
-            }
-            mSystemBars.values().forEach(systemBarWindow2 -> {
-                String other = systemBarWindow2.getName();
-                Rect bounds2 = systemBarWindow2.getBounds();
-                if (bounds2 == null || checkedSet.contains(other) || name.equals(other)
-                        || !Rect.intersects(bounds, bounds2)) {
-                    return;
-                }
-                if (!Rect.intersects(systemBarWindow.getBounds(), bounds2)) {
-                    return;
-                }
-                checkOverlappingBarsHaveDifferentZOrders(name, other);
-            });
-            checkedSet.add(name);
-        });
+        mSystemBars
+                .values()
+                .forEach(
+                        systemBarWindow -> {
+                            String name = systemBarWindow.getName();
+                            Rect bounds = systemBarWindow.getBounds();
+                            if (bounds == null) {
+                                return;
+                            }
+                            mSystemBars
+                                    .values()
+                                    .forEach(
+                                            systemBarWindow2 -> {
+                                                String other = systemBarWindow2.getName();
+                                                Rect bounds2 = systemBarWindow2.getBounds();
+                                                if (bounds2 == null
+                                                        || checkedSet.contains(other)
+                                                        || name.equals(other)
+                                                        || !Rect.intersects(bounds, bounds2)) {
+                                                    return;
+                                                }
+                                                if (!Rect.intersects(
+                                                        systemBarWindow.getBounds(), bounds2)) {
+                                                    return;
+                                                }
+                                                checkOverlappingBarsHaveDifferentZOrders(
+                                                        name, other);
+                                            });
+                            checkedSet.add(name);
+                        });
     }
 
     private void checkHideBottomBarForKeyboardConfigSync() throws RuntimeException {
         if (mBottomNavBarEnabled) {
-            boolean actual = mResources.getBoolean(R.bool.config_hideBottomSystemBarForKeyboard);
-            boolean expected = mResources.getBoolean(
-                    com.android.internal.R.bool.config_hideNavBarForKeyboard);
+            boolean actual =
+                    mResources.getBoolean(
+                            com.android.systemui.car.systembar.base.controller.R.bool
+                                    .config_hideBottomSystemBarForKeyboard);
+            boolean expected =
+                    mResources.getBoolean(com.android.internal.R.bool.config_hideNavBarForKeyboard);
 
             if (actual != expected) {
-                throw new RuntimeException("config_hideBottomSystemBarForKeyboard must not be "
-                        + "overlaid directly and should always refer to"
-                        + "config_hideNavBarForKeyboard. However, their values "
-                        + "currently do not sync. Set config_hideBottomSystemBarForKeyguard to "
-                        + "@*android:bool/config_hideNavBarForKeyboard. To change its "
-                        + "value, overlay config_hideNavBarForKeyboard in "
-                        + "framework/base/core/res/res.");
+                throw new RuntimeException(
+                        "config_hideBottomSystemBarForKeyboard must not be overlaid directly and"
+                            + " should always refer toconfig_hideNavBarForKeyboard. However, their"
+                            + " values currently do not sync. Set"
+                            + " config_hideBottomSystemBarForKeyguard to"
+                            + " @*android:bool/config_hideNavBarForKeyboard. To change its value,"
+                            + " overlay config_hideNavBarForKeyboard in "
+                            + "framework/base/core/res/res.");
             }
         }
     }
@@ -542,9 +712,12 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
 
     private void sortSystemBarTypesByZOrder() {
         List<Map.Entry<String, SystemBarWindow>> systemBarsByZOrder = new ArrayList<>();
-        mSystemBars.keySet().forEach(name -> {
-            systemBarsByZOrder.add(Map.entry(name, mSystemBars.get(name)));
-        });
+        mSystemBars
+                .keySet()
+                .forEach(
+                        name -> {
+                            systemBarsByZOrder.add(Map.entry(name, mSystemBars.get(name)));
+                        });
 
         systemBarsByZOrder.sort(Comparator.comparingInt(entry -> entry.getValue().getZOrder()));
 
@@ -562,12 +735,14 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
         return visibilityMap;
     }
 
-    private void checkOverlappingBarsHaveDifferentZOrders(String horizontalName,
-            String verticalName) {
+    private void checkOverlappingBarsHaveDifferentZOrders(
+            String horizontalName, String verticalName) {
 
         if (isVerticalBar(horizontalName) || isHorizontalBar(verticalName)) {
-            Log.w(TAG, "configureBarPaddings: Returning immediately since the horizontal and "
-                    + "vertical sides were not provided correctly.");
+            Log.w(
+                    TAG,
+                    "configureBarPaddings: Returning immediately since the horizontal and "
+                            + "vertical sides were not provided correctly.");
             return;
         }
 
@@ -580,7 +755,9 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
 
             if (horizontalBarZOrder == verticalBarZOrder) {
                 throw new RuntimeException(
-                        BAR_TITLE_MAP.get(horizontalName) + " " + BAR_TITLE_MAP.get(verticalName)
+                        BAR_TITLE_MAP.get(horizontalName)
+                                + " "
+                                + BAR_TITLE_MAP.get(verticalName)
                                 + " have the same Z-Order, and so their placing order cannot be "
                                 + "determined. Determine which bar should be placed on top of the "
                                 + "other bar and change the Z-order in config.xml accordingly.");
@@ -626,6 +803,8 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
         private int mIndexOffset;
         private String mName;
         private boolean mHideForKeyboard;
+        private boolean mDragOpenNotificationEnabled;
+        private boolean mDragCloseNotificationEnabled;
 
         private SystemBarConfigBuilder setBarType(int type) {
             mBarType = type;
@@ -657,12 +836,27 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
             return this;
         }
 
+        private SystemBarConfigBuilder setDragOpenNotificationEnabled(boolean enabled) {
+            mDragOpenNotificationEnabled = enabled;
+            return this;
+        }
+
+        private SystemBarConfigBuilder setDragCloseNotificationEnabled(boolean enabled) {
+            mDragCloseNotificationEnabled = enabled;
+            return this;
+        }
+
         private SystemBarConfiguration build() {
             Bundle bundle = new Bundle();
             bundle.putInt(SystemBarParser.BAR_Z_ORDER_ATTRIBUTE, mZOrder);
             bundle.putBoolean(SystemBarParser.HIDE_FOR_KEYBOARD_ATTRIBUTE, mHideForKeyboard);
-            bundle.putString(SystemBarParser.TYPE_ATTRIBUTE,
+            bundle.putString(
+                    SystemBarParser.TYPE_ATTRIBUTE,
                     mBarType == STATUS_BAR ? TYPE_STATUS : TYPE_NAVIGATION);
+            bundle.putBoolean(SystemBarParser.DRAG_OPEN_NOTIFICATION_ATTRIBUTE,
+                    mDragOpenNotificationEnabled);
+            bundle.putBoolean(SystemBarParser.DRAG_CLOSE_NOTIFICATION_ATTRIBUTE,
+                    mDragCloseNotificationEnabled);
             return new SystemBarConfiguration(bundle, mName, mIndex, mIndexOffset);
         }
     }
@@ -677,12 +871,16 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
         private View mRootView;
         private Insets mInsets;
 
-        private InternalSystemBarWindow(Context ctx, int girth, SystemBarConfiguration config,
-                Function<String, Boolean> horizontalChecker, int defaultDisplayId) {
+        private InternalSystemBarWindow(
+                Context ctx,
+                int girth,
+                SystemBarConfiguration config,
+                Function<String, Boolean> horizontalChecker,
+                int defaultDisplayId) {
             mGirth = girth;
             mConfig = config;
-            Context context = ctx.createWindowContext(mapZOrderToBarType(mConfig.getZOrder()),
-                    null);
+            Context context =
+                    ctx.createWindowContext(mapZOrderToBarType(mConfig.getZOrder()), null);
             mWindowManager = context.getSystemService(WindowManager.class);
             mHorizontalChecker = horizontalChecker;
             mWindowBounds = mWindowManager.getCurrentWindowMetrics().getBounds();
@@ -708,6 +906,16 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
         @Override
         public boolean isHiddenForKeyboard() {
             return mConfig.isHiddenForKeyboard();
+        }
+
+        @Override
+        public boolean isDragOpenNotificationEnabled() {
+            return mConfig.isDragOpenNotificationEnabled();
+        }
+
+        @Override
+        public boolean isDragCloseNotificationEnabled() {
+            return mConfig.isDragCloseNotificationEnabled();
         }
 
         @Override
@@ -763,30 +971,43 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
 
         @Override
         public WindowManager.LayoutParams getLayoutParams() {
-            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                    mHorizontalChecker.apply(mConfig.getName())
-                            ? ViewGroup.LayoutParams.MATCH_PARENT : mGirth,
-                    mHorizontalChecker.apply(mConfig.getName()) ? mGirth
-                            : ViewGroup.LayoutParams.MATCH_PARENT,
-                    mapZOrderToBarType(mConfig.getZOrder()),
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                            | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-                            | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
-                            | WindowManager.LayoutParams.FLAG_SPLIT_TOUCH, PixelFormat.TRANSLUCENT);
+            WindowManager.LayoutParams lp =
+                    new WindowManager.LayoutParams(
+                            mHorizontalChecker.apply(mConfig.getName())
+                                    ? ViewGroup.LayoutParams.MATCH_PARENT
+                                    : mGirth,
+                            mHorizontalChecker.apply(mConfig.getName())
+                                    ? mGirth
+                                    : ViewGroup.LayoutParams.MATCH_PARENT,
+                            mapZOrderToBarType(mConfig.getZOrder()),
+                            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                                    | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                                    | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+                                    | WindowManager.LayoutParams.FLAG_SPLIT_TOUCH,
+                            PixelFormat.TRANSLUCENT);
             lp.setTitle(mConfig.getName());
-            lp.providedInsets = new InsetsFrameProvider[]{new InsetsFrameProvider(INSETS_OWNER,
-                    mConfig.getIndex(),
-                    mConfig.getType() == STATUS_BAR ? statusBars() : navigationBars()),
-                    new InsetsFrameProvider(INSETS_OWNER,
-                            mConfig.getType() == STATUS_BAR ? mConfig.getIndex()
-                                    : mConfig.getMandatorySystemGestureIndexOffset()
-                                            + mConfig.getIndex(), mandatorySystemGestures())};
+            lp.providedInsets =
+                    new InsetsFrameProvider[] {
+                        new InsetsFrameProvider(
+                                INSETS_OWNER,
+                                mConfig.getIndex(),
+                                mConfig.getType() == STATUS_BAR ? statusBars() : navigationBars()),
+                        new InsetsFrameProvider(
+                                INSETS_OWNER,
+                                mConfig.getType() == STATUS_BAR
+                                        ? mConfig.getIndex()
+                                        : mConfig.getMandatorySystemGestureIndexOffset()
+                                                + mConfig.getIndex(),
+                                mandatorySystemGestures())
+                    };
             lp.setFitInsetsTypes(0);
             lp.windowAnimations = 0;
             lp.gravity = BAR_GRAVITY_MAP.get(mConfig.getName());
             lp.layoutInDisplayCutoutMode = LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-            lp.privateFlags = lp.privateFlags
-                    | WindowManager.LayoutParams.PRIVATE_FLAG_INTERCEPT_GLOBAL_DRAG_AND_DROP;
+            lp.privateFlags =
+                    lp.privateFlags
+                            | WindowManager.LayoutParams
+                                    .PRIVATE_FLAG_INTERCEPT_GLOBAL_DRAG_AND_DROP;
             return lp;
         }
 
@@ -799,11 +1020,19 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
             } else if (mConfig.getName().equals(LEFT_BAR_NAME)) {
                 rect = new Rect(0, 0, mGirth, mWindowBounds.height());
             } else if (mConfig.getName().equals(BOTTOM_BAR_NAME)) {
-                rect = new Rect(0, mWindowBounds.height() - mGirth, mWindowBounds.width(),
-                        mWindowBounds.height());
+                rect =
+                        new Rect(
+                                0,
+                                mWindowBounds.height() - mGirth,
+                                mWindowBounds.width(),
+                                mWindowBounds.height());
             } else {
-                rect = new Rect(mWindowBounds.width() - mGirth, 0, mWindowBounds.width(),
-                        mWindowBounds.height());
+                rect =
+                        new Rect(
+                                mWindowBounds.width() - mGirth,
+                                0,
+                                mWindowBounds.width(),
+                                mWindowBounds.height());
             }
             return rect;
         }
@@ -847,13 +1076,9 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
         }
 
         @Override
-        public void addCallback(@NonNull WindowUpdateCallback callback) {
-
-        }
+        public void addCallback(@NonNull WindowUpdateCallback callback) {}
 
         @Override
-        public void removeCallback(@NonNull WindowUpdateCallback callback) {
-
-        }
+        public void removeCallback(@NonNull WindowUpdateCallback callback) {}
     }
 }

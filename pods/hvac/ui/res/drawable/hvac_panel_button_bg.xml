@@ -35,13 +35,14 @@
         <ripple android:color="@color/car_ui_ripple_color">
             <item android:id="@android:id/mask">
                 <shape>
-                    <solid android:color="@color/hvac_module_background_color"/>
+                    <solid android:color="@color/hvac_button_background_color"/>
+                    <!-- The starting radius is the fully rounded dimension. The Java animator will override this dynamically. -->
                     <corners android:radius="?hvacPanelButtonRadius"/>
                 </shape>
             </item>
             <item android:id="@android:id/background">
                 <shape>
-                    <solid android:color="@color/hvac_module_background_color"/>
+                    <solid android:color="@color/hvac_button_background_color"/>
                     <corners android:radius="?hvacPanelButtonRadius"/>
                 </shape>
             </item>

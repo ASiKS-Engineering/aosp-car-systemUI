@@ -33,6 +33,7 @@ import static org.mockito.Mockito.when;
 
 import android.car.hardware.CarPropertyConfig;
 import android.car.hardware.CarPropertyValue;
+import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
@@ -81,6 +82,7 @@ public class TemperatureControlViewTest extends CarSysuiTestCase {
         mTemperatureControlView = LayoutInflater.from(getContext()).inflate(
                 R.layout.temperature_control_view, /* root= */ null).findViewById(R.id.test_hvac);
         mTemperatureControlView.setHvacPropertySetter(mHvacPropertySetter);
+        mTemperatureControlView.setDisableViewIfPowerOff(true);
         mTemperatureControlView.onFinishInflate();
 
         when(mCarPropertyValue.getAreaId()).thenReturn(AREA_ID);
@@ -237,10 +239,48 @@ public class TemperatureControlViewTest extends CarSysuiTestCase {
         verify(mHvacPropertySetter, never()).setHvacProperty(anyInt(), anyInt(), anyFloat());
     }
 
+    @Test
+    public void onPropertyChanged_powerOff_displaysOffAndHidesFanIcon() {
+        setPowerPropertyValue(false);
+        mTemperatureControlView.onPropertyChanged(mHvacPowerProperty);
+        mTemperatureControlView.onPropertyChanged(mCarPropertyValue);
+        waitForIdleSync();
+
+        assertThat(mTemperatureControlView.mTempTextView.getVisibility())
+                .isEqualTo(View.INVISIBLE);
+        assertThat(mTemperatureControlView.mOffTextView.getVisibility()).isEqualTo(View.VISIBLE);
+        assertThat(mTemperatureControlView.mIncreaseButton.getVisibility())
+                .isEqualTo(View.VISIBLE);
+        assertThat(mTemperatureControlView.mDecreaseButton.getVisibility())
+                .isEqualTo(View.VISIBLE);
+        assertThat(mTemperatureControlView.mIncreaseButton.isEnabled()).isFalse();
+        assertThat(mTemperatureControlView.mDecreaseButton.isEnabled()).isFalse();
+    }
+
+    @Test
+    public void onPropertyChanged_powerOn_displaysTempAndShowsFanIcon() {
+        setPowerPropertyValue(true);
+        mTemperatureControlView.onPropertyChanged(mHvacPowerProperty);
+        mTemperatureControlView.onPropertyChanged(mCarPropertyValue);
+        waitForIdleSync();
+
+        assertThat(mTemperatureControlView.mTempTextView.getVisibility()).isEqualTo(View.VISIBLE);
+        assertThat(mTemperatureControlView.mOffTextView.getVisibility()).isEqualTo(View.GONE);
+        Drawable fanIcon = mTemperatureControlView.mTempTextView
+                .getCompoundDrawablesRelative()[2];
+        assertThat(fanIcon).isNotNull();
+        assertThat(mTemperatureControlView.mIncreaseButton.getVisibility())
+                .isEqualTo(View.VISIBLE);
+        assertThat(mTemperatureControlView.mDecreaseButton.getVisibility())
+                .isEqualTo(View.VISIBLE);
+    }
+
     private void touchViewForDurationMs(View view, long duration) {
+        waitForIdleSync();
         view.dispatchTouchEvent(createMotionEvent(ACTION_DOWN));
         try {
             Thread.sleep(duration);
+            waitForIdleSync();
         } catch (InterruptedException e) {
             e.printStackTrace();
         }

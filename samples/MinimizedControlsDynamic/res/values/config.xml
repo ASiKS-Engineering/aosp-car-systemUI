@@ -16,7 +16,7 @@
   -->
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <array name="window_states" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">
+    <array name="window_states">
         <item>@xml/floating_app_panel</item>
         <item>@xml/background_map_panel</item>
         <item>@xml/widget_panel</item>
@@ -33,9 +33,9 @@
         <item>@xml/hun_panel</item>
     </array>
 
-    <bool name="config_enableTopSystemBar" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">false</bool>
-    <bool name="config_enableBottomSystemBar" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">false</bool>
-    <bool name="config_enableLeftSystemBar" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">false</bool>
-    <bool name="config_enableRightSystemBar" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">false</bool>
+    <bool name="config_enableTopSystemBar">false</bool>
+    <bool name="config_enableBottomSystemBar">false</bool>
+    <bool name="config_enableLeftSystemBar">false</bool>
+    <bool name="config_enableRightSystemBar">false</bool>
 
 </resources>

@@ -16,9 +16,9 @@
   -->
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
-    <array name="window_states" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">
-        <item>@xml/app_drawer_panel</item>
-        <item>@xml/app_grip_bar_panel</item>
+    <array name="window_states">
+        <item>@xml/app_drawer_panel_dynamic</item>
+        <item>@xml/app_grip_bar_panel_dynamic</item>
         <item>@xml/app_grid_panel</item>
         <item>@xml/app_grid_grip_bar_panel</item>
         <item>@xml/background_map_panel</item>
@@ -42,9 +42,9 @@
         <item>@xml/minimized_dialer_controls_bar_panel</item>
     </array>
 
-    <bool name="config_enableTopSystemBar" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">false</bool>
-    <bool name="config_enableBottomSystemBar" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">false</bool>
-    <bool name="config_enableLeftSystemBar" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">false</bool>
-    <bool name="config_enableRightSystemBar" android:featureFlag="com.android.car.scalableui.enable_ext_panel_updates">false</bool>
+    <bool name="config_enableTopSystemBar">false</bool>
+    <bool name="config_enableBottomSystemBar">false</bool>
+    <bool name="config_enableLeftSystemBar">false</bool>
+    <bool name="config_enableRightSystemBar">false</bool>
 
 </resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="passenger_keyguard_wrong_pattern" msgid="1773762318208161719">"غلط پیٹرن"</string>
+    <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"غلط PIN"</string>
+    <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"غلط پاس ورڈ"</string>
+    <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{کافی زیادہ غلط کوششیں کی گئیں۔ ‫# سیکنڈ میں دوبارہ کوشش کریں۔}other{کافی زیادہ غلط کوششیں کی گئیں۔ ‫# سیکنڈ میں دوبارہ کوشش کریں۔}}"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"پیٹرن روٹری کو سپورٹ نہیں کرتا، براہ کرم ٹچ استعمال کریں"</string>
+    <string name="backspace_key" msgid="1029619586525462292">"بیک اسپیس کلید"</string>
+    <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"اپنا پاس ورڈ درج کریں"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"اپنا پیٹرن درج کریں"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"اپنا PIN درج کریں"</string>
+    <string name="enter_key" msgid="150938729866921921">"‫Enter کلید"</string>
+</resources>

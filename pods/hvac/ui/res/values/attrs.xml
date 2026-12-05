@@ -26,6 +26,9 @@
         <!-- Whether the given HvacView must be turned off if the HVAC Auto mode is on.
                Defaults to false. -->
         <attr name="hvacDisableViewIfAutoOn" format="boolean" />
+        <attr name="hvacStateUnavailable" format="boolean" />
+        <attr name="hvacStateWarm" format="boolean" />
+        <attr name="hvacStateCold" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="HvacIntegerToggleButton">
@@ -37,6 +40,10 @@
              can be selected at a time, an option MUST be selected).
                Defaults to false. -->
         <attr name="preventToggleOff" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="HvacSelectionToggleButton">
+        <attr name="hvacPropertyValue" format="integer"/>
     </declare-styleable>
 
     <declare-styleable name="SeatTemperatureLevelButton">
@@ -52,8 +59,8 @@
 
     <attr name="hvacPanelBackgroundRadius" format="dimension"/>
     <attr name="hvacPanelHandleBarRadius" format="dimension"/>
-    <attr name="temperatureBarBgRadius" format="dimension"/>
     <attr name="hvacPanelButtonRadius" format="dimension"/>
+    <attr name="hvacPanelButtonSelectedRadius" format="dimension"/>
     <attr name="hvacFanSpeedBarCornerRadius" format="dimension"/>
 
 </resources>

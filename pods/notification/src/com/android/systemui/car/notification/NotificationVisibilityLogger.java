@@ -24,7 +24,7 @@ import com.android.car.notification.AlertEntry;
 import com.android.car.notification.NotificationDataManager;
 import com.android.internal.statusbar.IStatusBarService;
 import com.android.internal.statusbar.NotificationVisibility;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.UiBackground;
 
@@ -51,6 +51,7 @@ public class NotificationVisibilityLogger {
     private final IStatusBarService mBarService;
     private final Executor mUiBgExecutor;
     private final NotificationDataManager mNotificationDataManager;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
 
     private boolean mIsVisible;
 
@@ -92,10 +93,12 @@ public class NotificationVisibilityLogger {
     public NotificationVisibilityLogger(
             @UiBackground Executor uiBgExecutor,
             IStatusBarService barService,
-            NotificationDataManager notificationDataManager) {
+            NotificationDataManager notificationDataManager,
+            CarMUMDUserUtil carMUMDUserUtil) {
         mUiBgExecutor = uiBgExecutor;
         mBarService = barService;
         mNotificationDataManager = notificationDataManager;
+        mCarMUMDUserUtil = carMUMDUserUtil;
     }
 
     /** Triggers a visibility report update to be sent to StatusBarService. */
@@ -118,7 +121,7 @@ public class NotificationVisibilityLogger {
             return;
         }
 
-        if (CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
+        if (mCarMUMDUserUtil.isSecondaryMUMDSystemUI()) {
             // TODO: b/341604160 - Supports visible background users properly.
             Log.d(TAG, "Status bar manager is disabled for visible background users");
             return;

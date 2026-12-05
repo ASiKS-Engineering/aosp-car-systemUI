@@ -26,6 +26,7 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
 import com.android.systemui.car.qc.footer.base.QCFooterView;
 import com.android.systemui.car.qc.footer.base.QCFooterViewController;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 
 import dagger.assisted.Assisted;
@@ -51,8 +52,10 @@ public class QCUserPickerButtonController extends QCFooterViewController {
     protected QCUserPickerButtonController(@Assisted QCFooterView view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController, Context context,
-            UserTracker userTracker, CarServiceProvider carServiceProvider) {
-        super(view, disableController, stateController, context, userTracker);
+            UserTracker userTracker, CarServiceProvider carServiceProvider,
+            CarUxRestrictionsUtil carUxRestrictionsUtil) {
+        super(view, disableController, stateController, context, userTracker,
+                carUxRestrictionsUtil);
         mContext = context;
         mUserTracker = userTracker;
         mCarServiceProvider = carServiceProvider;

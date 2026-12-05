@@ -19,8 +19,7 @@
     android:id="@+id/mic_privacy_panel"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layoutDirection="locale"
-    android:background="@color/status_icon_panel_bg_color">
+    android:layoutDirection="locale">
     <com.android.car.ui.FocusParkingView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"/>

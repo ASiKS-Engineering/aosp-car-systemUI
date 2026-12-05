@@ -19,6 +19,7 @@ package com.android.systemui.car.systembar.notificationchip
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import com.android.car.notification.CarNotificationListener
 import com.android.car.notification.PromotedNotificationModel
 import com.android.car.notification.PromotedNotificationsRepository
@@ -29,15 +30,24 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStateController
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController
 import com.android.systemui.car.notification.NotificationPanelViewController
 import com.android.systemui.car.window.OverlayViewController
+import com.android.systemui.car.wm.scalableui.ScalableUIUtils
+import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository
 import com.android.systemui.dagger.qualifiers.Application
 import com.android.systemui.graphics.ImageLoader
+import com.android.systemui.shared.system.TaskStackChangeListener
+import com.android.systemui.shared.system.TaskStackChangeListeners
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -57,7 +67,8 @@ constructor(
     private val imageLoader: ImageLoader,
     private val carNotificationListener: CarNotificationListener,
     private val flagManager: FlagManager,
-    private val notificationPanelViewController: NotificationPanelViewController
+    private val notificationPanelViewController: NotificationPanelViewController,
+    private val taskPanelInfoRepository: TaskPanelInfoRepository
 ) : CarSystemBarElementController<PromotedNotificationChipView>(
     view,
     disableController,
@@ -68,10 +79,19 @@ constructor(
     private var job: Job? = null
     private var currentPromotedNotification: PromotedNotificationModel? = null
     private val isPanelExpanded = MutableStateFlow(false)
+    private val foregroundPackageName = MutableStateFlow<String?>(null)
 
     private val overlayViewStateListener = object : OverlayViewController.OverlayViewStateListener {
         override fun onVisibilityChanged(isVisible: Boolean) {
             isPanelExpanded.value = isVisible
+        }
+    }
+
+    @VisibleForTesting
+    val taskStackChangeListener = object : TaskStackChangeListener {
+        override fun onTaskMovedToFront(taskInfo: android.app.ActivityManager.RunningTaskInfo) {
+            foregroundPackageName.value = taskInfo.baseActivity?.packageName
+                ?: taskInfo.baseIntent?.component?.packageName
         }
     }
 
@@ -100,14 +120,51 @@ constructor(
         notificationPanelViewController.registerViewStateListener(overlayViewStateListener)
         isPanelExpanded.value = notificationPanelViewController.isPanelExpanded
 
+        val uiStateChangeTrigger = if (ScalableUIUtils.isScalableUIEnabled(context, flagManager)) {
+            callbackFlow<String?> {
+                val listener = TaskPanelInfoRepository.TaskPanelChangeListener { _, _ ->
+                    trySend(null)
+                }
+                taskPanelInfoRepository.addChangeListener(listener)
+                awaitClose {
+                    taskPanelInfoRepository.removeChangeListener(listener)
+                }
+            }.onStart { emit(null) }
+        } else {
+            foregroundPackageName
+        }
+
+        if (!ScalableUIUtils.isScalableUIEnabled(context, flagManager)) {
+            TaskStackChangeListeners.getInstance().registerTaskStackListener(
+                taskStackChangeListener
+            )
+        }
+
+        val mostRecentNotificationFlow = PromotedNotificationsRepository
+            .getInstance()
+            .promotedNotifications
+            .map { getMostRecentPromotedNotification(it) }
+            .distinctUntilChanged()
+
         job?.cancel()
         job = scope.launch {
             combine(
-                PromotedNotificationsRepository.getInstance().promotedNotifications,
+                mostRecentNotificationFlow,
                 isPanelExpanded,
-                ::Pair
-            ).collect { (promotedNotifications, isPanelExpanded) ->
-                maybeShowPromotedChip(promotedNotifications, isPanelExpanded)
+                uiStateChangeTrigger
+            ) { notification, isExpanded, triggerValue ->
+                val isVisible = notification?.packageName?.let { pkg ->
+                    if (ScalableUIUtils.isScalableUIEnabled(context, flagManager)) {
+                        taskPanelInfoRepository.isPackageVisible(pkg)
+                    } else {
+                        pkg == triggerValue
+                    }
+                } ?: false
+                Triple(notification, isExpanded, isVisible)
+            }
+            .distinctUntilChanged()
+            .collect { (entry, isPanelExpanded, isPackageVisible) ->
+                maybeShowPromotedChip(entry, isPanelExpanded, isPackageVisible)
             }
         }
     }
@@ -116,36 +173,36 @@ constructor(
         super.onViewDetached()
 
         notificationPanelViewController.removePanelViewStateListener(overlayViewStateListener)
+        if (!ScalableUIUtils.isScalableUIEnabled(context, flagManager)) {
+            TaskStackChangeListeners.getInstance().unregisterTaskStackListener(
+                taskStackChangeListener
+            )
+        }
 
         job?.cancel()
         job = null
     }
 
-    // TODO (b/485656033): Hide the promoted chip when the NC shade is open and the
-    //  promoted notification exists inside
-    // TODO (b/486207496): Hide the promoted chip when the HUN is triggered
-    // TODO (b/486231805): Hide the promoted chip with the app under automation is opened
     private suspend fun maybeShowPromotedChip(
-        promotedNotifications: List<PromotedNotificationModel>,
-        isPanelExpanded: Boolean
+        entry: PromotedNotificationModel?,
+        isPanelExpanded: Boolean,
+        isPackageVisible: Boolean
     ) {
-        val entry = getMostRecentPromotedNotification(promotedNotifications)
         mutex.withLock {
-            entry ?: run {
-                if (DEBUG) {
-                    Log.d(TAG, "No promoted notifications")
-                }
-                currentPromotedNotification = null
-                mView.animateOut()
-                return
-            }
+            val shouldHide = entry == null || isPanelExpanded || isPackageVisible
 
-            if (isPanelExpanded) {
+            if (shouldHide) {
                 if (DEBUG) {
-                    Log.d(TAG, "Notification shade open, hiding chip")
+                    when {
+                        entry == null -> Log.d(TAG, "No promoted notifications")
+                        isPanelExpanded -> Log.d(TAG, "Notification shade open, hiding chip")
+                        isPackageVisible -> Log.d(TAG, "Notification app is visible, hiding chip")
+                    }
                 }
-                currentPromotedNotification = null
-                mView.animateOut()
+                if (currentPromotedNotification != null) {
+                    currentPromotedNotification = null
+                    mView.animateOut()
+                }
                 return
             }
 

@@ -20,7 +20,12 @@
     android:id="@+id/notification_view"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/notification_shade_background_color">
+    android:layout_marginTop="@dimen/notification_panel_top_margin"
+    android:layout_marginBottom="@dimen/notification_panel_bottom_margin"
+    android:layout_marginStart="@dimen/notification_panel_start_margin"
+    android:layout_marginEnd="@dimen/notification_panel_end_margin"
+    android:clipToOutline="true"
+    android:background="@drawable/notification_panel_background">
 
     <View
         android:id="@+id/glass_pane"
@@ -72,9 +77,7 @@
     <FrameLayout
         android:id="@+id/handle_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="@dimen/notification_shade_handle_bar_frame_padding">
-        <include
-            layout="@layout/notification_handle_bar" />
+        android:layout_height="wrap_content">
+        <include layout="@layout/notification_handle_bar" />
     </FrameLayout>
 </com.android.car.notification.CarNotificationView>

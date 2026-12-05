@@ -14,7 +14,7 @@
   ~ limitations under the License.
   -->
 
-<SystemBar id="bottom_bar_left_panel" defaultVariant="@id/open" barZOrder="10" type="navigation" hideForKeyboard="true">
+<SystemBar id="bottom_left_system_bar_panel" defaultVariant="@id/open" barZOrder="10" type="navigation" hideForKeyboard="true">
     <Variant id="@+id/base">
         <Bounds
             left="0"
@@ -29,7 +29,7 @@
         <Visibility isVisible="false"/>
     </Variant>
     <Transitions>
-        <Transition onEvent="_System_Show_Panel" onEventTokens="panelId=bottom_bar_left_panel" toVariant="@id/open"/>
-        <Transition onEvent="_System_Hide_Panel" onEventTokens="panelId=bottom_bar_left_panel" toVariant="@id/closed"/>
+        <Transition onEvent="_System_Show_Panel" onEventTokens="panelId=bottom_left_system_bar_panel" toVariant="@id/open"/>
+        <Transition onEvent="_System_Hide_Panel" onEventTokens="panelId=bottom_left_system_bar_panel" toVariant="@id/closed"/>
     </Transitions>
 </SystemBar>

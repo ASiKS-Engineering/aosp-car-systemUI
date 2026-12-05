@@ -15,6 +15,7 @@
  */
 package com.android.systemui.car.systembar.privacy.base;
 
+
 import static com.android.car.qc.QCItem.QC_TYPE_ACTION_SWITCH;
 
 import android.content.Context;
@@ -39,7 +40,6 @@ import com.android.car.qc.QCItem;
 import com.android.car.qc.QCList;
 import com.android.car.qc.QCRow;
 import com.android.car.qc.provider.BaseLocalQCProvider;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.privacy.PrivacyDialogDelegate;
 
 import java.util.List;
@@ -66,12 +66,23 @@ public abstract class SensorQcPanel extends BaseLocalQCProvider
     public SensorQcPanel(Context context, SensorPrivacyInfoProvider infoProvider) {
         super(context);
         mSensorInfoProvider = infoProvider;
-        mPhoneCallTitle = context.getString(
-                com.android.systemui.res.R.string.ongoing_privacy_dialog_phonecall);
-        mSensorOnTitleText = context.getString(R.string.privacy_chip_use_sensor, getSensorName());
-        mSensorOffTitleText = context.getString(R.string.privacy_chip_off_content,
-                getSensorNameWithFirstLetterCapitalized());
-        mSensorSubtitleText = context.getString(R.string.privacy_chip_use_sensor_subtext);
+        mPhoneCallTitle =
+                context.getString(
+                        com.android.systemui.res.R.string.ongoing_privacy_dialog_phonecall);
+        mSensorOnTitleText =
+                context.getString(
+                        com.android.systemui.car.systembar.privacy.base.R.string
+                                .privacy_chip_use_sensor,
+                        getSensorName());
+        mSensorOffTitleText =
+                context.getString(
+                        com.android.systemui.car.systembar.privacy.base.R.string
+                                .privacy_chip_off_content,
+                        getSensorNameWithFirstLetterCapitalized());
+        mSensorSubtitleText =
+                context.getString(
+                        com.android.systemui.car.systembar.privacy.base.R.string
+                                .privacy_chip_use_sensor_subtext);
 
         mSensorOnIcon = Icon.createWithResource(context, getSensorOnIconResourceId());
         mSensorOffIcon = Icon.createWithResource(context, getSensorOffIconResourceId());
@@ -89,14 +100,16 @@ public abstract class SensorQcPanel extends BaseLocalQCProvider
         List<PrivacyDialogDelegate.PrivacyElement> elements =
                 mSensorInfoProvider.getPrivacyElements();
 
-        List<PrivacyDialogDelegate.PrivacyElement> activeElements = elements.stream()
-                .filter(PrivacyDialogDelegate.PrivacyElement::getActive)
-                .collect(Collectors.toList());
+        List<PrivacyDialogDelegate.PrivacyElement> activeElements =
+                elements.stream()
+                        .filter(PrivacyDialogDelegate.PrivacyElement::getActive)
+                        .collect(Collectors.toList());
         addPrivacyElementsToQcList(listBuilder, activeElements);
 
-        List<PrivacyDialogDelegate.PrivacyElement> inactiveElements = elements.stream()
-                .filter(privacyElement -> !privacyElement.getActive())
-                .collect(Collectors.toList());
+        List<PrivacyDialogDelegate.PrivacyElement> inactiveElements =
+                elements.stream()
+                        .filter(privacyElement -> !privacyElement.getActive())
+                        .collect(Collectors.toList());
         addPrivacyElementsToQcList(listBuilder, inactiveElements);
 
         return listBuilder.build();
@@ -110,8 +123,9 @@ public abstract class SensorQcPanel extends BaseLocalQCProvider
     private Optional<ApplicationInfo> getApplicationInfo(String packageName, int userId) {
         ApplicationInfo applicationInfo;
         try {
-            applicationInfo = mContext.getPackageManager()
-                    .getApplicationInfoAsUser(packageName, /* flags= */ 0, userId);
+            applicationInfo =
+                    mContext.getPackageManager()
+                            .getApplicationInfoAsUser(packageName, /* flags= */ 0, userId);
             return Optional.of(applicationInfo);
         } catch (PackageManager.NameNotFoundException e) {
             Log.w(TAG, "Application info not found for: " + packageName);
@@ -120,9 +134,8 @@ public abstract class SensorQcPanel extends BaseLocalQCProvider
     }
 
     private QCRow createSensorToggleRow(boolean isMicEnabled) {
-        QCActionItem actionItem = new QCActionItem.Builder(QC_TYPE_ACTION_SWITCH)
-                .setChecked(isMicEnabled)
-                .build();
+        QCActionItem actionItem =
+                new QCActionItem.Builder(QC_TYPE_ACTION_SWITCH).setChecked(isMicEnabled).build();
         actionItem.setActionHandler(new SensorToggleActionHandler(mSensorInfoProvider));
 
         return new QCRow.Builder()
@@ -134,38 +147,51 @@ public abstract class SensorQcPanel extends BaseLocalQCProvider
                 .build();
     }
 
-    private void addPrivacyElementsToQcList(QCList.Builder listBuilder,
-            List<PrivacyDialogDelegate.PrivacyElement> elements) {
+    private void addPrivacyElementsToQcList(
+            QCList.Builder listBuilder, List<PrivacyDialogDelegate.PrivacyElement> elements) {
         for (int i = 0; i < elements.size(); i++) {
             PrivacyDialogDelegate.PrivacyElement element = elements.get(i);
             Optional<ApplicationInfo> applicationInfo = getApplicationInfo(element);
             if (!applicationInfo.isPresent()) continue;
 
-            String appName = element.getPhoneCall()
-                    ? mPhoneCallTitle
-                    : getAppLabel(applicationInfo.get(), mContext);
+            String appName =
+                    element.getPhoneCall()
+                            ? mPhoneCallTitle
+                            : getAppLabel(applicationInfo.get(), mContext);
 
             String title;
             if (element.getActive()) {
-                title = mContext.getString(R.string.privacy_chip_app_using_sensor_suffix,
-                        appName, getSensorShortName());
+                title =
+                        mContext.getString(
+                                com.android.systemui.car.systembar.privacy.base.R.string
+                                        .privacy_chip_app_using_sensor_suffix,
+                                appName,
+                                getSensorShortName());
             } else {
                 if (i == elements.size() - 1) {
-                    title = mContext
-                            .getString(R.string.privacy_chip_app_recently_used_sensor_suffix,
-                                    appName, getSensorShortName());
+                    title =
+                            mContext.getString(
+                                    com.android.systemui.car.systembar.privacy.base.R.string
+                                            .privacy_chip_app_recently_used_sensor_suffix,
+                                    appName,
+                                    getSensorShortName());
                 } else {
-                    title = mContext
-                            .getString(R.string.privacy_chip_apps_recently_used_sensor_suffix,
-                                    appName, elements.size() - 1 - i, getSensorShortName());
+                    title =
+                            mContext.getString(
+                                    com.android.systemui.car.systembar.privacy.base.R.string
+                                            .privacy_chip_apps_recently_used_sensor_suffix,
+                                    appName,
+                                    elements.size() - 1 - i,
+                                    getSensorShortName());
                 }
             }
 
-            listBuilder.addRow(new QCRow.Builder()
-                    .setIcon(loadAppIcon(applicationInfo.get()))
-                    .setIconTintable(false)
-                    .setTitle(title)
-                    .build());
+            listBuilder.addRow(
+                    new QCRow.Builder()
+                            .setIcon(loadAppIcon(applicationInfo.get()))
+                            .setIconTintable(false)
+                            .setTitle(title)
+                            .build());
 
             if (!element.getActive()) return;
         }
@@ -189,11 +215,14 @@ public abstract class SensorQcPanel extends BaseLocalQCProvider
 
     private String getAppLabel(@NonNull ApplicationInfo applicationInfo, @NonNull Context context) {
         return BidiFormatter.getInstance()
-                .unicodeWrap(applicationInfo.loadSafeLabel(context.getPackageManager(),
-                                /* ellipsizeDip= */ 0,
-                                /* flags= */ TextUtils.SAFE_STRING_FLAG_TRIM
-                                        | TextUtils.SAFE_STRING_FLAG_FIRST_LINE)
-                        .toString());
+                .unicodeWrap(
+                        applicationInfo
+                                .loadSafeLabel(
+                                        context.getPackageManager(),
+                                        /* ellipsizeDip= */ 0,
+                                        /* flags= */ TextUtils.SAFE_STRING_FLAG_TRIM
+                                                | TextUtils.SAFE_STRING_FLAG_FIRST_LINE)
+                                .toString());
     }
 
     private Icon loadAppIcon(@NonNull ApplicationInfo appInfo) {
@@ -247,8 +276,8 @@ public abstract class SensorQcPanel extends BaseLocalQCProvider
         }
 
         @Override
-        public void onAction(@NonNull QCItem item, @NonNull Context context,
-                @NonNull Intent intent) {
+        public void onAction(
+                @NonNull QCItem item, @NonNull Context context, @NonNull Intent intent) {
             mSensorInfoProvider.toggleSensor();
         }
     }

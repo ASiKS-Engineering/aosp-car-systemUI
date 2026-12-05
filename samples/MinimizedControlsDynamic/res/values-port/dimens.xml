@@ -16,9 +16,9 @@
   -->
 
 <resources>
-  <dimen name="car_bottom_center_system_bar_left">240px</dimen>
-  <dimen name="app_bottom_offset">288px</dimen>
-  <dimen name="app_bottom_offset_plus_contextual_bar_gap">308px</dimen>
-  <dimen name="map_bottom_inset">550px</dimen>
-  <dimen name="map_bottom_inset_large">1200px</dimen>
+  <dimen name="car_bottom_center_system_bar_left">274dp</dimen>
+  <dimen name="app_bottom_offset">329dp</dimen>
+  <dimen name="app_bottom_offset_plus_contextual_bar_gap">352dp</dimen>
+  <dimen name="map_bottom_inset">629dp</dimen>
+  <dimen name="map_bottom_inset_large">1371dp</dimen>
 </resources>

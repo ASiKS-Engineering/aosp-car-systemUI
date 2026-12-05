@@ -15,6 +15,7 @@
  */
 package com.android.systemui.car.systembar.privacy.camera;
 
+
 import android.content.Context;
 
 import androidx.annotation.DrawableRes;
@@ -24,9 +25,7 @@ import com.android.systemui.car.systembar.privacy.base.SensorQcPanel;
 
 import javax.inject.Inject;
 
-/**
- * A {@link BaseLocalQCProvider} that builds the camera privacy panel.
- */
+/** A {@link BaseLocalQCProvider} that builds the camera privacy panel. */
 public class CameraQcPanel extends SensorQcPanel {
 
     private static final String SENSOR_NAME = "camera";

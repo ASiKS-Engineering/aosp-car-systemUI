@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.statusicon.phonecall;
 
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -37,36 +38,39 @@ import dagger.assisted.Assisted;
 import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
-/**
- * A controller for the read-only icon that shows phone call active status.
- */
+/** A controller for the read-only icon that shows phone call active status. */
 public class PhoneCallStatusIconController extends StatusIconViewController {
 
     private final Context mContext;
     private final UserTracker mUserTracker;
     private final TelecomManager mTelecomManager;
 
-    final BroadcastReceiver mPhoneStateChangeReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            if (TelephonyManager.ACTION_PHONE_STATE_CHANGED.equals(intent.getAction())) {
-                updateStatus();
-            }
-        }
-    };
+    final BroadcastReceiver mPhoneStateChangeReceiver =
+            new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    if (TelephonyManager.ACTION_PHONE_STATE_CHANGED.equals(intent.getAction())) {
+                        updateStatus();
+                    }
+                }
+            };
 
-    private final UserTracker.Callback mUserChangedCallback = new UserTracker.Callback() {
-        @Override
-        public void onUserChanged(int newUser, @NonNull Context userContext) {
-            updateStatus();
-        }
-    };
+    private final UserTracker.Callback mUserChangedCallback =
+            new UserTracker.Callback() {
+                @Override
+                public void onUserChanged(int newUser, @NonNull Context userContext) {
+                    updateStatus();
+                }
+            };
 
     @AssistedInject
-    protected PhoneCallStatusIconController(@Assisted StatusIconView view,
+    protected PhoneCallStatusIconController(
+            @Assisted StatusIconView view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
-            Context context, @Main Resources resources, UserTracker userTracker) {
+            Context context,
+            @Main Resources resources,
+            UserTracker userTracker) {
         super(view, disableController, stateController);
         mContext = context;
         mUserTracker = userTracker;
@@ -75,17 +79,19 @@ public class PhoneCallStatusIconController extends StatusIconViewController {
     }
 
     @AssistedFactory
-    public interface Factory extends
-            StatusIconViewController.Factory<PhoneCallStatusIconController> {
-    }
+    public interface Factory
+            extends StatusIconViewController.Factory<PhoneCallStatusIconController> {}
 
     @Override
     protected void onViewAttached() {
         super.onViewAttached();
         IntentFilter filter = new IntentFilter();
         filter.addAction(TelephonyManager.ACTION_PHONE_STATE_CHANGED);
-        mContext.registerReceiverForAllUsers(mPhoneStateChangeReceiver,
-                filter,  /* broadcastPermission= */ null, /* scheduler= */ null);
+        mContext.registerReceiverForAllUsers(
+                mPhoneStateChangeReceiver,
+                filter,
+                /* broadcastPermission= */ null,
+                /* scheduler= */ null);
         mUserTracker.addCallback(mUserChangedCallback, mContext.getMainExecutor());
         updateStatus();
     }

@@ -1,0 +1,8 @@
+-keep class com.android.systemui.car.wm.scalableui.panel.controller.BaseTaskPanelController { *; }
+-keep class com.android.systemui.car.wm.scalableui.panel.controller.AppStyledViewController { *; }
+-keep class com.android.systemui.car.wm.scalableui.panel.controller.MapsPanelController { *; }
+-keep class com.android.systemui.car.wm.scalableui.view.GripBarViewController { *; }
+-keep class com.android.systemui.car.wm.scalableui.view.ViewProvider { *; }
+-keep class com.android.systemui.car.wm.scalableui.view.GripBar { *; }
+-keep class com.android.systemui.car.wm.scalableui.panel.controller.CompatibilityToolbarController { *; }
+-keep class com.android.systemui.car.wm.scalableui.view.AppStyledViewScrim { *; }

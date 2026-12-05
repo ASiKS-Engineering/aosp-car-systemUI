@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="already_logged_in_message" msgid="139621204720355711">"जारी राख्न <xliff:g id="USER_NAME">%1$s</xliff:g> ले <xliff:g id="SEAT_LOCATION">%2$s</xliff:g> को स्क्रिनबाट साइन आउट गर्नु पर्ने हुन्छ"</string>
+    <string name="car_guest" msgid="4635840040153331584">"अतिथि"</string>
+    <string name="confirm_add_user_title" msgid="126203645146447831">"नयाँ प्रोफाइल हाल्ने हो?"</string>
+    <string name="create_user_failed_message" msgid="1614549012525439951">"नयाँ प्रोफाइल हाल्न सकिएन। पछि फेरि प्रयास गर्नुहोस्।"</string>
+    <string name="guest_creation_failed_message" msgid="2570476199126413293">"अतिथि प्रोफाइल सुरु गर्न सकिएन। पछि फेरि प्रयास गर्नुहोस्।"</string>
+    <string name="header_bar_text_in_logged_out_state" msgid="2627053240395897715">"सुरु गर्न प्रोफाइल चयन गर्नुहोस्"</string>
+    <string name="logged_in_text" msgid="2189594641489016346">"साइन इन गरिएको छ"</string>
+    <string name="max_user_limit_reached_message" msgid="8770660461166576772">"तपाईं बढीमा <xliff:g id="USER_LIMIT">%d</xliff:g> वटा प्रोफाइल हाल्न सक्नुहुन्छ"</string>
+    <string name="max_user_limit_reached_title" msgid="925207936150369215"></string>
+    <string name="prefix_logged_in_info_for_other_seat" msgid="6529412496060636200">"<xliff:g id="SEAT_LOCATION">%s</xliff:g> को स्क्रिनमा साइन इन गरिएको छ"</string>
+    <string name="seat_center_side" msgid="4815038530809583853">"बिचको सिट"</string>
+    <string name="seat_driver" msgid="2584362015378447062">"चालकको सिट"</string>
+    <string name="seat_front" msgid="4413294558396010925">"अगाडिको सिट"</string>
+    <string name="seat_left_side" msgid="3865741580317488713">"बायाँतिरको सिट"</string>
+    <string name="seat_rear" msgid="4310950457376234319">"पछाडिको सिट"</string>
+    <string name="seat_right_side" msgid="5454117240481840993">"दायाँतिरको सिट"</string>
+    <string name="stopping_user_text" msgid="8898586848805908901">"साइन आउट गरिँदै छ…"</string>
+    <string name="unavailable_secure_user_text" msgid="3367118167744233791">"यी प्रयोगकर्ता हाल उपलब्ध हुनुहुन्न"</string>
+    <string name="user_adding_message" msgid="7512878421889325139">"नयाँ प्रोफाइल हालिँदै छ…"</string>
+    <string name="user_switching_message" msgid="3181261561746705991">"प्रोफाइल परिवर्तन गरिँदै छ…"</string>
+    <string name="wait_for_until_stopped_message" msgid="5704921618683486692">"<xliff:g id="USER_NAME">%s</xliff:g> को प्रोफाइल साइन आउट गरिँदै छ। पछि फेरि प्रयास गर्नुहोस्।"</string>
+</resources>

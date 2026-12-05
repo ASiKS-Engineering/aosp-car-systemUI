@@ -20,7 +20,7 @@
         android:targetPackage="com.android.systemui"
         android:isStatic="true"
         android:priority="200"
-        android:requiredSystemPropertyName="car.dewd.config"
+        android:requiredSystemPropertyName="ro.boot.car.dewd.config"
         android:requiredSystemPropertyValue="dynamic"
          />
 </manifest>

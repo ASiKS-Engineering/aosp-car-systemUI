@@ -17,8 +17,9 @@
 package com.android.systemui.car.wm.scalableui.view;
 
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.EVENT_ID_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.FLINGTHRESHOLD_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.ORIENTATION_TAG;
-import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.SNAPTHREADHOLD_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.SNAPTHRESHOLD_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.VIEW_TAG;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.PANEL_DRAG_DIRECTION_ID;
 import static com.android.systemui.car.wm.scalableui.view.GripBarViewController.DRAG_DECREASE;
@@ -32,6 +33,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import android.os.SystemClock;
 import android.testing.TestableLooper;
 import android.view.MotionEvent;
 import android.view.View;
@@ -50,6 +52,7 @@ import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
 import java.util.List;
@@ -87,7 +90,7 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
-        mGripBar = new HorizontalGripBar(mContext, null);
+        mGripBar = new ReferenceGripBar(mContext, null);
         mGripBar.setId(GRIP_BAR_ID);
 
         BreakPoint breakPoint1 = new BreakPoint.Builder(0, BREAKPOINT_1_EVENT_ID).build();
@@ -97,10 +100,11 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
         when(mMetadata.getBreakPoints()).thenReturn(breakPoints);
         when(mMetadata.getStringConfiguration(EVENT_ID_TAG)).thenReturn(DRAG_EVENT_ID);
         when(mMetadata.getStringConfiguration(ORIENTATION_TAG)).thenReturn("0");
-        when(mMetadata.getStringConfiguration(SNAPTHREADHOLD_TAG)).thenReturn("5");
+        when(mMetadata.getStringConfiguration(SNAPTHRESHOLD_TAG)).thenReturn("5");
+        when(mMetadata.getStringConfiguration(FLINGTHRESHOLD_TAG)).thenReturn("50");
 
         when(mMetadata.getStringConfiguration(VIEW_TAG))
-                .thenReturn("com.android.systemui.car.wm.scalableui.view.HorizontalGripBar");
+                .thenReturn("com.android.systemui.car.wm.scalableui.view.ReferenceGripBar");
         when(mDecorPanelViewMap.get(any())).thenReturn(mViewProvider);
         when(mViewProvider.get()).thenReturn(mGripBar);
     }
@@ -113,7 +117,7 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
         // Act & Assert
         RuntimeException thrown = assertThrows(RuntimeException.class, () -> {
             mGripBarViewController = new GripBarViewController(TEST_PANEL_ID, mMetadata,
-                    mDecorPanelViewMap, mEventDispatcher);
+                    mDecorPanelViewMap, mEventDispatcher, mContext);
             mGripBarViewController.getView();
         });
         assertThat(thrown).hasMessageThat().contains("Invalid breakpoints: 0");
@@ -122,17 +126,21 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
     @Test
     public void onTouch_dragIncrease_dispatchesKeyFrameAndDirectionEvents() {
         mGripBarViewController = new GripBarViewController(TEST_PANEL_ID, mMetadata,
-                mDecorPanelViewMap, mEventDispatcher);
+                mDecorPanelViewMap, mEventDispatcher, mContext);
         mGripBarViewController.getView();
 
         // Act
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 0, 0, 0));
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_MOVE, 0, 60, 0));
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_UP, 0, 60, 0));
+        long downTime = SystemClock.uptimeMillis();
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime,
+                MotionEvent.ACTION_DOWN, 0, 0, 0));
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 10,
+                MotionEvent.ACTION_MOVE, 0, 60, 0));
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 20,
+                MotionEvent.ACTION_UP, 0, 60, 0));
 
         // Assert
         verify(mEventDispatcher,
-                org.mockito.Mockito.times(2)).executeEvent(mEventArgumentCaptor.capture());
+                Mockito.times(2)).executeEvent(mEventArgumentCaptor.capture());
         List<Event> dispatchedEvents = mEventArgumentCaptor.getAllValues();
 
         KeyFrameEvent keyFrameEvent = (KeyFrameEvent) dispatchedEvents.getFirst();
@@ -152,17 +160,21 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
     @Test
     public void onTouch_dragDecrease_dispatchesKeyFrameAndDirectionEvents() {
         mGripBarViewController = new GripBarViewController(TEST_PANEL_ID, mMetadata,
-                mDecorPanelViewMap, mEventDispatcher);
+                mDecorPanelViewMap, mEventDispatcher, mContext);
         mGripBarViewController.getView();
 
         // Act
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 0, 100, 0));
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_MOVE, 0, 20, 0));
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_UP, 0, 20, 0));
+        long downTime = SystemClock.uptimeMillis();
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime,
+                MotionEvent.ACTION_DOWN, 0, 100, 0));
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 10,
+                MotionEvent.ACTION_MOVE, 0, 20, 0));
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 20,
+                MotionEvent.ACTION_UP, 0, 20, 0));
 
         // Assert
         verify(mEventDispatcher,
-                org.mockito.Mockito.times(2)).executeEvent(mEventArgumentCaptor.capture());
+                Mockito.times(2)).executeEvent(mEventArgumentCaptor.capture());
         List<Event> dispatchedEvents = mEventArgumentCaptor.getAllValues();
 
         KeyFrameEvent keyFrameEvent = (KeyFrameEvent) dispatchedEvents.getFirst();
@@ -182,17 +194,23 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
     @Test
     public void onTouch_noChangeEvent_dispatchesNoChangeDirection() {
         mGripBarViewController = new GripBarViewController(TEST_PANEL_ID, mMetadata,
-                mDecorPanelViewMap, mEventDispatcher);
+                mDecorPanelViewMap, mEventDispatcher, mContext);
         mGripBarViewController.getView();
 
         // Act
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 0, 10, 0));
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_MOVE, 0, 60, 0));
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_UP, 0, 10, 0));
+        long downTime = SystemClock.uptimeMillis();
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime,
+                MotionEvent.ACTION_DOWN, 0, 10, 0));
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 10,
+                MotionEvent.ACTION_MOVE, 0, 60, 0));
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 20,
+                MotionEvent.ACTION_MOVE, 0, 10, 0));
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 30,
+                MotionEvent.ACTION_UP, 0, 10, 0));
 
         // Assert
         verify(mEventDispatcher,
-                org.mockito.Mockito.times(2)).executeEvent(mEventArgumentCaptor.capture());
+                Mockito.times(3)).executeEvent(mEventArgumentCaptor.capture());
         List<Event> dispatchedEvents = mEventArgumentCaptor.getAllValues();
 
         KeyFrameEvent keyFrameEvent = (KeyFrameEvent) dispatchedEvents.getFirst();
@@ -202,7 +220,7 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
         assertThat(keyFrameEvent.getTokens().get(PANEL_DRAG_DIRECTION_ID))
                 .isEqualTo(DRAG_INCREASE);
 
-        Event directionEvent = dispatchedEvents.get(1);
+        Event directionEvent = dispatchedEvents.get(2);
         assertThat(directionEvent.getId()).isEqualTo(BREAKPOINT_1_EVENT_ID);
         assertThat(directionEvent.getPanelId()).isEqualTo(TEST_PANEL_ID);
         assertThat(directionEvent.getTokens().get(PANEL_DRAG_DIRECTION_ID))
@@ -212,18 +230,48 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
     @Test
     public void onTouch_clickEvent_dispatchesBreakpointEvent() {
         mGripBarViewController = new GripBarViewController(TEST_PANEL_ID, mMetadata,
-                mDecorPanelViewMap, mEventDispatcher);
+                mDecorPanelViewMap, mEventDispatcher, mContext);
         mGripBarViewController.getView();
 
         // Act
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 0, 10, 0));
-        mGripBar.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_UP, 0, 10, 0));
+        long downTime = SystemClock.uptimeMillis();
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime,
+                MotionEvent.ACTION_DOWN, 0, 10, 0));
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 10,
+                MotionEvent.ACTION_UP, 0, 10, 0));
 
         // Assert
         verify(mEventDispatcher).executeEvent(mEventArgumentCaptor.capture());
         Event directionEvent = mEventArgumentCaptor.getValue();
-        assertThat(directionEvent.getId()).isEqualTo(BREAKPOINT_1_EVENT_ID);
+
+        // UPDATE: Expected event changes from BREAKPOINT_1 to BREAKPOINT_2
+        assertThat(directionEvent.getId()).isEqualTo(BREAKPOINT_2_EVENT_ID);
         assertThat(directionEvent.getPanelId()).isEqualTo(TEST_PANEL_ID);
         assertThat(directionEvent.getTokens().get(PANEL_DRAG_DIRECTION_ID)).isNull();
+    }
+
+    @Test
+    public void onTouch_flingAboveThreshold_snapsToClosestBreakpointInDirection() {
+        mGripBarViewController = new GripBarViewController(TEST_PANEL_ID, mMetadata,
+                mDecorPanelViewMap, mEventDispatcher, mContext);
+        mGripBarViewController.getView();
+
+        // Act - Simulate a fast fling downwards (positive direction) from y=10 to y=80 within 20ms
+        long downTime = SystemClock.uptimeMillis();
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime,
+                MotionEvent.ACTION_DOWN, 0, 10, 0));
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 10,
+                MotionEvent.ACTION_MOVE, 0, 45, 0));
+        mGripBar.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 20,
+                MotionEvent.ACTION_UP, 0, 80, 0));
+
+        // Assert
+        verify(mEventDispatcher, Mockito.atLeastOnce())
+                .executeEvent(mEventArgumentCaptor.capture());
+        Event directionEvent = mEventArgumentCaptor.getValue();
+
+        // Should snap to the breakpoint in the direction of the fling (BREAKPOINT_2)
+        assertThat(directionEvent.getId()).isEqualTo(BREAKPOINT_2_EVENT_ID);
+        assertThat(directionEvent.getPanelId()).isEqualTo(TEST_PANEL_ID);
     }
 }

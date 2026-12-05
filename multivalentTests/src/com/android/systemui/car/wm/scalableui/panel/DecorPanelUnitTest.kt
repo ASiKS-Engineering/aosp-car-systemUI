@@ -17,17 +17,20 @@ package com.android.systemui.car.wm.scalableui.panel
 
 import android.content.Context
 import android.content.res.Resources
+import android.graphics.Rect
 import android.view.View
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
 import com.android.car.scalableui.model.PanelControllerMetadata
 import com.android.car.scalableui.model.Role
+import com.android.car.scalableui.model.Scale
 import com.android.car.scalableui.panel.DecorPanelController
 import com.android.car.scalableui.panel.PanelUpdatePublisher
 import com.android.systemui.CarSysuiTestCase
 import com.android.systemui.ShellSyncExecutor
 import com.android.systemui.car.CarSystemUiTest
 import com.android.systemui.car.wm.scalableui.panel.controller.PanelControllerInitializer
+import com.android.wm.shell.automotive.AutoDecor
 import com.android.wm.shell.automotive.AutoDecorManager
 import com.android.wm.shell.automotive.AutoSurfaceTransaction
 import com.android.wm.shell.automotive.AutoSurfaceTransactionFactory
@@ -103,8 +106,9 @@ class DecorPanelUnitTest : CarSysuiTestCase() {
         )
 
         doReturn(resources).`when`(context).getResources()
-        doReturn(mockDecorView).`when`(role).getView(any())
-        doReturn(role).`when`(decorPanel).role
+        `when`(panelControllerInitializer.createDecorPanelController(any(), any()))
+            .thenReturn(decorPanelController)
+        `when`(decorPanelController.getView()).thenReturn(mockDecorView)
 
         `when`(autoSurfaceTransactionFactory.createTransaction(any())).thenReturn(
             autoSurfaceTransaction
@@ -131,6 +135,24 @@ class DecorPanelUnitTest : CarSysuiTestCase() {
 
         verify(decorPanelController).refreshTheme()
         verify(decorPanel).reset()
+    }
+
+    @Test
+    fun updateInternal_setsPropertiesOnTransaction() {
+        val autoDecor = mock(AutoDecor::class.java)
+        decorPanel.mAutoDecor = autoDecor
+        decorPanel.bounds = Rect(100, 200, 900, 800)
+        decorPanel.scale = Scale(0.5f, 0.5f)
+        decorPanel.layer = 3
+        decorPanel.isVisible = true
+
+        decorPanel.update(autoSurfaceTransaction, null, false)
+
+        verify(autoSurfaceTransaction).setBounds(autoDecor, Rect(300, 350, 1100, 950))
+        verify(autoSurfaceTransaction).setVisibility(autoDecor, true)
+        verify(autoSurfaceTransaction).setZOrder(autoDecor, 3)
+        verify(autoSurfaceTransaction).setScale(autoDecor, 0.5f, 0.5f)
+        verify(autoSurfaceTransaction).setCrop(autoDecor, Rect(0, 0, 800, 600))
     }
 
     companion object {

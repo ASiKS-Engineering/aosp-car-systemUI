@@ -25,7 +25,6 @@ import android.view.InsetsFrameProvider;
 import android.window.DisplayAreaOrganizer;
 
 import com.android.car.datasubscription.DataSubscriptionMessageCreator;
-import com.android.car.ui.utils.CarUxRestrictionsUtil;
 import com.android.keyguard.KeyguardViewController;
 import com.android.systemui.accessibility.AccessibilityModule;
 import com.android.systemui.accessibility.data.repository.AccessibilityRepositoryModule;
@@ -38,6 +37,8 @@ import com.android.systemui.car.decor.CarPrivacyChipDecorProviderFactory;
 import com.android.systemui.car.decor.CarPrivacyChipViewController;
 import com.android.systemui.car.displayconfig.ExternalDisplayController;
 import com.android.systemui.car.flags.FlagManager;
+import com.android.systemui.car.globalgestures.base.CarGestureBaseModule;
+import com.android.systemui.car.globalgestures.reference.CarGestureReferenceModule;
 import com.android.systemui.car.hvac.HvacControllerModule;
 import com.android.systemui.car.hvac.HvacUiModule;
 import com.android.systemui.car.keyguard.CarKeyguardViewController;
@@ -76,6 +77,7 @@ import com.android.systemui.recents.Recents;
 import com.android.systemui.recents.RecentsImplementation;
 import com.android.systemui.recents.RecentsModule;
 import com.android.systemui.screenshot.ReferenceScreenshotModule;
+import com.android.systemui.selectiontoolbar.dagger.SelectionToolbarModule;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.shade.ShadeEmptyImplModule;
 import com.android.systemui.statusbar.CommandQueue;
@@ -90,6 +92,7 @@ import com.android.systemui.statusbar.policy.IndividualSensorPrivacyControllerIm
 import com.android.systemui.statusbar.policy.SensorPrivacyController;
 import com.android.systemui.statusbar.policy.SensorPrivacyControllerImpl;
 import com.android.systemui.statusbar.policy.dagger.SmartRepliesInflationModule;
+import com.android.systemui.statusbar.quickactions.av.data.QuickActionsAvDataModule;
 import com.android.systemui.unfold.SysUIUnfoldStartableModule;
 import com.android.systemui.wallpapers.dagger.NoopWallpaperModule;
 import com.android.systemui.window.dagger.WindowRootViewBlurNotSupportedModule;
@@ -117,6 +120,8 @@ import javax.inject.Provider;
                 ImeSwitcherMenuModule.class,
                 ExternalDisplayController.StartableModule.class,
                 GestureModule.class,
+                CarGestureBaseModule.class,
+                CarGestureReferenceModule.class,
                 HeadsUpEmptyImplModule.class,
                 HvacControllerModule.class,
                 HvacUiModule.class,
@@ -133,10 +138,12 @@ import javax.inject.Provider;
                 RecentsModule.class,
                 ReferenceScreenshotModule.class,
                 ScreenDecorationsModule.class,
+                SelectionToolbarModule.class,
                 ShadeEmptyImplModule.class,
                 SmartRepliesInflationModule.class,
                 SysUIUnfoldStartableModule.class,
-                WindowRootViewBlurNotSupportedModule.class
+                WindowRootViewBlurNotSupportedModule.class,
+                QuickActionsAvDataModule.class
         },
         subcomponents = {
                 CarSysUIDisplaySubcomponent.class
@@ -263,12 +270,6 @@ abstract class CarSystemUIModule {
     }
 
     @Provides
-    @SysUISingleton
-    static CarUxRestrictionsUtil provideCarUxRestrictionsUtil(Context context) {
-        return CarUxRestrictionsUtil.getInstance(context);
-    }
-
-    @Provides
     @CarPrivacyChipBarType
     static int provideCarPrivacyChipBarType(Context context, SystemBarConfigs systemBarConfigs) {
         InsetsFrameProvider provider = systemBarConfigs.getInsetsFrameProviderByName(
@@ -276,3 +277,4 @@ abstract class CarSystemUIModule {
         return provider != null ? provider.getType() : -1;
     }
 }
+

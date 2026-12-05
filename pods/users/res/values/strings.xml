@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+  -->
+
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Title for button that adds a new profile. [CHAR LIMIT=30] -->
+        <string name="car_add_user">Add a profile</string>
+    <!-- Title of the alert dialog to ask user to confirm creation of new profile. [CHAR LIMIT=30] -->
+        <string name="user_add_profile_title">"Add new profile?"</string>
+    <!-- Message to inform the profile creator that the user it's intended for should customize it for themselves. [CHAR LIMIT=100] -->
+        <string name="user_add_user_message_setup">After you add a new profile, the account holder can customize it.</string>
+    <!-- Message to inform user that the newly created profile will have permissions to update apps for all other profiles. [CHAR LIMIT=100] -->
+        <string name="user_add_user_message_update">Any profile can install an app update, which will then be available to all profiles. </string>
+    <!-- Default name of the new profile created. [CHAR LIMIT=30] -->
+        <string name="car_new_user">New Profile</string>
+    <!-- Title for the dialog that lets users know that the maximum allowed number of profiles on the device has been reached. [CHAR LIMIT=35]-->
+        <string name="profile_limit_reached_title">Profile limit reached</string>
+    <!-- Message that tells people what's the maximum number of profiles allowed on the device. (ICU syntax) [CHAR_LIMIT=NONE]-->
+        <string name="profile_limit_reached_message">
+            {count, plural,
+                =1    {Only one profile can be created.}
+                other {You can add up to # profiles.}
+            }
+        </string>
+    <!-- Message to inform user that the new user profile is loading with additional information on the previous and the next user. [CHAR LIMIT=100] -->
+        <string name="car_loading_profile_developer_message">Loading user (from <xliff:g id="from_user" example="10">%1$d</xliff:g> to <xliff:g id="to_user" example="12">%2$d</xliff:g>)</string>
+    <!-- Title of the alert dialog to ask user to confirm logout. -->
+        <string name="user_logout_title">Are you sure you want to log out?</string>
+    <!-- Message to inform user that all open applications will be closed. -->
+        <string name="user_logout_message">This will close all open applications</string>
+    <!-- Text for button that logs out current user. -->
+        <string name="user_logout">Log out</string>
+</resources>

@@ -23,6 +23,7 @@ android_library {
     static_libs: [
         "CarSystemUI-Shared",
         "CarSystemUI-QC-Footer-Base",
+        "CarSystemUI-Users",
         "car-qc-lib",
     ],
     libs: [

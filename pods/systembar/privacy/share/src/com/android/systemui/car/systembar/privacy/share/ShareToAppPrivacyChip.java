@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.privacy.share;
 
+
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -42,8 +43,8 @@ public class ShareToAppPrivacyChip extends OngoingActivityPrivacyChip {
         this(context, attrs, /* defStyleAttrs= */ 0);
     }
 
-    public ShareToAppPrivacyChip(@NonNull Context context,
-            @Nullable AttributeSet attrs, int defStyleAttrs) {
+    public ShareToAppPrivacyChip(
+            @NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttrs) {
         super(context, attrs, defStyleAttrs);
         mShareLightIcon = getContext().getDrawable(R.drawable.ic_present_to_all_light);
         mShareDarkIcon = getContext().getDrawable(R.drawable.ic_present_to_all_dark);

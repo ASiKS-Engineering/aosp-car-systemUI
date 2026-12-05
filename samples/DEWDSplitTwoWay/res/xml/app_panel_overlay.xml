@@ -1,0 +1,144 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<DecorPanel id="app_panel_overlay" defaultVariant="@id/breakpoint3_hidden" controller="@xml/app_panel_overlay_controller">
+    <Variant id="@+id/base">
+        <Layer layer="100"/>
+        <Corner radius="24dp" />
+    </Variant>
+
+    <Variant id="@+id/breakpoint1" parent="@id/base">
+        <Bounds left="34%"
+            top="2%"
+            right="98%"
+            bottom="98%"
+            topOffset="@*android:dimen/status_bar_height"
+            bottomOffset="@*android:dimen/navigation_bar_height"/>
+    </Variant>
+
+    <Variant id="@+id/breakpoint2" parent="@id/base">
+        <Bounds left="67%"
+            top="2%"
+            right="98%"
+            bottom="98%"
+            topOffset="@*android:dimen/status_bar_height"
+            bottomOffset="@*android:dimen/navigation_bar_height"/>
+    </Variant>
+
+    <Variant id="@+id/breakpoint3" parent="@id/base">
+        <Bounds left="102%"
+            top="2%"
+            right="133%"
+            bottom="98%"
+            topOffset="@*android:dimen/status_bar_height"
+            bottomOffset="@*android:dimen/navigation_bar_height"/>
+    </Variant>
+
+    <Variant id="@+id/immersive1" parent="@id/base">
+        <Bounds left="0%"
+            top="0%"
+            right="100%"
+            bottom="100%"/>
+    </Variant>
+    <Variant id="@+id/immersive2" parent="@id/immersive1" />
+
+    <Variant id="@+id/breakpoint1_hidden" parent="@id/breakpoint1">
+        <Visibility isVisible="false"/>
+    </Variant>
+
+    <Variant id="@+id/breakpoint2_hidden" parent="@id/breakpoint2">
+        <Visibility isVisible="false"/>
+    </Variant>
+
+    <Variant id="@+id/breakpoint3_hidden" parent="@id/breakpoint3">
+        <Visibility isVisible="false"/>
+    </Variant>
+
+    <Variant id="@+id/immersive1_hidden" parent="@id/immersive1">
+        <Visibility isVisible="false"/>
+    </Variant>
+
+    <Variant id="@+id/immersive2_hidden" parent="@id/immersive2">
+        <Visibility isVisible="false"/>
+    </Variant>
+
+    <KeyFrameVariant id="@+id/drag" parent="@id/base">
+        <KeyFrame frame="0" variant="@id/breakpoint1" />
+        <KeyFrame frame="50" variant="@id/breakpoint2" />
+        <KeyFrame frame="100" variant="@id/breakpoint3" />
+    </KeyFrameVariant>
+
+    <Transitions>
+        <!-- Open the panel once there was a transition on the app_panel -->
+        <Transition fromVariant="@id/breakpoint3_hidden" toVariant="@id/breakpoint1">
+            <Event id="_System_TaskOpenEvent" panel="app_panel"/>
+        </Transition>
+        <Transition fromVariant="@id/breakpoint1_hidden" toVariant="@id/breakpoint3">
+            <Event id="_System_TaskPanelEmptyEvent" panel="app_panel"/>
+            <Event id="_System_OnHomeEvent"/>
+        </Transition>
+        <Transition fromVariant="@id/breakpoint2_hidden" toVariant="@id/breakpoint3">
+            <Event id="_System_TaskPanelEmptyEvent" panel="app_panel"/>
+            <Event id="_System_OnHomeEvent"/>
+        </Transition>
+
+        <!-- Hide the panel once the drag animation completed.  -->
+        <Transition toVariant="@id/breakpoint1_hidden"
+            onEvent="_System_OnAnimationEndEvent"
+            onEventTokens="panelId=app_panel_overlay;panelToVariantId=breakpoint1" duration="1" />
+        <Transition toVariant="@id/breakpoint2_hidden"
+            onEvent="_System_OnAnimationEndEvent"
+            onEventTokens="panelId=app_panel_overlay;panelToVariantId=breakpoint2" duration="1" />
+        <Transition toVariant="@id/breakpoint3_hidden"
+            onEvent="_System_OnAnimationEndEvent"
+            onEventTokens="panelId=app_panel_overlay;panelToVariantId=breakpoint3" duration="1" />
+        <Transition toVariant="@id/immersive1_hidden"
+            onEvent="_System_OnAnimationEndEvent"
+            onEventTokens="panelId=app_panel_overlay;panelToVariantId=immersive1" duration="1" />
+        <Transition toVariant="@id/immersive2_hidden"
+            onEvent="_System_OnAnimationEndEvent"
+            onEventTokens="panelId=app_panel_overlay;panelToVariantId=immersive2" duration="1" />
+
+        <!-- Drag -->
+
+        <Transition toVariant="@id/drag">
+            <Event id="_Drag_PanelDragEvent" panelId="grip_bar" />
+        </Transition>
+        <Transition toVariant="@id/breakpoint1">
+            <Event id="_Drag_PanelBreakpoint1Event" panelId="grip_bar" />
+        </Transition>
+        <Transition toVariant="@id/breakpoint2">
+            <Event id="_Drag_PanelBreakpoint2Event" panelId="grip_bar" />
+        </Transition>
+        <Transition toVariant="@id/breakpoint3">
+            <Event id="_Drag_PanelBreakpoint3Event" panelId="grip_bar" />
+        </Transition>
+
+        <!-- Immersive -->
+
+        <Transition fromVariant="@id/breakpoint1" toVariant="@id/immersive1">
+            <Event id="_System_EnterImmersiveMode" panel="app_panel"/>
+        </Transition>
+        <Transition fromVariant="@id/breakpoint2" toVariant="@id/immersive2">
+            <Event id="_System_EnterImmersiveMode" panel="app_panel"/>
+        </Transition>
+        <Transition fromVariant="@id/immersive1" toVariant="@id/breakpoint1">
+            <Event id="_System_ExitImmersiveMode" panel="app_panel"/>
+        </Transition>
+        <Transition fromVariant="@id/immersive2" toVariant="@id/breakpoint2">
+            <Event id="_System_ExitImmersiveMode" panel="app_panel"/>
+        </Transition>
+    </Transitions>
+</DecorPanel>

@@ -13,7 +13,7 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<TaskPanel id="unreactive_panel" defaultVariant="@id/open" role="@array/config_unreactive_activities" displayId="0">
+<TaskPanel id="unreactive_panel" defaultVariant="@id/closed" role="@array/config_unreactive_activities" displayId="0">
     <Variant id="@+id/base">
         <Focus onTransition="false" />
         <Layer layer="@integer/app_grid_panel_layer" />
@@ -30,4 +30,15 @@
             topOffset="@*android:dimen/status_bar_height"
             width="100%" />
     </Variant>
+    <Variant id="@+id/closed" parent="@id/open">
+        <Visibility isVisible="false"/>
+    </Variant>
+
+    <Transitions>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=unreactive_panel" toVariant="@id/open"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=unreactive_panel" toVariant="@id/closed"/>
+        <Transition onEvent="_System_OnHomeEvent" toVariant="@id/closed"/>
+
+        <Transition onEvent="_System_BeforeUserSwitch" fromVariant="@id/open" toVariant="@id/closed"/>
+    </Transitions>
 </TaskPanel>

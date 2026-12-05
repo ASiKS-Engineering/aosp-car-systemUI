@@ -25,6 +25,7 @@ android_library {
         "CarSystemUI-Shared",
         "CarSystemUI-FlexibleUI",
         "car-data-subscription-lib",
+        "statslog-carsystemui",
     ],
     libs: [
         "android.car",

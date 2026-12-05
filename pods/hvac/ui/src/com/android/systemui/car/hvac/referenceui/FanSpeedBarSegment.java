@@ -67,6 +67,12 @@ public class FanSpeedBarSegment extends ImageView {
      */
     public void playTurnOnAnimation(int delayMs, int duration) {
         getContext().getMainExecutor().execute(() -> {
+            // Expand to the full size of the view if it is known
+            int targetWidth = getWidth() + getHeight();
+            if (targetWidth <= 0) {
+                targetWidth = mDotExpandedSize;
+            }
+            mDotWidthExpandAnimator.setIntValues(mDotSize, targetWidth);
             mDotWidthExpandAnimator.setStartDelay(delayMs);
             mDotWidthExpandAnimator.setDuration(duration);
             mDotWidthExpandAnimator.start();
@@ -79,6 +85,11 @@ public class FanSpeedBarSegment extends ImageView {
      */
     public void playTurnOffAnimation(int delayMs, int duration) {
         getContext().getMainExecutor().execute(() -> {
+            int targetWidth = getWidth() + getHeight();
+            if (targetWidth <= 0) {
+                targetWidth = mDotExpandedSize;
+            }
+            mDotWidthExpandAnimator.setIntValues(mDotSize, targetWidth);
             mDotWidthExpandAnimator.setStartDelay(delayMs);
             mDotWidthExpandAnimator.setDuration(duration);
             mDotWidthExpandAnimator.reverse();

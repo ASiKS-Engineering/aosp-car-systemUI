@@ -24,8 +24,6 @@ import android.car.hardware.CarPropertyConfig;
 import android.car.hardware.CarPropertyValue;
 import android.content.Context;
 import android.content.res.Resources;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.RelativeLayout;
@@ -49,13 +47,6 @@ public class FanSpeedBar extends RelativeLayout implements HvacView {
 
     private int mHvacGlobalAreaId;
 
-    private int mButtonActiveTextColor;
-    private int mButtonInactiveTextColor;
-
-    private int mFanOffActiveBgColor;
-    private int mFanMaxActiveBgColor;
-
-    private float mCornerRadius;
 
     private TextView mMaxButton;
     private TextView mOffButton;
@@ -96,21 +87,6 @@ public class FanSpeedBar extends RelativeLayout implements HvacView {
         inflate(getContext(), R.layout.fan_speed, this);
 
         Resources res = getContext().getResources();
-        // The fanspeed bar is set as height 72dp to match min tap target size. However it is
-        // inset by fan speed inset to make it appear thinner.
-        int barHeight = res.getDimensionPixelSize(R.dimen.hvac_fan_speed_bar_height);
-        int insetHeight = res.getDimensionPixelSize(R.dimen.hvac_fan_speed_bar_vertical_inset);
-        mCornerRadius = (float) (barHeight - 2 * insetHeight) / 2;
-
-        mFanOffActiveBgColor = res.getColor(R.color.hvac_fanspeed_off_active_bg,
-                getContext().getTheme());
-
-        mButtonActiveTextColor = res.getColor(R.color.hvac_fanspeed_off_active_text_color,
-                getContext().getTheme());
-        mButtonInactiveTextColor = res.getColor(R.color.hvac_fanspeed_off_inactive_text_color,
-                getContext().getTheme());
-        mFanMaxActiveBgColor = res.getColor(R.color.hvac_fanspeed_segment_color,
-                getContext().getTheme());
         mHvacGlobalAreaId = res.getInteger(R.integer.hvac_global_area_id);
         mMinFanSpeedSupportedByUi = res.getInteger(R.integer.hvac_min_fan_speed);
         mMaxFanSpeedSupportedByUi = res.getInteger(R.integer.hvac_max_fan_speed);
@@ -189,6 +165,17 @@ public class FanSpeedBar extends RelativeLayout implements HvacView {
         return mHvacGlobalAreaId;
     }
 
+    private static final int[] STATE_HVAC_UNAVAILABLE = {R.attr.hvacStateUnavailable};
+
+    @Override
+    public int[] onCreateDrawableState(int extraSpace) {
+        final int[] drawableState = super.onCreateDrawableState(extraSpace + 1);
+        if (!shouldAllowControl()) {
+            mergeDrawableStates(drawableState, STATE_HVAC_UNAVAILABLE);
+        }
+        return drawableState;
+    }
+
     @Override
     protected void onFinishInflate() {
         super.onFinishInflate();
@@ -208,19 +195,11 @@ public class FanSpeedBar extends RelativeLayout implements HvacView {
         mFanSpeedButtons.add(mMaxButton);
         setFanSpeedButtonListeners();
 
-        // Set the corner radius of the off/max button based on the height of the bar to get a
-        // pill-shaped border.
-        GradientDrawable offButtonBg = new GradientDrawable();
-        offButtonBg.setCornerRadii(new float[]{mCornerRadius, mCornerRadius, 0, 0,
-                0, 0, mCornerRadius, mCornerRadius});
-        mOffButton.setBackground(offButtonBg);
-        mOffButton.setTextColor(mButtonInactiveTextColor);
+        mOffButton.setBackgroundResource(R.drawable.hvac_fan_speed_off_button_bg);
+        mOffButton.setTextColor(mContext.getColorStateList(R.color.hvac_fanspeed_text_color));
 
-        GradientDrawable maxButtonBg = new GradientDrawable();
-        maxButtonBg.setCornerRadii(new float[]{0, 0, mCornerRadius, mCornerRadius,
-                mCornerRadius, mCornerRadius, 0, 0});
-        mMaxButton.setBackground(maxButtonBg);
-        mMaxButton.setTextColor(mButtonInactiveTextColor);
+        mMaxButton.setBackgroundResource(R.drawable.hvac_fan_speed_max_button_bg);
+        mMaxButton.setTextColor(mContext.getColorStateList(R.color.hvac_fanspeed_text_color));
         updateViewPerAvailability();
     }
 
@@ -245,37 +224,18 @@ public class FanSpeedBar extends RelativeLayout implements HvacView {
 
     private void setOffAndMaxButtonsActiveState(int fanSpeed) {
         mContext.getMainExecutor().execute(() -> {
-            setOffButtonActive(fanSpeed == mMinFanSpeedSupportedByUi);
-            setMaxButtonActive(fanSpeed == mMaxFanSpeedSupportedByUi);
+            mOffButton.setSelected(fanSpeed == mMinFanSpeedSupportedByUi);
+            mMaxButton.setSelected(fanSpeed == mMaxFanSpeedSupportedByUi);
         });
     }
-
-    private void setMaxButtonActive(boolean active) {
-        GradientDrawable background = (GradientDrawable) mMaxButton.getBackground();
-        if (active) {
-            background.setColor(mFanMaxActiveBgColor);
-            mMaxButton.setTextColor(mButtonActiveTextColor);
-        } else {
-            background.setColor(Color.TRANSPARENT);
-            mMaxButton.setTextColor(mButtonInactiveTextColor);
-        }
-    }
-
-    private void setOffButtonActive(boolean active) {
-        GradientDrawable background = (GradientDrawable) mOffButton.getBackground();
-        if (active) {
-            background.setColor(mFanOffActiveBgColor);
-            mOffButton.setTextColor(mButtonActiveTextColor);
-        } else {
-            background.setColor(Color.TRANSPARENT);
-            mOffButton.setTextColor(mButtonInactiveTextColor);
-        }
-    }
-
     private OnClickListener getOnClickListener(int fanSpeed) {
         return v -> {
             if (shouldAllowControl()) {
                 mHvacPropertySetter.setHvacProperty(HVAC_FAN_SPEED, getAreaId(), fanSpeed);
+            } else {
+                if (mHvacPropertySetter != null) {
+                    mHvacPropertySetter.setHvacProperty(HVAC_POWER_ON, mHvacGlobalAreaId, true);
+                }
             }
         };
     }
@@ -283,6 +243,7 @@ public class FanSpeedBar extends RelativeLayout implements HvacView {
     private void updateViewPerAvailability() {
         mContext.getMainExecutor().execute(() -> {
             setAlpha(shouldAllowControl() ? mOnAlpha : mOffAlpha);
+            refreshDrawableState();
         });
     }
 

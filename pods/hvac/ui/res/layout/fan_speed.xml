@@ -18,11 +18,12 @@
     android:layout_height="match_parent">
     <LinearLayout
         android:id="@+id/segment_container"
-        android:layout_width="@dimen/hvac_fan_speed_bar_width"
+        android:layout_width="match_parent"
         android:layout_height="@dimen/hvac_fan_speed_bar_height"
         android:layout_centerInParent="true"
         android:orientation="horizontal"
-        android:background="@drawable/fan_speed_inset"
+        android:background="@drawable/ic_fan_speed_bg"
+        android:padding="0dp"
         android:layout_marginStart="@dimen/hvac_fan_speed_bar_margin"
         android:layout_marginEnd="@dimen/hvac_fan_speed_bar_margin">
         <TextView

@@ -50,6 +50,9 @@ import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.shared.R;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.Main;
+import com.android.systemui.process.ProcessWrapper;
+import com.android.systemui.user.domain.interactor.HeadlessSystemUserMode;
+import com.android.systemui.util.settings.GlobalSettings;
 
 import java.io.PrintWriter;
 import java.util.List;
@@ -69,7 +72,7 @@ import javax.inject.Inject;
  * </ul>
  */
 @SysUISingleton
-public final class DisplayInputSinkController implements CoreStartable {
+public class DisplayInputSinkController implements CoreStartable {
     private static final String TAG = "DisplayInputLock";
     // 4 displays would be enough for most systems.
     private static final int INITIAL_INPUT_SINK_CAPACITY = 4;
@@ -82,7 +85,11 @@ public final class DisplayInputSinkController implements CoreStartable {
 
     private final CarServiceProvider mCarServiceProvider;
     private final Handler mHandler;
+    private final UserManager mUserManager;
+    private final ProcessWrapper mProcessWrapper;
+    private final HeadlessSystemUserMode mHeadlessSystemUserMode;
     private final DisplayManager mDisplayManager;
+    private final GlobalSettings mGlobalSettings;
     private final ContentObserver mSettingsObserver;
 
     // Map of input sinks per display that are currently on going. (key: displayId)
@@ -140,23 +147,34 @@ public final class DisplayInputSinkController implements CoreStartable {
 
     @Inject
     public DisplayInputSinkController(Context context, @Main Handler handler,
-            CarServiceProvider carServiceProvider) {
-        this(context, handler, carServiceProvider,
-                new SparseArray<DisplayInputSink>(INITIAL_INPUT_SINK_CAPACITY),
-                new ArraySet<Integer>(INITIAL_INPUT_SINK_CAPACITY),
-                new ArraySet<String>(INITIAL_INPUT_SINK_CAPACITY),
-                new SparseArray<Display>(INITIAL_INPUT_SINK_CAPACITY));
+            CarServiceProvider carServiceProvider, UserManager userManager,
+            ProcessWrapper processWrapper, HeadlessSystemUserMode headlessSystemUserMode,
+            GlobalSettings globalSettings) {
+        this(context, handler, carServiceProvider, userManager, processWrapper,
+                headlessSystemUserMode, globalSettings,
+                new SparseArray<>(INITIAL_INPUT_SINK_CAPACITY),
+                new ArraySet<>(INITIAL_INPUT_SINK_CAPACITY),
+                new ArraySet<>(INITIAL_INPUT_SINK_CAPACITY),
+                new SparseArray<>(INITIAL_INPUT_SINK_CAPACITY));
     }
 
     @VisibleForTesting
     DisplayInputSinkController(Context context, @Main Handler handler,
             CarServiceProvider carServiceProvider,
+            UserManager userManager,
+            ProcessWrapper processWrapper,
+            HeadlessSystemUserMode headlessSystemUserMode,
+            GlobalSettings globalSettings,
             SparseArray<DisplayInputSink> displayInputSinks,
             ArraySet<Integer> displayInputLockedDisplays,
             ArraySet<String> displayInputLockSetting,
             SparseArray<Display> passengerDisplays) {
         mContext = context;
         mHandler = handler;
+        mUserManager = userManager;
+        mProcessWrapper = processWrapper;
+        mHeadlessSystemUserMode = headlessSystemUserMode;
+        mGlobalSettings = globalSettings;
         mDisplayManager = mContext.getSystemService(DisplayManager.class);
         mSettingsObserver = new ContentObserver(mHandler) {
             @Override
@@ -176,20 +194,19 @@ public final class DisplayInputSinkController implements CoreStartable {
 
     @Override
     public void start() {
-        if (!UserManager.isVisibleBackgroundUsersEnabled()) {
+        if (!mUserManager.isVisibleBackgroundFullUsersSupported()) {
             Slog.i(TAG, "Disable DisplayInputSinkController for non MUMD system");
             return;
         }
-        if (UserHandle.myUserId() != UserHandle.USER_SYSTEM
-                && UserManager.isHeadlessSystemUserMode()) {
+        if (!mProcessWrapper.isSystemUser()
+                && mHeadlessSystemUserMode.isHeadlessSystemUserMode()) {
             Slog.i(TAG, "Disable DisplayInputSinkController for non system user "
                     + UserHandle.myUserId());
             return;
         }
 
         mCarServiceProvider.addListener(mCarServiceOnConnectedListener);
-        mContext.getContentResolver().registerContentObserver(DISPLAY_INPUT_LOCK_URI,
-                /* notifyForDescendants= */ false, mSettingsObserver);
+        mGlobalSettings.registerContentObserverAsync(DISPLAY_INPUT_LOCK_URI, mSettingsObserver);
         mDisplayManager.registerDisplayListener(mDisplayListener, mHandler);
     }
 
@@ -282,8 +299,7 @@ public final class DisplayInputSinkController implements CoreStartable {
     }
 
     private String getDisplayInputLockSettingValue() {
-        return Settings.Global.getString(mContext.getContentResolver(),
-                CarSettings.Global.DISPLAY_INPUT_LOCK);
+        return mGlobalSettings.getString(CarSettings.Global.DISPLAY_INPUT_LOCK);
     }
 
     private void parseDisplayInputLockSettingValue(@NonNull String settingKey,
@@ -364,7 +380,7 @@ public final class DisplayInputSinkController implements CoreStartable {
             };
             mHandler.post(r);
         };
-        mDisplayInputSinks.put(displayId, new DisplayInputSink(display, callback));
+        mDisplayInputSinks.put(displayId, createDisplayInputSink(display, callback));
         // Now that the display input lock is started, let's inform the user of it.
         showDisplayInputLockToast(displayId, displayContext,
                 R.string.display_input_lock_started_text);
@@ -388,7 +404,7 @@ public final class DisplayInputSinkController implements CoreStartable {
                 mCarPowerManager.notifyUserActivity(event.getDisplayId());
             }
         };
-        mDisplayInputSinks.put(displayId, new DisplayInputSink(display, callback));
+        mDisplayInputSinks.put(displayId, createDisplayInputSink(display, callback));
     }
 
     @VisibleForTesting
@@ -403,6 +419,12 @@ public final class DisplayInputSinkController implements CoreStartable {
                 R.string.display_input_lock_stopped_text);
         removeDisplayInputSink(displayId);
         mDisplayInputLockedDisplays.remove(displayId);
+    }
+
+    @VisibleForTesting
+    DisplayInputSink createDisplayInputSink(Display display,
+            DisplayInputSink.OnInputEventListener callback) {
+        return new DisplayInputSink(display, callback);
     }
 
     /**

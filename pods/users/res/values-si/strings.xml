@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="car_add_user" msgid="6545642773936078477">"පැතිකඩක් එක් කරන්න"</string>
+    <string name="user_add_profile_title" msgid="770307936917653723">"නව පැතිකඩ එක් කරන්න ද?"</string>
+    <string name="user_add_user_message_setup" msgid="8393400615457142354">"ඔබ නව පැතිකඩක් එක් කළ පසු, ගිණුම් හිමිකරුට එය අභිරුචිකරණය කළ හැකි ය."</string>
+    <string name="user_add_user_message_update" msgid="2703200549686489438">"ඕනෑම පැතිකඩකට යෙදුම් යාවත්කාලීනයක් ස්ථාපනය කළ හැකි අතර, එය පසුව සියලු පැතිකඩවලට ලබා ගත හැකි වනු ඇත."</string>
+    <string name="car_new_user" msgid="1217741346419316625">"නව පැතිකඩ"</string>
+    <string name="profile_limit_reached_title" msgid="7740367563341860859">"පැතිකඩ සීමාවට ළඟා විය"</string>
+    <string name="profile_limit_reached_message" msgid="124672007424200877">"{count,plural, =1{එක් පැතිකඩක් පමණක් තැනිය හැකි ය.}one{ඔබට පැතිකඩවල් #ක් දක්වා එක් කළ හැකි ය.}other{ඔබට පැතිකඩවල් #ක් දක්වා එක් කළ හැකි ය.}}"</string>
+    <string name="car_loading_profile_developer_message" msgid="4942545775733696602">"පරිශීලකයා පූරණ වෙමින් (<xliff:g id="FROM_USER">%1$d</xliff:g> සිට <xliff:g id="TO_USER">%2$d</xliff:g> වෙත)"</string>
+    <string name="user_logout_title" msgid="6979291488625686112">"ඔබට වරනය විය යුතු බව ඔබට සහතික ද?"</string>
+    <string name="user_logout_message" msgid="6132412996935053451">"මෙය සියලු විවෘත යෙදුම් වසනු ඇත"</string>
+    <string name="user_logout" msgid="3525826808806578302">"වරන්න"</string>
+</resources>

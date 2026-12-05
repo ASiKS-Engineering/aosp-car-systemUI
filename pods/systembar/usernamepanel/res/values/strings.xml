@@ -18,4 +18,9 @@
 <resources>
     <!-- Intent binding to long press action of user profile icon in car top system bar. -->
     <string name="user_profile_long_press_intent" translatable="false"></string>
+
+    <!-- Quick Controls: Message to be displayed as the footer button to launch profiles and accounts settings [CHAR LIMIT=45] -->
+    <string name="qc_footer_profiles_accounts_settings">Profiles &amp; accounts settings</string>
+    <string name="system_bar_user_avatar">User Avatar</string>
+    <string name="system_bar_user_name_text">User Name Text</string>
 </resources>

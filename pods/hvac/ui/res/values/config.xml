@@ -37,4 +37,15 @@
         below the border results in the panel being expanded back to the original height.
     -->
     <integer name="hvac_panel_settle_close_percentage">50</integer>
+
+    <!--
+        List of system bar names that should register HvacPanelOverlayViewController's
+        DragCloseTouchListener
+    -->
+    <string-array name="config_registerHvacDragCloseListener" translatable="false">
+        <item>TopCarSystemBar</item>
+        <item>BottomCarSystemBar</item>
+        <item>LeftCarSystemBar</item>
+        <item>RightCarSystemBar</item>
+    </string-array>
 </resources>

@@ -104,7 +104,8 @@ public class SetupPanelControllerTest extends CarSysuiTestCase {
         mController.onPanelVisibilityChanged(false);
 
         ArgumentCaptor<Intent> captor = ArgumentCaptor.forClass(Intent.class);
-        verify(mMockContext).startActivityAsUser(captor.capture(), eq(UserHandle.of(TEST_USER_ID)));
+        verify(mMockContext).startActivityAsUser(captor.capture(), any(),
+                eq(UserHandle.of(TEST_USER_ID)));
         assertThat(captor.getValue().hasCategory(Intent.CATEGORY_HOME)).isTrue();
         assertThat(captor.getValue().getPackage()).isEqualTo(SUW_PACKAGE);
     }
@@ -118,6 +119,6 @@ public class SetupPanelControllerTest extends CarSysuiTestCase {
         // set panel as invisible
         mController.onPanelVisibilityChanged(false);
 
-        verify(mMockContext, never()).startActivityAsUser(any(), any());
+        verify(mMockContext, never()).startActivityAsUser(any(), any(), any());
     }
 }

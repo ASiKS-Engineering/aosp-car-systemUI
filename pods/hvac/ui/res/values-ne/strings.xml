@@ -19,4 +19,7 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="fan_speed_max" msgid="4181944155856195034">"अधिकतम"</string>
     <string name="fan_speed_off" msgid="4353572564639757869">"अफ छ"</string>
+    <string name="hvac_off" msgid="1571133307240895868">"अफ"</string>
+    <string name="hvac_decrease_button_label" msgid="2334360773334432170">"तापक्रम घटाउनुहोस्"</string>
+    <string name="hvac_increase_button_label" msgid="1233311667449674510">"तापक्रम बढाउनुहोस्"</string>
 </resources>

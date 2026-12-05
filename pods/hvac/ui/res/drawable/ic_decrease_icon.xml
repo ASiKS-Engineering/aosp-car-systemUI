@@ -20,7 +20,7 @@
     android:viewportWidth="48"
     android:viewportHeight="48">
     <path
-        android:fillColor="@color/hvac_temperature_control_icon_fill_color"
+        android:fillColor="@android:color/white"
         android:pathData="M38 26H10v-4h28v4z" />
     <path
         android:pathData="M0 0h48v48H0z" />

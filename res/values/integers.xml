@@ -16,27 +16,8 @@
 -->
 
 <resources>
-    <!-- Full screen user switcher column number -->
-    <integer name="user_fullscreen_switcher_num_col">3</integer>
-
-    <!-- Timeout values in milliseconds for displaying volume dialog-->
-    <integer name="car_volume_dialog_display_normal_timeout">3000</integer>
-    <integer name="car_volume_dialog_display_hovering_timeout">16000</integer>
-    <integer name="car_volume_dialog_display_expanded_normal_timeout">6000</integer>
-    <integer name="car_volume_dialog_display_expanded_hovering_timeout">32000</integer>
-
-    <!-- Toast on Keyguard show duration -->
-    <integer name="car_keyguard_toast_show_duration_millisecond">2000</integer>
 
     <!-- Privacy chip animation transition duration -->
-    <integer name="privacy_chip_animation_transition_duration">500</integer>
     <!-- Privacy chip pill to circle animation delay -->
     <integer name="privacy_chip_pill_to_circle_delay">2000</integer>
-    <!-- Privacy chip no sensor usage animation delay -->
-    <integer name="privacy_chip_no_sensor_usage_delay">15000</integer>
-    <!-- Immersive privacy indicator animation duration. -->
-    <integer name="privacy_indicator_animation_duration">500</integer>
-
-    <integer name="overlay_panel_blur_corner_radius">20</integer>
-    <integer name="overlay_panel_blur_radius">20</integer>
 </resources>

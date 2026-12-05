@@ -53,8 +53,7 @@ public final class DisplayInputSink {
 
     private BaseIWindow mFakeWindow;
     private InputTransferToken mFocusGrantToken;
-    @VisibleForTesting
-    InputEventReceiver mInputEventReceiver;
+    private InputEventReceiver mInputEventReceiver;
 
     /**
      * Construct a new {@link DisplayInputSink}.
@@ -154,6 +153,11 @@ public final class DisplayInputSink {
                 .append("', inputChannelToken=")
                 .append(mInputEventReceiver != null ? mInputEventReceiver.getToken() : "null");
         return sb.toString();
+    }
+
+    @VisibleForTesting
+    InputEventReceiver getInputEventReceiver() {
+        return mInputEventReceiver;
     }
 
     /**

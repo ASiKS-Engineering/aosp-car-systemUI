@@ -97,4 +97,64 @@ public class StatusIconView extends ImageView implements CarSystemBarElement {
     public boolean disableForLockTaskModeLocked() {
         return mDisableForLockTaskModeLocked;
     }
+
+    private boolean mWasSelectedState = false;
+
+    @Override
+    public void setSelected(boolean selected) {
+        super.setSelected(selected);
+        checkSelectionStateChanged();
+    }
+
+    @Override
+    protected void drawableStateChanged() {
+        super.drawableStateChanged();
+        checkSelectionStateChanged();
+    }
+
+    private void checkSelectionStateChanged() {
+        boolean isSelectedState = isSelected();
+        int[] state = getDrawableState();
+        if (state != null) {
+            for (int s : state) {
+                if (s == android.R.attr.state_selected) {
+                    isSelectedState = true;
+                    break;
+                }
+            }
+        }
+        if (mWasSelectedState != isSelectedState) {
+            mWasSelectedState = isSelectedState;
+            if (isAttachedToWindow()) {
+                animateSelectionMorph(isSelectedState);
+            }
+        }
+    }
+
+    private void animateSelectionMorph(boolean selected) {
+        animate().cancel();
+        int animDuration = getContext().getResources().getInteger(
+                android.R.integer.config_shortAnimTime);
+        if (selected) {
+            setScaleX(0.85f);
+            setScaleY(0.85f);
+            animate()
+                    .scaleX(1.0f)
+                    .scaleY(1.0f)
+                    .setDuration(animDuration)
+                    .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(
+                            getContext(), android.R.interpolator.fast_out_slow_in))
+                    .start();
+        } else {
+            setScaleX(1.08f);
+            setScaleY(1.08f);
+            animate()
+                    .scaleX(1.0f)
+                    .scaleY(1.0f)
+                    .setDuration(animDuration)
+                    .setInterpolator(android.view.animation.AnimationUtils.loadInterpolator(
+                            getContext(), android.R.interpolator.fast_out_slow_in))
+                    .start();
+        }
+    }
 }

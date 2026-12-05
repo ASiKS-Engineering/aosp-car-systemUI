@@ -16,33 +16,29 @@
 
 package com.android.systemui.car.hvac.referenceui;
 
-import android.annotation.ColorInt;
+import android.car.VehiclePropertyIds;
+import android.car.hardware.CarPropertyValue;
 import android.content.Context;
-import android.content.res.Resources;
-import android.content.res.TypedArray;
-import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
-import android.util.Log;
-import android.view.View;
 
 import androidx.annotation.Nullable;
-import androidx.annotation.VisibleForTesting;
 
 import com.android.systemui.car.hvac.TemperatureControlView;
 import com.android.systemui.car.hvac.ui.R;
 
 /**
  * {@link TemperatureControlView} with an added feature of the temperature control bar background
- * adjusting based on the temperature set.
+ * adjusting based on the temperature set vs current temperature.
  */
 public class BackgroundAdjustingTemperatureControlView extends TemperatureControlView {
 
     private static final String TAG = "BgAdjTemperatureCtlView";
 
-    private View mTemperatureBarView;
-    private int[] mUpperLimits;
-    private @ColorInt int[] mTempColors;
-    private int mOffColor;
+    private float mCurrentAmbientTempC = Float.NaN;
+
+    private static final int[] STATE_HVAC_WARM = {R.attr.hvacStateWarm};
+    private static final int[] STATE_HVAC_COLD = {R.attr.hvacStateCold};
+    private static final int[] STATE_HVAC_UNAVAILABLE = {R.attr.hvacStateUnavailable};
 
     public BackgroundAdjustingTemperatureControlView(Context context,
             @Nullable AttributeSet attrs) {
@@ -50,63 +46,37 @@ public class BackgroundAdjustingTemperatureControlView extends TemperatureContro
     }
 
     @Override
-    public void onFinishInflate() {
-        mTemperatureBarView = findViewById(R.id.hvac_temperature_bar);
-
-        Resources res = getResources();
-        mUpperLimits = res.getIntArray(R.array.hvac_temperature_control_levels);
-
-        TypedArray colorRes = res.obtainTypedArray(R.array.hvac_temperature_level_backgrounds);
-        mTempColors = new int[colorRes.length()];
-        for (int i = 0; i < colorRes.length(); i++) {
-            int color = res.getColor(colorRes.getResourceId(i,
-                    R.color.hvac_temperature_default_bg_color), getContext().getTheme());
-            mTempColors[i] = color;
+    public void onPropertyChanged(CarPropertyValue value) {
+        if (value.getPropertyId() == VehiclePropertyIds.HVAC_TEMPERATURE_CURRENT) {
+            mCurrentAmbientTempC = (Float) value.getValue();
         }
-        colorRes.recycle();
-
-        mOffColor = res.getColor(R.color.hvac_temperature_off_text_bg_color,
-                getContext().getTheme());
-        // call super.onFinishInflate() last since it may trigger other methods like
-        // updateTemperatureViewUiThread() which can't execute prior to these fixtures being set
-        super.onFinishInflate();
+        // This will call updateTemperatureView() which posts updateTemperatureViewUiThread()
+        super.onPropertyChanged(value);
     }
 
     @Override
     protected void updateTemperatureViewUiThread() {
-        mTempTextView.setText(getTempInDisplay());
-        ((GradientDrawable) mTemperatureBarView.getBackground()).setColor(
-                isTemperatureAvailableForChange()
-                        ? getTemperatureColor(getCurrentTempC())
-                        : mOffColor);
-        boolean canChangeTemperature = isTemperatureAvailableForChange();
-        mIncreaseButton.setVisibility(canChangeTemperature ? View.VISIBLE : View.INVISIBLE);
-        mDecreaseButton.setVisibility(canChangeTemperature ? View.VISIBLE : View.INVISIBLE);
+        super.updateTemperatureViewUiThread();
+        // Update drawable state to trigger background color animation in XML selector
+        refreshDrawableState();
     }
 
-    @VisibleForTesting
-    int[] getUpperLimits() {
-        return mUpperLimits;
-    }
+    @Override
+    public int[] onCreateDrawableState(int extraSpace) {
+        final int[] drawableState = super.onCreateDrawableState(extraSpace + 2);
 
-    @VisibleForTesting
-    @ColorInt
-    int[] getTempColors() {
-        return mTempColors;
-    }
+        if (!isTemperatureAvailableForChange()) {
+            mergeDrawableStates(drawableState, STATE_HVAC_UNAVAILABLE);
+            return drawableState;
+        }
 
-    @VisibleForTesting
-    @ColorInt
-    int getTemperatureColor(float temperatureC) {
-        for (int i = 0; i < mUpperLimits.length; i++) {
-            float upperLimit = mUpperLimits[i] / 10f;
-            int tempColor = mTempColors[i];
-            if (temperatureC <= upperLimit) {
-                return tempColor;
+        if (!Float.isNaN(mCurrentAmbientTempC)) {
+            if (getCurrentTempC() > mCurrentAmbientTempC) {
+                mergeDrawableStates(drawableState, STATE_HVAC_WARM);
+            } else if (getCurrentTempC() < mCurrentAmbientTempC) {
+                mergeDrawableStates(drawableState, STATE_HVAC_COLD);
             }
         }
-        Log.w(TAG, "getTemperatureColor: Temperature set is not within the range defined. "
-                + "Returning the last color defined instead.");
-        return mTempColors[mTempColors.length - 1];
+        return drawableState;
     }
 }

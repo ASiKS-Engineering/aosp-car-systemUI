@@ -33,7 +33,6 @@ import androidx.constraintlayout.motion.widget.MotionLayout;
 import com.android.systemui.car.flexibleui.CarSystemBarElement;
 import com.android.systemui.car.flexibleui.CarSystemBarElementFlags;
 import com.android.systemui.car.flexibleui.CarSystemBarElementResolver;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.systembar.panel.AnimatedStatusIcon;
 
 import java.util.concurrent.Executors;
@@ -45,26 +44,30 @@ import java.util.concurrent.TimeUnit;
  * android.hardware.SensorPrivacyManager.Sensors.Sensor} (such as microphone and camera) is being
  * used.
  *
- * State flows:
- * Base state:
+ * <p>State flows: Base state:
+ *
  * <ul>
- * <li>INVISIBLE - Start Sensor Use ->> Sensor Status?</li>
+ *   <li>INVISIBLE - Start Sensor Use ->> Sensor Status?
  * </ul>
+ *
  * Sensor On:
+ *
  * <ul>
- * <li>Sensor Status? - On ->> ACTIVE_INIT</li>
- * <li>ACTIVE_INIT - delay ->> ACTIVE/ACTIVE_SELECTED</li>
- * <li>ACTIVE/ACTIVE_SELECTED - Stop Sensor Use ->> INACTIVE/INACTIVE_SELECTED</li>
- * <li>INACTIVE/INACTIVE_SELECTED - delay/close panel ->> INVISIBLE</li>
+ *   <li>Sensor Status? - On ->> ACTIVE_INIT
+ *   <li>ACTIVE_INIT - delay ->> ACTIVE/ACTIVE_SELECTED
+ *   <li>ACTIVE/ACTIVE_SELECTED - Stop Sensor Use ->> INACTIVE/INACTIVE_SELECTED
+ *   <li>INACTIVE/INACTIVE_SELECTED - delay/close panel ->> INVISIBLE
  * </ul>
+ *
  * Sensor Off:
+ *
  * <ul>
- * <li>Sensor Status? - Off ->> SENSOR_OFF</li>
- * <li>SENSOR_OFF - panel opened ->> SENSOR_OFF_SELECTED</li>
+ *   <li>Sensor Status? - Off ->> SENSOR_OFF
+ *   <li>SENSOR_OFF - panel opened ->> SENSOR_OFF_SELECTED
  * </ul>
  */
-public abstract class PrivacyChip extends MotionLayout implements AnimatedStatusIcon,
-        CarSystemBarElement {
+public abstract class PrivacyChip extends MotionLayout
+        implements AnimatedStatusIcon, CarSystemBarElement {
     private static final boolean DEBUG = Build.IS_DEBUGGABLE;
     private static final String TAG = "PrivacyChip";
 
@@ -94,23 +97,23 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
         this(context, attrs, /* defStyleAttrs= */ 0);
     }
 
-    public PrivacyChip(@NonNull Context context,
-            @Nullable AttributeSet attrs, int defStyleAttrs) {
+    public PrivacyChip(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttrs) {
         super(context, attrs, defStyleAttrs);
 
         mElementControllerClassAttr =
                 CarSystemBarElementResolver.getElementControllerClassFromAttributes(context, attrs);
         mSystemBarDisableFlags =
-                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisableFlagsFromAttributes(
+                        context, attrs);
         mSystemBarDisable2Flags =
-                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getStatusBarManagerDisable2FlagsFromAttributes(
+                        context, attrs);
         mDisableForLockTaskModeLocked =
-                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(context,
-                        attrs);
+                CarSystemBarElementFlags.getDisableForLockTaskModeLockedFromAttributes(
+                        context, attrs);
 
-        mDelayPillToCircle = getResources().getInteger(R.integer.privacy_chip_pill_to_circle_delay);
+        mDelayPillToCircle = getResources().getInteger(
+                com.android.systemui.car.shared.R.integer.privacy_chip_pill_to_circle_delay);
         mDelayToNoSensorUsage = getNoSensorUsageDelay();
 
         mExecutor = Executors.newSingleThreadScheduledExecutor();
@@ -121,11 +124,14 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
     }
 
     /**
-     * Returns the delay in milliseconds before the chip transitions from an inactive state
-     * to an invisible state when no sensor is in use.
+     * Returns the delay in milliseconds before the chip transitions from an inactive state to an
+     * invisible state when no sensor is in use.
      */
     protected int getNoSensorUsageDelay() {
-        return getResources().getInteger(R.integer.privacy_chip_no_sensor_usage_delay);
+        return getResources()
+                .getInteger(
+                        com.android.systemui.car.systembar.privacy.base.R.integer
+                                .privacy_chip_no_sensor_usage_delay);
     }
 
     @Override
@@ -160,7 +166,8 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
                         // indicator shows up, set its background with a drawable with border.
                         // Reset the background to default after that (in onTransitionStarted()).
                         if (Float.compare(progress, 1.0f) == 0
-                                && startId == R.id.active_init && endId == R.id.active) {
+                                && startId == R.id.active_init
+                                && endId == R.id.active) {
                             showIndicatorBorder(true);
                         }
                     }
@@ -180,9 +187,8 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
     }
 
     /**
-     * Sets whether the sensor is enabled or disabled.
-     * If enabled, animates to {@link AnimationStates#INVISIBLE}.
-     * Otherwise, animates to {@link AnimationStates#SENSOR_OFF}.
+     * Sets whether the sensor is enabled or disabled. If enabled, animates to {@link
+     * AnimationStates#INVISIBLE}. Otherwise, animates to {@link AnimationStates#SENSOR_OFF}.
      */
     @UiThread
     public void setSensorEnabled(boolean enabled) {
@@ -299,19 +305,24 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
     protected void setContentDescription(boolean isSensorOff) {
         String contentDescription;
         if (isSensorOff) {
-            contentDescription = getResources().getString(R.string.privacy_chip_off_content,
-                    getSensorNameWithFirstLetterCapitalized());
+            contentDescription =
+                    getResources()
+                            .getString(
+                                    com.android.systemui.car.systembar.privacy.base.R.string
+                                            .privacy_chip_off_content,
+                                    getSensorNameWithFirstLetterCapitalized());
         } else {
-            contentDescription = getResources().getString(
-                    com.android.systemui.res.R.string.ongoing_privacy_chip_content_multiple_apps,
-                    getSensorName());
+            contentDescription =
+                    getResources()
+                            .getString(
+                                    com.android.systemui.res.R.string
+                                            .ongoing_privacy_chip_content_multiple_apps,
+                                    getSensorName());
         }
         setContentDescription(contentDescription);
     }
 
-    /**
-     * Call to update view icons if the returned icons in the overridden getters methods change.
-     */
+    /** Call to update view icons if the returned icons in the overridden getters methods change. */
     protected void updateIcons() {
         mLightIcon.setImageDrawable(getLightIconDrawable());
         mLightMutedIcon.setImageDrawable(getLightMutedIconDrawable());
@@ -319,9 +330,7 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
         mDarkMutedIcon.setImageDrawable(getDarkMutedIconDrawable());
     }
 
-    /**
-     * Starts reveal animation for Privacy Chip.
-     */
+    /** Starts reveal animation for Privacy Chip. */
     @UiThread
     public void animateIn() {
         if (!mIsInflated) {
@@ -338,16 +347,22 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
 
         switch (mCurrentTransitionState) {
             case INVISIBLE:
-                setTransition(mIsSensorEnabled ? R.id.activeInitFromInvisible
-                        : R.id.sensorOffFromInvisible);
+                setTransition(
+                        mIsSensorEnabled
+                                ? R.id.activeInitFromInvisible
+                                : R.id.sensorOffFromInvisible);
                 break;
             case INACTIVE:
-                setTransition(mIsSensorEnabled ? R.id.activeInitFromInactive
-                        : R.id.sensorOffFromInactive);
+                setTransition(
+                        mIsSensorEnabled
+                                ? R.id.activeInitFromInactive
+                                : R.id.sensorOffFromInactive);
                 break;
             case INACTIVE_SELECTED:
-                setTransition(mIsSensorEnabled ? R.id.activeInitFromInactiveSelected
-                        : R.id.sensorOffFromInactiveSelected);
+                setTransition(
+                        mIsSensorEnabled
+                                ? R.id.activeInitFromInactiveSelected
+                                : R.id.sensorOffFromInactiveSelected);
                 break;
             case SENSOR_OFF:
                 if (!mIsSensorEnabled) {
@@ -371,8 +386,7 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
                 break;
             default:
                 if (DEBUG) {
-                    Log.d(TAG, "Early exit, mCurrentTransitionState= "
-                            + mCurrentTransitionState);
+                    Log.d(TAG, "Early exit, mCurrentTransitionState= " + mCurrentTransitionState);
                 }
 
                 return;
@@ -395,7 +409,9 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
         }
         transitionToEnd();
         if (mIsSensorEnabled) {
-            mExecutor.schedule(PrivacyChip.this::animateToOrangeCircle, mDelayPillToCircle,
+            var unused = mExecutor.schedule(
+                    PrivacyChip.this::animateToOrangeCircle,
+                    mDelayPillToCircle,
                     TimeUnit.MILLISECONDS);
         }
     }
@@ -404,32 +420,41 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
     private void animateToOrangeCircle() {
         // Since this is launched using a {@link ScheduledExecutorService}, its UI based elements
         // need to execute on main executor.
-        getContext().getMainExecutor().execute(() -> {
-            if (mPanelOpen) {
-                setTransition(R.id.activeSelectedFromActiveInit);
-                mCurrentTransitionState = AnimationStates.ACTIVE_SELECTED;
-            } else {
-                setTransition(R.id.activeFromActiveInit);
-                mCurrentTransitionState = AnimationStates.ACTIVE;
-            }
-            transitionToEnd();
-        });
+        getContext()
+                .getMainExecutor()
+                .execute(
+                        () -> {
+                            if (mPanelOpen) {
+                                setTransition(R.id.activeSelectedFromActiveInit);
+                                mCurrentTransitionState = AnimationStates.ACTIVE_SELECTED;
+                            } else {
+                                setTransition(R.id.activeFromActiveInit);
+                                mCurrentTransitionState = AnimationStates.ACTIVE;
+                            }
+                            transitionToEnd();
+                        });
     }
 
     private void showIndicatorBorder(boolean show) {
         // Since this is launched using a {@link ScheduledExecutorService}, its UI based elements
         // need to execute on main executor.
-        getContext().getMainExecutor().execute(() -> {
-            View activeBackground = findViewById(R.id.active_background);
-            activeBackground.setBackground(getContext().getDrawable(show
-                    ? R.drawable.privacy_chip_active_background_pill_with_border
-                    : R.drawable.privacy_chip_active_background_pill));
-        });
+        getContext()
+                .getMainExecutor()
+                .execute(
+                        () -> {
+                            View activeBackground = findViewById(R.id.active_background);
+                            int bgResId =
+                                    show
+                                            ? com.android.systemui.car.systembar.privacy.base.R
+                                                    .drawable
+                                                    .privacy_chip_active_background_pill_with_border
+                                            : com.android.systemui.car.shared.R.drawable
+                                                    .privacy_chip_active_background_pill;
+                            activeBackground.setBackground(getContext().getDrawable(bgResId));
+                        });
     }
 
-    /**
-     * Starts conceal animation for Privacy Chip.
-     */
+    /** Starts conceal animation for Privacy Chip. */
     @UiThread
     public void animateOut() {
         if (!mIsInflated) {
@@ -451,8 +476,9 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
                     break;
                 default:
                     if (DEBUG) {
-                        Log.d(TAG, "Early exit, mCurrentTransitionState= "
-                                + mCurrentTransitionState);
+                        Log.d(
+                                TAG,
+                                "Early exit, mCurrentTransitionState= " + mCurrentTransitionState);
                     }
 
                     return;
@@ -470,8 +496,9 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
                     break;
                 default:
                     if (DEBUG) {
-                        Log.d(TAG, "Early exit, mCurrentTransitionState= "
-                                + mCurrentTransitionState);
+                        Log.d(
+                                TAG,
+                                "Early exit, mCurrentTransitionState= " + mCurrentTransitionState);
                     }
 
                     return;
@@ -482,109 +509,130 @@ public abstract class PrivacyChip extends MotionLayout implements AnimatedStatus
         mExecutor = Executors.newSingleThreadScheduledExecutor();
 
         // TODO(182938429): Use Transition Listeners once ConstraintLayout 2.0.0 is being used.
-        mCurrentTransitionState = mPanelOpen
-                ? AnimationStates.INACTIVE_SELECTED
-                : AnimationStates.INACTIVE;
+        mCurrentTransitionState =
+                mPanelOpen ? AnimationStates.INACTIVE_SELECTED : AnimationStates.INACTIVE;
         transitionToEnd();
-        mExecutor.schedule(PrivacyChip.this::reset, mDelayToNoSensorUsage,
-                TimeUnit.MILLISECONDS);
+        var unused =
+                mExecutor.schedule(
+                        PrivacyChip.this::reset, mDelayToNoSensorUsage, TimeUnit.MILLISECONDS);
     }
-
-
 
     // TODO(182938429): Use Transition Listeners once ConstraintLayout 2.0.0 is being used.
     private void reset() {
         // Since this is launched using a {@link ScheduledExecutorService}, its UI based elements
         // need to execute on main executor.
-        getContext().getMainExecutor().execute(() -> {
-            if (mIsSensorEnabled && !mPanelOpen) {
-                setTransition(R.id.invisibleFromInactive);
-                mCurrentTransitionState = AnimationStates.INVISIBLE;
-            } else if (!mIsSensorEnabled) {
-                if (mPanelOpen) {
-                    setTransition(R.id.inactiveSelectedFromSensorOffSelected);
-                    mCurrentTransitionState = AnimationStates.INACTIVE_SELECTED;
-                } else {
-                    setTransition(R.id.invisibleFromSensorOff);
-                    mCurrentTransitionState = AnimationStates.INVISIBLE;
-                }
-            }
+        getContext()
+                .getMainExecutor()
+                .execute(
+                        () -> {
+                            if (mIsSensorEnabled && !mPanelOpen) {
+                                setTransition(R.id.invisibleFromInactive);
+                                mCurrentTransitionState = AnimationStates.INVISIBLE;
+                            } else if (!mIsSensorEnabled) {
+                                if (mPanelOpen) {
+                                    setTransition(R.id.inactiveSelectedFromSensorOffSelected);
+                                    mCurrentTransitionState = AnimationStates.INACTIVE_SELECTED;
+                                } else {
+                                    setTransition(R.id.invisibleFromSensorOff);
+                                    mCurrentTransitionState = AnimationStates.INVISIBLE;
+                                }
+                            }
 
-            transitionToEnd();
+                            transitionToEnd();
 
-            if (!mPanelOpen) {
-                setVisibility(View.GONE);
-            }
-        });
+                            if (!mPanelOpen) {
+                                setVisibility(View.GONE);
+                            }
+                        });
     }
 
     @AnyThread
     @Override
     public void setIconHighlighted(boolean iconHighlighted) {
         // UI based elements need to execute on main executor.
-        getContext().getMainExecutor().execute(() -> {
-            if (mPanelOpen == iconHighlighted) {
-                return;
-            }
+        getContext()
+                .getMainExecutor()
+                .execute(
+                        () -> {
+                            if (mPanelOpen == iconHighlighted) {
+                                return;
+                            }
 
-            mPanelOpen = iconHighlighted;
+                            mPanelOpen = iconHighlighted;
 
-            if (mIsSensorEnabled) {
-                switch (mCurrentTransitionState) {
-                    case ACTIVE:
-                        if (mPanelOpen) {
-                            setTransition(R.id.activeSelectedFromActive);
-                            mCurrentTransitionState = AnimationStates.ACTIVE_SELECTED;
-                            transitionToEnd();
-                        }
-                        return;
-                    case ACTIVE_SELECTED:
-                        if (!mPanelOpen) {
-                            setTransition(R.id.activeFromActiveSelected);
-                            mCurrentTransitionState = AnimationStates.ACTIVE;
-                            transitionToEnd();
-                        }
-                        return;
-                    case INACTIVE:
-                        if (mPanelOpen) {
-                            setTransition(R.id.inactiveSelectedFromInactive);
-                            mCurrentTransitionState = AnimationStates.INACTIVE_SELECTED;
-                            transitionToEnd();
-                        }
-                        return;
-                    case INACTIVE_SELECTED:
-                        if (!mPanelOpen) {
-                            setTransition(R.id.invisibleFromInactiveSelected);
-                            mCurrentTransitionState = AnimationStates.INVISIBLE;
-                            transitionToEnd();
-                            setVisibility(View.GONE);
-                        }
-                        return;
-                }
-            } else {
-                switch (mCurrentTransitionState) {
-                    case SENSOR_OFF:
-                        if (mPanelOpen) {
-                            setTransition(R.id.sensorOffSelectedFromSensorOff);
-                            mCurrentTransitionState = AnimationStates.SENSOR_OFF_SELECTED;
-                            transitionToEnd();
-                        }
-                        return;
-                    case SENSOR_OFF_SELECTED:
-                        if (!mPanelOpen) {
-                            setTransition(R.id.sensorOffFromSensorOffSelected);
-                            mCurrentTransitionState = AnimationStates.SENSOR_OFF;
-                            transitionToEnd();
-                        }
-                        return;
-                }
-            }
+                            if (mIsSensorEnabled) {
+                                switch (mCurrentTransitionState) {
+                                    case ACTIVE -> {
+                                        if (mPanelOpen) {
+                                            setTransition(R.id.activeSelectedFromActive);
+                                            mCurrentTransitionState =
+                                                    AnimationStates.ACTIVE_SELECTED;
+                                            transitionToEnd();
+                                        }
+                                        return;
+                                    }
+                                    case ACTIVE_SELECTED -> {
+                                        if (!mPanelOpen) {
+                                            setTransition(R.id.activeFromActiveSelected);
+                                            mCurrentTransitionState = AnimationStates.ACTIVE;
+                                            transitionToEnd();
+                                        }
+                                        return;
+                                    }
+                                    case INACTIVE -> {
+                                        if (mPanelOpen) {
+                                            setTransition(R.id.inactiveSelectedFromInactive);
+                                            mCurrentTransitionState =
+                                                    AnimationStates.INACTIVE_SELECTED;
+                                            transitionToEnd();
+                                        }
+                                        return;
+                                    }
+                                    case INACTIVE_SELECTED -> {
+                                        if (!mPanelOpen) {
+                                            setTransition(R.id.invisibleFromInactiveSelected);
+                                            mCurrentTransitionState = AnimationStates.INVISIBLE;
+                                            transitionToEnd();
+                                            setVisibility(View.GONE);
+                                        }
+                                        return;
+                                    }
+                                    case INVISIBLE, ACTIVE_INIT, SENSOR_OFF,
+                                        SENSOR_OFF_SELECTED -> {
+                                    }
+                                }
+                            } else {
+                                switch (mCurrentTransitionState) {
+                                    case SENSOR_OFF -> {
+                                        if (mPanelOpen) {
+                                            setTransition(R.id.sensorOffSelectedFromSensorOff);
+                                            mCurrentTransitionState =
+                                                    AnimationStates.SENSOR_OFF_SELECTED;
+                                            transitionToEnd();
+                                        }
+                                        return;
+                                    }
+                                    case SENSOR_OFF_SELECTED -> {
+                                        if (!mPanelOpen) {
+                                            setTransition(R.id.sensorOffFromSensorOffSelected);
+                                            mCurrentTransitionState = AnimationStates.SENSOR_OFF;
+                                            transitionToEnd();
+                                        }
+                                        return;
+                                    }
+                                    case INVISIBLE, ACTIVE_INIT, ACTIVE, ACTIVE_SELECTED, INACTIVE,
+                                        INACTIVE_SELECTED -> {
+                                    }
+                                }
+                            }
 
-            if (DEBUG) {
-                Log.d(TAG, "Early exit, mCurrentTransitionState= "
-                        + mCurrentTransitionState);
-            }
-        });
+                            if (DEBUG) {
+                                Log.d(
+                                        TAG,
+                                        "Early exit, mCurrentTransitionState= "
+                                                + mCurrentTransitionState);
+                            }
+                        });
     }
 
     @Override

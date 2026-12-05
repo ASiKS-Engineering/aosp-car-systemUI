@@ -16,124 +16,176 @@
 -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/card_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
-    android:gravity="center"
-    android:padding="@dimen/minimize_controls_padding">
+    android:gravity="center_vertical"
+    android:clickable="true"
+    android:focusable="true"
+    android:paddingStart="@*android:dimen/car_padding_3"
+    android:paddingEnd="@*android:dimen/car_padding_3"
+    android:background="@drawable/minimized_controls_background">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:weightSum="4"
-        android:background="@drawable/minimized_controls_background">
+    <!-- Element 1: Profile Image and App Icon Badge (fixed 88x88dp footprint holding 72dp avatar) -->
+    <FrameLayout
+        android:id="@+id/dialer_profile_container"
+        android:layout_width="@dimen/minimized_controls_album_art_container_size"
+        android:layout_height="@dimen/minimized_controls_album_art_container_size"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
-        <!-- Element 1: Profile Image and App Icon -->
+        <ImageView
+            android:contentDescription="@null"
+            android:id="@+id/dialer_contact_image"
+            android:layout_width="@dimen/minimized_controls_button_size"
+            android:layout_height="@dimen/minimized_controls_button_size"
+            android:layout_gravity="center"
+            android:scaleType="centerCrop"
+            android:background="@drawable/minimized_dialer_contact_image_background"
+            android:clipToOutline="true"
+            android:src="@android:drawable/sym_contact_card" />
+
         <FrameLayout
-            android:id="@+id/dialer_profile_container"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:clipChildren="false"
-            android:clipToPadding="false">
+            android:layout_width="@dimen/minimized_controls_app_icon_size"
+            android:layout_height="@dimen/minimized_controls_app_icon_size"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/minimized_controls_app_icon_background">
+            <ImageView
+                android:contentDescription="@null"
+                android:id="@+id/dialer_app_icon"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_margin="@dimen/minimized_controls_app_icon_outline_thickness"
+                android:scaleType="fitCenter"
+                android:background="@drawable/minimized_dialer_app_icon_mask"
+                android:clipToOutline="true"
+                android:src="@android:drawable/sym_def_app_icon" />
+        </FrameLayout>
+    </FrameLayout>
 
-            <FrameLayout
+    <!-- Spacer between profile avatar and metadata/actions (matching album_art_spacer in Media Pod) -->
+    <Space
+        android:id="@+id/dialer_avatar_spacer"
+        android:layout_width="@*android:dimen/car_padding_2"
+        android:layout_height="match_parent" />
+
+    <!-- Dialer Metadata Container (Visible in Wide bucket) -->
+    <LinearLayout
+        android:id="@+id/dialer_metadata_container"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:paddingStart="@*android:dimen/car_padding_1"
+        android:paddingEnd="@*android:dimen/car_padding_1"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/dialer_display_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="?oemColorOnSurface"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <Chronometer
+                android:id="@+id/dialer_duration"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:clipChildren="false"
-                android:clipToPadding="false">
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:textColor="?oemColorOnSurfaceVariant" />
 
-                <ImageView
-                    android:id="@+id/dialer_contact_image"
-                    android:layout_width="@dimen/minimized_controls_button_size"
-                    android:layout_height="@dimen/minimized_controls_button_size"
-                    android:scaleType="centerCrop"
-                    android:background="@drawable/minimized_dialer_contact_image_background"
-                    android:clipToOutline="true"
-                    android:src="@android:drawable/sym_contact_card" />
+            <TextView
+                android:id="@+id/dialer_call_separator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/minimized_dialer_call_separator"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:textColor="?oemColorOnSurfaceVariant" />
 
-                <FrameLayout
-                    android:layout_width="@dimen/minimized_controls_app_icon_size"
-                    android:layout_height="@dimen/minimized_controls_app_icon_size"
-                    android:layout_gravity="bottom|end"
-                    android:translationX="@dimen/minimized_controls_app_icon_offset"
-                    android:translationY="@dimen/minimized_controls_app_icon_offset"
-                    android:background="@drawable/minimized_controls_app_icon_background">
-                    <ImageView
-                        android:id="@+id/dialer_app_icon"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_margin="@dimen/minimized_controls_app_icon_outline_thickness"
-                        android:scaleType="fitCenter"
-                        android:background="@drawable/minimized_dialer_app_icon_mask"
-                        android:clipToOutline="true"
-                        android:src="@android:drawable/sym_def_app_icon" />
-                </FrameLayout>
-            </FrameLayout>
-        </FrameLayout>
+            <TextView
+                android:id="@+id/dialer_call_state"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:textColor="?oemColorOnSurfaceVariant" />
+        </LinearLayout>
 
-        <!-- Element 2: Mute Button -->
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1">
+        <TextView
+            android:id="@+id/dialer_secondary_call_state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:textColor="?oemColorOnSurfaceVariant"
+            android:visibility="gone" />
+    </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/dialer_mute_button"
-                android:layout_width="@dimen/minimized_controls_button_size"
-                android:layout_height="@dimen/minimized_controls_button_size"
-                android:layout_gravity="center"
-                android:padding="@dimen/minimized_controls_icon_padding"
-                android:scaleType="fitCenter"
-                android:adjustViewBounds="true"
-                android:background="@drawable/minimized_dialer_button_background"
-                android:src="@drawable/minimized_dialer_mute_icon"
-                android:contentDescription="@string/minimized_dialer_mute_description" />
-        </FrameLayout>
+    <!-- Section 3: Action Buttons (Strictly ordered: End Call -> Mute -> Keypad) -->
+    <LinearLayout
+        android:id="@+id/dialer_actions_container"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:gravity="center">
 
-        <!-- Element 3: End Call Button -->
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1">
+        <ImageButton
+            android:id="@+id/dialer_end_call_button"
+            android:layout_width="@dimen/minimized_controls_button_size"
+            android:layout_height="@dimen/minimized_controls_button_size"
+            android:padding="@dimen/minimized_controls_icon_padding"
+            android:scaleType="fitCenter"
+            android:adjustViewBounds="true"
+            android:background="@drawable/minimized_dialer_end_call_background"
+            android:src="@drawable/minimized_dialer_ic_call_end"
+            android:enabled="false"
+            android:contentDescription="@string/minimized_dialer_end_call_description" />
 
-            <ImageButton
-                android:id="@+id/dialer_end_call_button"
-                android:layout_width="@dimen/minimized_controls_button_size"
-                android:layout_height="@dimen/minimized_controls_button_size"
-                android:layout_gravity="center"
-                android:padding="@dimen/minimized_controls_icon_padding"
-                android:scaleType="fitCenter"
-                android:adjustViewBounds="true"
-                android:background="@drawable/minimized_dialer_end_call_background"
-                android:src="@drawable/minimized_dialer_ic_call_end"
-                android:contentDescription="@string/minimized_dialer_end_call_description" />
-        </FrameLayout>
+        <Space
+            android:id="@+id/dialer_spacer_1"
+            android:layout_width="@*android:dimen/car_padding_1"
+            android:layout_height="match_parent" />
 
-        <!-- Element 4: Keypad Button -->
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1">
+        <ImageButton
+            android:id="@+id/dialer_mute_button"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="@dimen/minimized_controls_button_size"
+            android:layout_height="@dimen/minimized_controls_button_size"
+            android:padding="@dimen/minimized_controls_icon_padding"
+            android:scaleType="fitCenter"
+            android:adjustViewBounds="true"
+            android:src="@drawable/minimized_dialer_mute_icon"
+            android:enabled="false"
+            android:contentDescription="@string/minimized_dialer_mute_description" />
 
-            <ImageButton
-                android:id="@+id/dialer_dialpad_button"
-                android:layout_width="@dimen/minimized_controls_button_size"
-                android:layout_height="@dimen/minimized_controls_button_size"
-                android:layout_gravity="center"
-                android:padding="@dimen/minimized_controls_icon_padding"
-                android:scaleType="fitCenter"
-                android:adjustViewBounds="true"
-                android:background="@drawable/minimized_dialer_button_background"
-                android:src="@drawable/minimized_dialer_ic_dialpad"
-                android:contentDescription="@string/minimized_dialer_keypad_description" />
-        </FrameLayout>
+        <Space
+            android:id="@+id/dialer_spacer_2"
+            android:layout_width="@*android:dimen/car_padding_1"
+            android:layout_height="match_parent" />
 
+        <ImageButton
+            android:id="@+id/dialer_dialpad_button"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="@dimen/minimized_controls_button_size"
+            android:layout_height="@dimen/minimized_controls_button_size"
+            android:padding="@dimen/minimized_controls_icon_padding"
+            android:scaleType="fitCenter"
+            android:adjustViewBounds="true"
+            android:src="@drawable/minimized_dialer_ic_dialpad"
+            android:enabled="false"
+            android:contentDescription="@string/minimized_dialer_keypad_description" />
     </LinearLayout>
 </LinearLayout>

@@ -26,6 +26,8 @@ android_library {
         "CarSystemUI-Shared",
         "CarSystemUI-SystemBar-Base-Controller",
         "CarSystemUI-SystemBar-Base-View",
+
+        "CarSystemUI-WM-Base",
     ],
     libs: [
         "android.car",

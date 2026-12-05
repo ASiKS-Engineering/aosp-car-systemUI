@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="car_add_user" msgid="6545642773936078477">"Dodaj profil"</string>
+    <string name="user_add_profile_title" msgid="770307936917653723">"Dodać nowy profil?"</string>
+    <string name="user_add_user_message_setup" msgid="8393400615457142354">"Gdy dodasz nowy profil, właściciel konta może go dostosować."</string>
+    <string name="user_add_user_message_update" msgid="2703200549686489438">"Każdy profil może instalować aktualizację aplikacji, która będzie dostępna na wszystkich profilach."</string>
+    <string name="car_new_user" msgid="1217741346419316625">"Nowy profil"</string>
+    <string name="profile_limit_reached_title" msgid="7740367563341860859">"Osiągnięto limit liczby profili"</string>
+    <string name="profile_limit_reached_message" msgid="124672007424200877">"{count,plural, =1{Możesz utworzyć tylko 1 profil.}few{Możesz dodać maksymalnie # profile.}many{Możesz dodać maksymalnie # profili.}other{Możesz dodać maksymalnie # profilu.}}"</string>
+    <string name="car_loading_profile_developer_message" msgid="4942545775733696602">"Ładuję użytkownika (od <xliff:g id="FROM_USER">%1$d</xliff:g> do <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
+    <string name="user_logout_title" msgid="6979291488625686112">"Czy na pewno chcesz się wylogować?"</string>
+    <string name="user_logout_message" msgid="6132412996935053451">"Spowoduje to zamknięcie wszystkich otwartych aplikacji"</string>
+    <string name="user_logout" msgid="3525826808806578302">"Wyloguj się"</string>
+</resources>

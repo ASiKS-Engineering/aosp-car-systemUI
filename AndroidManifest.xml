@@ -31,9 +31,12 @@
     <uses-permission android:name="android.car.permission.CAR_INSTRUMENT_CLUSTER_CONTROL" />
     <!-- This permission is required to use CarOccupantZoneManager. -->
     <uses-permission android:name="android.car.permission.CAR_CONTROL_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.car.permission.CAR_EXTERIOR_ENVIRONMENT" />
     <uses-permission android:name="android.car.permission.CAR_IDENTIFICATION"/>
     <!-- This permission is required to show the GNSS satellite count in the top bar. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.car.permission.READ_CAR_DISPLAY_UNITS"/>
+    <uses-permission android:name="android.car.permission.CAR_UX_RESTRICTIONS_CONFIGURATION"/>
     <!-- This permission is required to get bluetooth broadcast. -->
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
@@ -73,42 +76,20 @@
     <!-- System permission to control media playback of the active session -->
     <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL"/>
     <uses-permission android:name="android.car.permission.CONTROL_CAR_APP_LAUNCH"/>
+    <!-- Permission for accessing CarWmShellHostService -->
+    <uses-permission android:name="com.android.systemui.permission.BIND_CAR_WM_SHELL_HOST_SERVICE"/>
 
+    <permission
+        android:name="com.android.systemui.permission.BIND_CAR_WM_SHELL_HOST_SERVICE"
+        android:label="Bind to CarWmShellHostService"
+        android:protectionLevel="signature|privileged" />
 
     <application
         tools:replace="android:name,android:appComponentFactory"
         android:name=".CarSystemUIApplication"
         android:appComponentFactory="com.android.systemui.CarSystemUIAppComponentFactory">
         <uses-library android:name="com.android.oem.tokens" android:required="false"/>
-        <activity
-            android:name=".car.wm.activity.ActivityBlockingActivity"
-            android:documentLaunchMode="always"
-            android:excludeFromRecents="true"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
-            android:exported="false"
-            android:showForAllUsers="true"
-            android:theme="@style/Theme.ActivityBlockingActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-            </intent-filter>
-        </activity>
-        <activity
-            android:name=".car.wm.activity.ContinuousBlankActivity"
-            android:excludeFromRecents="true"
-            android:theme="@style/Theme.ContinuousBlankActivity"
-            android:exported="false"
-            android:launchMode="singleTask">
-            <meta-data android:name="distractionOptimized" android:value="true"/>
-        </activity>
-        <activity
-            android:name=".car.wm.activity.LaunchOnPrivateDisplayRouterActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:label="LaunchOnPrivateDisplayRouterActivity"
-            android:launchMode="singleInstance"
-            android:noHistory="true"
-            android:permission="android.car.permission.ACCESS_PRIVATE_DISPLAY_ID"
-            android:theme="@style/Theme.LaunchOnPrivateDisplayRouterActivity"/>
+
         <activity
             android:name=".car.userpicker.UserPickerActivity"
             android:label="UserPicker"
@@ -171,6 +152,22 @@
             android:authorities="com.android.systemui.car.keyguard.quickaffordance.disabled"
             android:enabled="false"
             tools:replace="android:authorities"
+            tools:node="remove" />
+
+        <service android:name="com.android.wm.shell.automotive.mumd.host.CarWmShellHostService"
+            android:directBootAware="true"
+            android:exported="true"
+            android:permission="com.android.systemui.permission.BIND_CAR_WM_SHELL_HOST_SERVICE"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="com.android.wm.shell.automotive.action.CAR_WM_SHELL_HOST_SERVICE" />
+            </intent-filter>
+        </service>
+
+        <!-- PeopleSpaceWidgetProvider (Conversation widget) is not used in Android Automotive.
+             Disabling it to prevent it from showing up in the widget picker. (b/514414808) -->
+        <receiver
+            android:name="com.android.systemui.people.widget.PeopleSpaceWidgetProvider"
             tools:node="remove" />
     </application>
 </manifest>

@@ -28,7 +28,6 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.filters.SmallTest;
 
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.statusbar.policy.Clock;
 
 import org.junit.Before;
@@ -54,9 +53,12 @@ public class UserPickerBottomBarTest extends UserPickerTestCase {
     @Test
     public void checkBottomBarHeight_validDimension() {
         int target_height = mContext.getResources()
-                .getDimensionPixelSize(R.dimen.car_bottom_system_bar_height);
+                .getDimensionPixelSize(
+                        com.android.systemui.car.systembar.base.controller.R.dimen
+                                .car_bottom_system_bar_height);
         mActivityRule.getScenario().onActivity(activity -> {
-            ConstraintLayout bottombar = activity.findViewById(R.id.user_picker_bottom_bar);
+            ConstraintLayout bottombar = activity.findViewById(
+                    R.id.user_picker_bottom_bar);
             int height = bottombar.getLayoutParams().height;
 
             assertThat(height).isEqualTo(target_height);
@@ -66,7 +68,8 @@ public class UserPickerBottomBarTest extends UserPickerTestCase {
     @Test
     public void checkClockVisibility_isClockVisible() {
         mActivityRule.getScenario().onActivity(activity -> {
-            Clock clock = activity.findViewById(R.id.user_picker_bottom_bar_clock);
+            Clock clock = activity.findViewById(
+                    R.id.user_picker_bottom_bar_clock);
             assertThat(clock).isNotNull();
             assertThat(clock.getVisibility()).isEqualTo(View.VISIBLE);
         });

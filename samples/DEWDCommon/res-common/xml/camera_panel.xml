@@ -16,7 +16,7 @@
   <TaskPanel id="camera_panel" defaultVariant="@id/closed" displayId="0" controller="@xml/camera_panel_controller">
     <Variant id="@+id/base">
         <Layer layer="@integer/camera_panel_layer"/>
-        <Bounds right="100%" top="0" width="30%" height="30%" />
+        <Bounds right="100%" top="0" width="100%" height="100%" />
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>

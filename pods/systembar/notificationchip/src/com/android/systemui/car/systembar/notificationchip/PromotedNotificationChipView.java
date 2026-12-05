@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.notificationchip;
 
+
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -25,9 +26,7 @@ import androidx.annotation.Nullable;
 
 import com.android.systemui.car.systembar.privacy.base.PrivacyChip;
 
-/**
- * A {@link PrivacyChip} that is used to display promoted notification information.
- */
+/** A {@link PrivacyChip} that is used to display promoted notification information. */
 public class PromotedNotificationChipView extends PrivacyChip {
 
     private Drawable mDefaultLightIcon;
@@ -43,9 +42,7 @@ public class PromotedNotificationChipView extends PrivacyChip {
         init(context);
     }
 
-    /**
-     * Sets the promoted notification information to be displayed in the chip.
-     */
+    /** Sets the promoted notification information to be displayed in the chip. */
     public void setPromotedInfo(@Nullable String shortCriticalText, @Nullable String appName) {
         mShortCriticalText = shortCriticalText;
         mAppName = appName;
@@ -56,35 +53,42 @@ public class PromotedNotificationChipView extends PrivacyChip {
         if (isSensorOff) {
             // This case should never occur as we never set isSensorOff true for promoted
             // notifs
-            setContentDescription(getContext().getString(
-                    R.string.promoted_notification_chip_off_content));
+            setContentDescription(
+                    getContext().getString(R.string.promoted_notification_chip_off_content));
             return;
         }
 
         if (mAppName != null && mShortCriticalText != null) {
-            setContentDescription(getContext().getString(
-                    R.string.promoted_notification_content_description, mAppName,
-                    mShortCriticalText));
+            setContentDescription(
+                    getContext()
+                            .getString(
+                                    R.string.promoted_notification_content_description,
+                                    mAppName,
+                                    mShortCriticalText));
         } else if (mAppName != null) {
-            setContentDescription(getContext().getString(
-                    R.string.promoted_notification_content_description_app_only, mAppName));
+            setContentDescription(
+                    getContext()
+                            .getString(
+                                    R.string.promoted_notification_content_description_app_only,
+                                    mAppName));
         } else if (mShortCriticalText != null) {
-            setContentDescription(getContext().getString(
-                    R.string.promoted_notification_content_description_text_only,
-                    mShortCriticalText));
+            setContentDescription(
+                    getContext()
+                            .getString(
+                                    R.string.promoted_notification_content_description_text_only,
+                                    mShortCriticalText));
         } else {
             super.setContentDescription(isSensorOff);
         }
     }
 
-    public PromotedNotificationChipView(@NonNull Context context,
-            @Nullable AttributeSet attrs) {
+    public PromotedNotificationChipView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         init(context);
     }
 
-    public PromotedNotificationChipView(@NonNull Context context, @Nullable AttributeSet attrs,
-            int defStyleAttrs) {
+    public PromotedNotificationChipView(
+            @NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttrs) {
         super(context, attrs, defStyleAttrs);
         init(context);
     }
@@ -128,8 +132,7 @@ public class PromotedNotificationChipView extends PrivacyChip {
 
     @Override
     protected String getSensorName() {
-        return getContext()
-                        .getString(R.string.promoted_notification_fallback_content_description);
+        return getContext().getString(R.string.promoted_notification_fallback_content_description);
     }
 
     @Override

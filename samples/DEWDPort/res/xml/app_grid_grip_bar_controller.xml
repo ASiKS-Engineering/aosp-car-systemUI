@@ -15,10 +15,11 @@
   -->
 <Controller id="app_grid_grip_bar_controller">
     <ControllerName>com.android.systemui.car.wm.scalableui.view.GripBarViewController</ControllerName>
-    <View>com.android.systemui.car.wm.scalableui.view.HorizontalGripBar</View>
+    <View>com.android.systemui.car.wm.scalableui.view.AppGridGripBar</View>
+    <HandlePosition>START</HandlePosition>
     <EventId>_Drag_PanelDragEvent</EventId>
     <Orientation>0</Orientation>
-    <SnapThreadhold>5</SnapThreadhold>
+    <SnapThreshold>5</SnapThreshold>
     <BreakPoints>
         <BreakPoint point="@dimen/app_top" eventId="_Drag_PanelOpenEvent" />
         <BreakPoint point="@dimen/screen_height" eventId="_Drag_PanelCloseEvent" />

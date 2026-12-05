@@ -15,6 +15,7 @@
  */
 package com.android.systemui.car.systembar.privacy.mic;
 
+
 import android.content.Context;
 
 import androidx.annotation.DrawableRes;
@@ -24,9 +25,7 @@ import com.android.systemui.car.systembar.privacy.base.SensorQcPanel;
 
 import javax.inject.Inject;
 
-/**
- * A {@link BaseLocalQCProvider} that builds the microphone privacy panel.
- */
+/** A {@link BaseLocalQCProvider} that builds the microphone privacy panel. */
 public class MicQcPanel extends SensorQcPanel {
 
     private static final String SENSOR_NAME = "microphone";

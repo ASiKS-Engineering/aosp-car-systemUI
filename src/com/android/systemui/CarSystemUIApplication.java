@@ -20,6 +20,7 @@ import static android.car.CarOccupantZoneManager.DISPLAY_TYPE_MAIN;
 
 import android.annotation.NonNull;
 import android.annotation.Nullable;
+import android.app.ActivityManager;
 import android.app.Application;
 import android.car.Car;
 import android.car.CarOccupantZoneManager;
@@ -27,14 +28,14 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.os.Process;
 import android.os.UserHandle;
+import android.os.UserManager;
 import android.view.Display;
 import android.view.WindowManager;
 
 import com.android.car.oem.tokens.Token;
 import com.android.systemui.application.impl.SystemUIApplicationImpl;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
-import com.android.systemui.scene.shared.flag.SceneContainerFlag;
 
 /**
  * Application class for CarSystemUI.
@@ -47,10 +48,6 @@ public class CarSystemUIApplication extends SystemUIApplicationImpl {
         String processName = Application.getProcessName();
         return processName != null && processName.endsWith(":gnss");
     }
-    public CarSystemUIApplication() {
-        super();
-        SceneContainerFlag.isEnabledOnVariant = false;
-    }
 
     @Override
     public void onCreate() {
@@ -60,7 +57,7 @@ public class CarSystemUIApplication extends SystemUIApplicationImpl {
             // CarSystemUIProxy with CarService.
             return;
         }
-        mIsVisibleBackgroundUserSysUI = CarSystemUIUserUtil.isSecondaryMUMDSystemUI();
+        mIsVisibleBackgroundUserSysUI = isSecondaryMUMDSystemUI();
         super.onCreate();
         if (mIsVisibleBackgroundUserSysUI) {
             Car car = Car.createCar(this);
@@ -122,6 +119,18 @@ public class CarSystemUIApplication extends SystemUIApplicationImpl {
         base.getTheme().applyStyle(
                 com.android.systemui.car.shared.R.style.CarSystemUIThemeOverlay, true);
         super.attachBaseContext(base);
+    }
+
+    private boolean isSecondaryMUMDSystemUI() {
+        if (!UserManager.isVisibleBackgroundFullUsersEnabled()) {
+            return false;
+        }
+        UserHandle myUserHandle = Process.myUserHandle();
+        if (myUserHandle.isSystem()) {
+            return false;
+        }
+        ActivityManager am = getSystemService(ActivityManager.class);
+        return !am.isProfileForeground(myUserHandle);
     }
 
     /**

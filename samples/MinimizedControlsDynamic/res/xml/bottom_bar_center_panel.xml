@@ -13,7 +13,7 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<SystemBar id="bottom_bar_center_panel" defaultVariant="@id/open" barZOrder="10" type="navigation" hideForKeyboard="true">
+<SystemBar id="bottom_center_system_bar_panel" defaultVariant="@id/open" barZOrder="10" type="navigation" hideForKeyboard="true">
     <Variant id="@+id/base">
         <Bounds
             left="@dimen/car_bottom_center_system_bar_left"
@@ -28,7 +28,7 @@
         <Visibility isVisible="false"/>
     </Variant>
     <Transitions>
-        <Transition onEvent="_System_Show_Panel" onEventTokens="panelId=bottom_bar_center_panel" toVariant="@id/open"/>
-        <Transition onEvent="_System_Hide_Panel" onEventTokens="panelId=bottom_bar_center_panel" toVariant="@id/closed"/>
+        <Transition onEvent="_System_Show_Panel" onEventTokens="panelId=bottom_center_system_bar_panel" toVariant="@id/open"/>
+        <Transition onEvent="_System_Hide_Panel" onEventTokens="panelId=bottom_center_system_bar_panel" toVariant="@id/closed"/>
     </Transitions>
 </SystemBar>

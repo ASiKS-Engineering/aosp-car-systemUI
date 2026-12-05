@@ -15,5 +15,7 @@
   ~ limitations under the License.
   -->
 <resources>
-    <dimen name="toolbar_width">69dp</dimen>
+    <dimen name="toolbar_height">76dp</dimen>
+    <dimen name="widget_picker_panel_height">400dp</dimen>
+    <dimen name="widget_picker_panel_margin">50dp</dimen>
 </resources>

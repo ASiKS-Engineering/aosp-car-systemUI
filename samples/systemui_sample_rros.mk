@@ -33,7 +33,18 @@ PRODUCT_PACKAGES += \
     DewdPortAospRRO \
     DewdDynamicAospRRO \
     DewdSplitAospRRO \
+    DewdSplitTwoWayAospRRO \
     MinimizedControlsDynamicRRO \
 
+# Reference sample RROs
+PRODUCT_PACKAGES += \
+    CarReferenceLargePortRRO \
+    CarReferenceLargeLandRRO \
+    CarReferenceSmallLandRRO \
+    CarReferenceClusterLargeLandRRO \
+    CarReferenceDynamicRRO \
+    CarReferencePassengerRRO
+
+# Determine the value for ro.boot.car.dewd.config
 PRODUCT_PRODUCT_PROPERTIES += \
-    car.dewd.config=dynamic
+    ro.boot.car.dewd.config?=maindynamic

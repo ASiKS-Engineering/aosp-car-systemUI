@@ -23,10 +23,10 @@ import android.util.Log;
 
 import androidx.annotation.CallSuper;
 
-import com.android.car.ui.utils.CarUxRestrictionsUtil;
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 
 import dagger.assisted.Assisted;
@@ -38,6 +38,7 @@ public class QCFooterViewController extends CarSystemBarElementController<QCFoot
 
     private final Context mContext;
     private final UserTracker mUserTracker;
+    private final CarUxRestrictionsUtil mCarUxRestrictionsUtil;
     private final CarUxRestrictionsUtil.OnUxRestrictionsChangedListener mListener =
             carUxRestrictions -> mView.setEnabled(
                     !carUxRestrictions.isRequiresDistractionOptimization());
@@ -46,10 +47,11 @@ public class QCFooterViewController extends CarSystemBarElementController<QCFoot
     protected QCFooterViewController(@Assisted QCFooterView view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController, Context context,
-            UserTracker userTracker) {
+            UserTracker userTracker, CarUxRestrictionsUtil carUxRestrictionsUtil) {
         super(view, disableController, stateController);
         mContext = context;
         mUserTracker = userTracker;
+        mCarUxRestrictionsUtil = carUxRestrictionsUtil;
     }
 
     @AssistedFactory
@@ -79,7 +81,7 @@ public class QCFooterViewController extends CarSystemBarElementController<QCFoot
     protected void onViewAttached() {
         super.onViewAttached();
         if (mView.isDisableWhileDriving()) {
-            CarUxRestrictionsUtil.getInstance(mContext).register(mListener);
+            mCarUxRestrictionsUtil.register(mListener);
         }
     }
 
@@ -88,7 +90,7 @@ public class QCFooterViewController extends CarSystemBarElementController<QCFoot
     protected void onViewDetached() {
         super.onViewDetached();
         if (mView.isDisableWhileDriving()) {
-            CarUxRestrictionsUtil.getInstance(mContext).unregister(mListener);
+            mCarUxRestrictionsUtil.unregister(mListener);
         }
     }
 }

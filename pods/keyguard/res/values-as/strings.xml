@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="passenger_keyguard_wrong_pattern" msgid="1773762318208161719">"ভুল আৰ্হি"</string>
+    <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"ভুল পিন"</string>
+    <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"ভুল পাছৱৰ্ড"</string>
+    <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{অতি বেছিসংখ্যক অশুদ্ধ প্ৰয়াস। # ছেকেণ্ডৰ পাছত পুনৰ চেষ্টা কৰক।}one{অতি বেছিসংখ্যক অশুদ্ধ প্ৰয়াস। # ছেকেণ্ডৰ পাছত পুনৰ চেষ্টা কৰক।}other{অতি বেছিসংখ্যক অশুদ্ধ প্ৰয়াস। # ছেকেণ্ডৰ পাছত পুনৰ চেষ্টা কৰক।}}"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"আৰ্হিটোৱে ৰ’টেৰী সমৰ্থন নকৰে; স্পৰ্শ কৰাটো ব্যৱহাৰ কৰক"</string>
+    <string name="backspace_key" msgid="1029619586525462292">"বেকস্পেচ কী"</string>
+    <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"আপোনাৰ পাছৱৰ্ডটো দিয়ক"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"আপোনাৰ আৰ্হিটো দিয়ক"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"আপোনাৰ পিনটো দিয়ক"</string>
+    <string name="enter_key" msgid="150938729866921921">"এণ্টাৰ কী"</string>
+</resources>

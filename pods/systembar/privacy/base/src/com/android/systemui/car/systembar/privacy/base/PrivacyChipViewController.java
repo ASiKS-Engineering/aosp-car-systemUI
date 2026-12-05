@@ -16,12 +16,12 @@
 
 package com.android.systemui.car.systembar.privacy.base;
 
+
 import static android.hardware.SensorPrivacyManager.TOGGLE_TYPE_SOFTWARE;
 
 import android.annotation.LayoutRes;
 import android.content.Context;
 import android.hardware.SensorPrivacyManager;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -56,25 +56,33 @@ public abstract class PrivacyChipViewController extends CarSystemBarElementContr
     private Context mContext;
 
     private final SensorPrivacyManager.OnSensorPrivacyChangedListener
-            mOnSensorPrivacyChangedListener = (sensor, sensorPrivacyEnabled) -> {
-                if (mContext == null) {
-                    return;
-                }
-                // Since this is launched using a callback thread, its UI based elements need
-                // to execute on main executor.
-                mContext.getMainExecutor().execute(() -> {
-                    // We need to negate enabled since when it is {@code true} it means
-                    // the sensor (such as microphone or camera) has been toggled off.
-                    mView.setSensorEnabled(/* enabled= */ !sensorPrivacyEnabled);
-                });
-            };
+            mOnSensorPrivacyChangedListener =
+                    (sensor, sensorPrivacyEnabled) -> {
+                        if (mContext == null) {
+                            return;
+                        }
+                        // Since this is launched using a callback thread, its UI based elements
+                        // need
+                        // to execute on main executor.
+                        mContext.getMainExecutor()
+                                .execute(
+                                        () -> {
+                                            // We need to negate enabled since when it is {@code
+                                            // true} it means
+                                            // the sensor (such as microphone or camera) has been
+                                            // toggled off.
+                                            mView.setSensorEnabled(
+                                                    /* enabled= */ !sensorPrivacyEnabled);
+                                        });
+                    };
 
-    private final UserTracker.Callback mUserSwitchCallback = new UserTracker.Callback() {
-        @Override
-        public void onUserChanged(int newUser, Context userContext) {
-            mView.setSensorEnabled(isSensorEnabled());
-        }
-    };
+    private final UserTracker.Callback mUserSwitchCallback =
+            new UserTracker.Callback() {
+                @Override
+                public void onUserChanged(int newUser, Context userContext) {
+                    mView.setSensorEnabled(isSensorEnabled());
+                }
+            };
 
     private boolean mAllIndicatorsEnabled;
     private boolean mMicCameraIndicatorsEnabled;
@@ -119,12 +127,14 @@ public abstract class PrivacyChipViewController extends CarSystemBarElementContr
                 }
             };
 
-    public PrivacyChipViewController(PrivacyChip view,
+    public PrivacyChipViewController(
+            PrivacyChip view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
             Context context,
             PrivacyItemController privacyItemController,
-            SensorPrivacyManager sensorPrivacyManager, UserTracker userTracker,
+            SensorPrivacyManager sensorPrivacyManager,
+            UserTracker userTracker,
             CarDeviceProvisionedController carDeviceProvisionedController,
             Provider<PanelViewController.Factory> panelControllerFactoryProvider) {
         super(view, disableController, stateController);
@@ -141,8 +151,8 @@ public abstract class PrivacyChipViewController extends CarSystemBarElementContr
     protected boolean isSensorEnabled() {
         // We need to negate return of isSensorPrivacyEnabled since when it is {@code true} it
         // means the sensor (microphone/camera) has been toggled off
-        return !mSensorPrivacyManager.isSensorPrivacyEnabled(/* toggleType= */ TOGGLE_TYPE_SOFTWARE,
-                /* sensor= */ getChipSensor());
+        return !mSensorPrivacyManager.isSensorPrivacyEnabled(
+                /* toggleType= */ TOGGLE_TYPE_SOFTWARE, /* sensor= */ getChipSensor());
     }
 
     protected abstract @SensorPrivacyManager.Sensors.Sensor int getChipSensor();
@@ -154,10 +164,12 @@ public abstract class PrivacyChipViewController extends CarSystemBarElementContr
     protected abstract @LayoutRes int getPanelLayoutRes();
 
     private boolean isSensorPartOfPrivacyItems(@NonNull List<PrivacyItem> privacyItems) {
-        Optional<PrivacyItem> optionalSensorPrivacyItem = privacyItems.stream()
-                .filter(privacyItem -> privacyItem.getPrivacyType()
-                        .equals(getChipPrivacyType()))
-                .findAny();
+        Optional<PrivacyItem> optionalSensorPrivacyItem =
+                privacyItems.stream()
+                        .filter(
+                                privacyItem ->
+                                        privacyItem.getPrivacyType().equals(getChipPrivacyType()))
+                        .findAny();
         return optionalSensorPrivacyItem.isPresent();
     }
 
@@ -165,38 +177,47 @@ public abstract class PrivacyChipViewController extends CarSystemBarElementContr
     protected void onInit() {
         super.onInit();
         if (isDeviceSetupForUser() && getPanelLayoutRes() != 0) {
-            PanelContentProvider panelContentProvider = new PanelContentProvider() {
-                @Override
-                public ViewGroup createPanelContentView(Context context) {
-                    return (ViewGroup) LayoutInflater.from(context).inflate(getPanelLayoutRes(),
-                            /* root= */ null);
-                }
+            PanelContentProvider panelContentProvider =
+                    new PanelContentProvider() {
+                        @Override
+                        public ViewGroup createPanelContentView(Context context) {
+                            return (ViewGroup)
+                                    LayoutInflater.from(context)
+                                            .inflate(getPanelLayoutRes(), /* root= */ null);
+                        }
 
-                @Override
-                public int getPanelWidthPx() {
-                    return mContext.getResources().getDimensionPixelSize(
-                            com.android.systemui.car.shared.R.dimen.car_sensor_qc_panel_width);
-                }
+                        @Override
+                        public int getPanelWidthPx() {
+                            return mContext.getResources()
+                                    .getDimensionPixelSize(
+                                            com.android.systemui.car.systembar.privacy.base.R.dimen
+                                                    .car_sensor_qc_panel_width);
+                        }
 
-                @Override
-                public int getXOffsetPx() {
-                    return -mContext.getResources().getDimensionPixelOffset(
-                            com.android.systemui.car.shared
-                                    .R.dimen.privacy_chip_horizontal_padding);
-                }
+                        @Override
+                        public int getXOffsetPx() {
+                            int[] anchorScreenLocation = mView.getLocationOnScreen();
+                            // Calculate x position as the position of the right side of the anchor
+                            // (screen position + width) minus the width of the panel to align the
+                            // panel's right side with the chip.
+                            int x = anchorScreenLocation[0] + mView.getWidth() - getPanelWidthPx();
+                            // Ensure the x position is positive
+                            return Math.max(0, x);
+                        }
 
-                @Override
-                public int getYOffsetPx() {
-                    return mContext.getResources().getDimensionPixelOffset(
-                            com.android.systemui.car.shared
-                                    .R.dimen.privacy_chip_vertical_padding);
-                }
+                        @Override
+                        public int getYOffsetPx() {
+                            return mContext.getResources()
+                                    .getDimensionPixelOffset(
+                                            com.android.systemui.car.shared.R.dimen
+                                                    .privacy_chip_vertical_padding);
+                        }
 
-                @Override
-                public int getPanelGravity() {
-                    return Gravity.TOP | Gravity.END;
-                }
-            };
+                        @Override
+                        public boolean getShowAsDropDown() {
+                            return false;
+                        }
+                    };
             PanelViewController panelViewController =
                     mPanelControllerFactoryProvider.get().create(mView, panelContentProvider);
             panelViewController.init();
@@ -210,16 +231,18 @@ public abstract class PrivacyChipViewController extends CarSystemBarElementContr
         mMicCameraIndicatorsEnabled = mPrivacyItemController.getMicCameraAvailable();
         mPrivacyItemController.addCallback(mPicCallback);
 
-        mSensorPrivacyManager.removeSensorPrivacyListener(getChipSensor(),
-                mOnSensorPrivacyChangedListener);
-        mSensorPrivacyManager.addSensorPrivacyListener(getChipSensor(),
-                mOnSensorPrivacyChangedListener);
+        mSensorPrivacyManager.removeSensorPrivacyListener(
+                getChipSensor(), mOnSensorPrivacyChangedListener);
+        mSensorPrivacyManager.addSensorPrivacyListener(
+                getChipSensor(), mOnSensorPrivacyChangedListener);
 
         // Since this can be launched using a callback thread, its UI based elements need
         // to execute on main executor.
-        mContext.getMainExecutor().execute(() -> {
-            mView.setSensorEnabled(isSensorEnabled());
-        });
+        mContext.getMainExecutor()
+                .execute(
+                        () -> {
+                            mView.setSensorEnabled(isSensorEnabled());
+                        });
         mUserTracker.removeCallback(mUserSwitchCallback);
         mUserTracker.addCallback(mUserSwitchCallback, mContext.getMainExecutor());
     }
@@ -229,21 +252,23 @@ public abstract class PrivacyChipViewController extends CarSystemBarElementContr
         super.onViewDetached();
         mIsPrivacyChipVisible = false;
         mPrivacyItemController.removeCallback(mPicCallback);
-        mSensorPrivacyManager.removeSensorPrivacyListener(getChipSensor(),
-                mOnSensorPrivacyChangedListener);
+        mSensorPrivacyManager.removeSensorPrivacyListener(
+                getChipSensor(), mOnSensorPrivacyChangedListener);
         mUserTracker.removeCallback(mUserSwitchCallback);
     }
 
     private void setChipVisibility(boolean chipVisible) {
         // Since this is launched using a callback thread, its UI based elements need
         // to execute on main executor.
-        mContext.getMainExecutor().execute(() -> {
-            if (chipVisible && getChipEnabled()) {
-                mView.animateIn();
-            } else {
-                mView.animateOut();
-            }
-        });
+        mContext.getMainExecutor()
+                .execute(
+                        () -> {
+                            if (chipVisible && getChipEnabled()) {
+                                mView.animateIn();
+                            } else {
+                                mView.animateOut();
+                            }
+                        });
     }
 
     private boolean getChipEnabled() {

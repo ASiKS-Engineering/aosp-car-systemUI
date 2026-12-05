@@ -16,8 +16,13 @@
 
 package com.android.systemui.car.qc.base;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.net.Uri;
+import android.os.UserHandle;
+import android.os.UserManager;
 import android.util.Log;
 
 import androidx.annotation.CallSuper;
@@ -51,9 +56,11 @@ public final class SystemUIQCViewController extends CarSystemBarElementControlle
     private static final String TAG = SystemUIQCViewController.class.getName();
     private final Context mContext;
     private final UserTracker mUserTracker;
+    private final UserManager mUserManager;
     private final Map<Class<?>, Provider<BaseLocalQCProvider>> mLocalQCProviderCreators;
     private BaseQCController mController;
     private boolean mUserChangedCallbackRegistered;
+    private boolean mUserUnlockedReceiverRegistered;
 
     private final UserTracker.Callback mUserChangedCallback = new UserTracker.Callback() {
         @Override
@@ -62,15 +69,30 @@ public final class SystemUIQCViewController extends CarSystemBarElementControlle
         }
     };
 
+    private final BroadcastReceiver mUserUnlockedReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (Intent.ACTION_USER_UNLOCKED.equals(intent.getAction())) {
+                int unlockedUser = intent.getIntExtra(
+                        Intent.EXTRA_USER_HANDLE, UserHandle.USER_NULL);
+                if (unlockedUser == mUserTracker.getUserId()) {
+                    unregisterUserUnlockedReceiver();
+                    bindQCView();
+                }
+            }
+        }
+    };
+
     @AssistedInject
     public SystemUIQCViewController(@Assisted SystemUIQCView view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController, Context context,
-            UserTracker userTracker,
+            UserTracker userTracker, UserManager userManager,
             Map<Class<?>, Provider<BaseLocalQCProvider>> localQCProviderCreators) {
         super(view, disableController, stateController);
         mContext = context;
         mUserTracker = userTracker;
+        mUserManager = userManager;
         mLocalQCProviderCreators = localQCProviderCreators;
     }
 
@@ -118,13 +140,25 @@ public final class SystemUIQCViewController extends CarSystemBarElementControlle
 
     private void bindQCView() {
         if (mView.getRemoteUriString() != null) {
+            int userId = mUserTracker.getUserId();
+            if (!isUserUnlocked(userId)) {
+                registerUserUnlockedReceiverIfNeeded();
+                if (!isUserUnlocked(userId)) {
+                    if (!mUserChangedCallbackRegistered) {
+                        mUserTracker.addCallback(mUserChangedCallback, mContext.getMainExecutor());
+                        mUserChangedCallbackRegistered = true;
+                    }
+                    return;
+                }
+            }
+            unregisterUserUnlockedReceiver();
             Uri uri = Uri.parse(mView.getRemoteUriString());
             if (uri.getUserInfo() == null) {
                 // To bind to the content provider as the current user rather than user 0 (which
                 // SystemUI is running on), add the current user id followed by the '@' symbol
                 // before the Uri's authority.
                 uri = uri.buildUpon().authority(
-                        String.format("%s@%s", mUserTracker.getUserId(),
+                        String.format("%s@%s", userId,
                                 uri.getAuthority())).build();
             }
             bindRemoteQCView(uri);
@@ -134,6 +168,36 @@ public final class SystemUIQCViewController extends CarSystemBarElementControlle
             }
         } else if (mView.getLocalClassString() != null) {
             bindLocalQCView(mView.getLocalClassString());
+        }
+    }
+
+    private boolean isUserUnlocked(int userId) {
+        return mUserManager != null && mUserManager.isUserUnlocked(UserHandle.of(userId));
+    }
+
+    private void registerUserUnlockedReceiverIfNeeded() {
+        if (!mUserUnlockedReceiverRegistered) {
+            try {
+                mContext.registerReceiverForAllUsers(mUserUnlockedReceiver,
+                        new IntentFilter(Intent.ACTION_USER_UNLOCKED),
+                        /* broadcastPermission= */ null,
+                        /* scheduler= */ null,
+                        Context.RECEIVER_NOT_EXPORTED);
+                mUserUnlockedReceiverRegistered = true;
+            } catch (Exception e) {
+                Log.w(TAG, "Failed to register ACTION_USER_UNLOCKED receiver", e);
+            }
+        }
+    }
+
+    private void unregisterUserUnlockedReceiver() {
+        if (mUserUnlockedReceiverRegistered) {
+            try {
+                mContext.unregisterReceiver(mUserUnlockedReceiver);
+            } catch (Exception e) {
+                Log.d(TAG, "Error unregistering ACTION_USER_UNLOCKED receiver", e);
+            }
+            mUserUnlockedReceiverRegistered = false;
         }
     }
 
@@ -152,6 +216,7 @@ public final class SystemUIQCViewController extends CarSystemBarElementControlle
     }
 
     private void resetViewAndController() {
+        unregisterUserUnlockedReceiver();
         if (mController != null) {
             mController.destroy();
             mController = null;

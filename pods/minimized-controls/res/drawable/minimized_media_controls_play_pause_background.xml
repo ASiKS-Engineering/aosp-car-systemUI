@@ -15,12 +15,27 @@
   limitations under the License.
   -->
 
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-        android:color="@color/car_ui_ripple_color">
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="?oemShapeCornerLarge" />
-            <solid android:color="?oemColorPrimary" />
-        </shape>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Active toggle state (Playing): 16dp radius (?oemShapeCornerSmall) with Primary color -->
+    <item android:state_selected="true">
+        <ripple android:color="@color/car_ui_ripple_color">
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="?oemShapeCornerSmall" />
+                    <solid android:color="?oemColorPrimary" />
+                </shape>
+            </item>
+        </ripple>
     </item>
-</ripple>
+    <!-- Inactive toggle state (Paused): Capsule geometry (?oemShapeCornerFull) with Primary Container color -->
+    <item>
+        <ripple android:color="@color/car_ui_ripple_color">
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="?oemShapeCornerFull" />
+                    <solid android:color="?oemColorPrimaryContainer" />
+                </shape>
+            </item>
+        </ripple>
+    </item>
+</selector>

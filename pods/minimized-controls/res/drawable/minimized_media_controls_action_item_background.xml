@@ -15,12 +15,12 @@
   limitations under the License.
   -->
 
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/car_ui_ripple_color">
     <item>
-        <shape>
-            <corners android:radius="?oemShapeCornerLarge"/>
-            <solid android:color="?oemColorSurfaceContainerHighest"/>
+        <shape android:shape="rectangle">
+            <corners android:radius="?oemShapeCornerLarge" />
+            <solid android:color="?oemColorSurfaceContainerHighest" />
         </shape>
     </item>
-    <item android:drawable="@drawable/minimized_controls_button_ripple"/>
-</layer-list>
+</ripple>

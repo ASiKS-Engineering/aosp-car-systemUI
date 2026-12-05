@@ -25,8 +25,6 @@ import android.util.AttributeSet;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-
-
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
@@ -46,19 +44,23 @@ public class CarSystemBarElementFlags {
     static final int DISABLE_FLAG_CLOCK = 1 << 7;
     static final int DISABLE_FLAG_SEARCH = 1 << 8;
     static final int DISABLE_FLAG_ONGOING_CALL_CHIP = 1 << 9;
-    @IntDef(flag = true, prefix = {"DISABLE_FLAG_"}, value = {
-            DISABLE_FLAG_NONE,
-            DISABLE_FLAG_EXPAND,
-            DISABLE_FLAG_NOTIFICATION_ICONS,
-            DISABLE_FLAG_NOTIFICATION_ALERTS,
-            DISABLE_FLAG_SYSTEM_INFO,
-            DISABLE_FLAG_HOME,
-            DISABLE_FLAG_RECENT,
-            DISABLE_FLAG_BACK,
-            DISABLE_FLAG_CLOCK,
-            DISABLE_FLAG_SEARCH,
-            DISABLE_FLAG_ONGOING_CALL_CHIP
-    })
+
+    @IntDef(
+            flag = true,
+            prefix = {"DISABLE_FLAG_"},
+            value = {
+                DISABLE_FLAG_NONE,
+                DISABLE_FLAG_EXPAND,
+                DISABLE_FLAG_NOTIFICATION_ICONS,
+                DISABLE_FLAG_NOTIFICATION_ALERTS,
+                DISABLE_FLAG_SYSTEM_INFO,
+                DISABLE_FLAG_HOME,
+                DISABLE_FLAG_RECENT,
+                DISABLE_FLAG_BACK,
+                DISABLE_FLAG_CLOCK,
+                DISABLE_FLAG_SEARCH,
+                DISABLE_FLAG_ONGOING_CALL_CHIP
+            })
     @Retention(RetentionPolicy.CLASS)
     @interface SystemBarDisableFlags {}
 
@@ -68,28 +70,33 @@ public class CarSystemBarElementFlags {
     static final int DISABLE2_FLAG_NOTIFICATION_SHADE = 1 << 2;
     static final int DISABLE2_FLAG_GLOBAL_ACTIONS = 1 << 3;
     static final int DISABLE2_FLAG_ROTATE_SUGGESTIONS = 1 << 4;
-    @IntDef(flag = true, prefix = {"DISABLE2_FLAG_"}, value = {
-            DISABLE2_FLAG_NONE,
-            DISABLE2_FLAG_QUICK_SETTINGS,
-            DISABLE2_FLAG_SYSTEM_ICONS,
-            DISABLE2_FLAG_NOTIFICATION_SHADE,
-            DISABLE2_FLAG_GLOBAL_ACTIONS,
-            DISABLE2_FLAG_ROTATE_SUGGESTIONS
-    })
+
+    @IntDef(
+            flag = true,
+            prefix = {"DISABLE2_FLAG_"},
+            value = {
+                DISABLE2_FLAG_NONE,
+                DISABLE2_FLAG_QUICK_SETTINGS,
+                DISABLE2_FLAG_SYSTEM_ICONS,
+                DISABLE2_FLAG_NOTIFICATION_SHADE,
+                DISABLE2_FLAG_GLOBAL_ACTIONS,
+                DISABLE2_FLAG_ROTATE_SUGGESTIONS
+            })
     @Retention(RetentionPolicy.CLASS)
     @interface SystemBarDisable2Flags {}
 
     /** Get the {@link StatusBarManager.DisableFlags} from the CarSystemBarElement attributes **/
     @StatusBarManager.DisableFlags
-    public static int getStatusBarManagerDisableFlagsFromAttributes(@NonNull Context context,
-            @Nullable AttributeSet attrs) {
+    public static int getStatusBarManagerDisableFlagsFromAttributes(
+            @NonNull Context context, @Nullable AttributeSet attrs) {
         if (attrs == null) {
             return getStatusBarManagerDisableFlagsFromElementFlags(DISABLE_FLAG_NONE);
         }
-        TypedArray typedArray = context.obtainStyledAttributes(attrs,
-                R.styleable.CarSystemBarElement);
-        int flags = typedArray.getInt(R.styleable.CarSystemBarElement_systemBarDisableFlags,
-                DISABLE_FLAG_NONE);
+        TypedArray typedArray =
+                context.obtainStyledAttributes(attrs, R.styleable.CarSystemBarElement);
+        int flags =
+                typedArray.getInt(
+                        R.styleable.CarSystemBarElement_systemBarDisableFlags, DISABLE_FLAG_NONE);
         typedArray.recycle();
         return getStatusBarManagerDisableFlagsFromElementFlags(flags);
     }
@@ -124,15 +131,16 @@ public class CarSystemBarElementFlags {
 
     /** Get the {@link StatusBarManager.Disable2Flags} from the CarSystemBarElement attributes **/
     @StatusBarManager.Disable2Flags
-    public static int getStatusBarManagerDisable2FlagsFromAttributes(@NonNull Context context,
-            @Nullable AttributeSet attrs) {
+    public static int getStatusBarManagerDisable2FlagsFromAttributes(
+            @NonNull Context context, @Nullable AttributeSet attrs) {
         if (attrs == null) {
             return getStatusBarManagerDisable2FlagsFromElementFlags(DISABLE2_FLAG_NONE);
         }
-        TypedArray typedArray = context.obtainStyledAttributes(attrs,
-                R.styleable.CarSystemBarElement);
-        int flags = typedArray.getInt(R.styleable.CarSystemBarElement_systemBarDisable2Flags,
-                DISABLE2_FLAG_NONE);
+        TypedArray typedArray =
+                context.obtainStyledAttributes(attrs, R.styleable.CarSystemBarElement);
+        int flags =
+                typedArray.getInt(
+                        R.styleable.CarSystemBarElement_systemBarDisable2Flags, DISABLE2_FLAG_NONE);
         typedArray.recycle();
         return getStatusBarManagerDisable2FlagsFromElementFlags(flags);
     }
@@ -163,15 +171,16 @@ public class CarSystemBarElementFlags {
     }
 
     /** Get the disable for locked task mode state from the CarSystemBarElement attributes **/
-    public static boolean getDisableForLockTaskModeLockedFromAttributes(@NonNull Context context,
-            @Nullable AttributeSet attrs) {
+    public static boolean getDisableForLockTaskModeLockedFromAttributes(
+            @NonNull Context context, @Nullable AttributeSet attrs) {
         if (attrs == null) {
             return false;
         }
-        TypedArray typedArray = context.obtainStyledAttributes(attrs,
-                R.styleable.CarSystemBarElement);
-        boolean disable = typedArray.getBoolean(
-                R.styleable.CarSystemBarElement_disableForLockTaskModeLocked, false);
+        TypedArray typedArray =
+                context.obtainStyledAttributes(attrs, R.styleable.CarSystemBarElement);
+        boolean disable =
+                typedArray.getBoolean(
+                        R.styleable.CarSystemBarElement_disableForLockTaskModeLocked, false);
         typedArray.recycle();
         return disable;
     }

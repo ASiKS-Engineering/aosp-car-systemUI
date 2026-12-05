@@ -18,6 +18,6 @@
 <resources>
 
   <!-- Center Panel -->
-  <dimen name="car_bottom_center_system_bar_left">450px</dimen>
+  <dimen name="car_bottom_center_system_bar_left">514dp</dimen>
 
 </resources>

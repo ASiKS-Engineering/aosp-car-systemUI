@@ -17,15 +17,15 @@
 
 <resources>
     <array name="hvac_heated_seat_default_icons">
-        <item>@drawable/ic_seat_heat_off</item>
-        <item>@drawable/ic_seat_heat_level_1</item>
-        <item>@drawable/ic_seat_heat_level_2</item>
-        <item>@drawable/ic_seat_heat_level_3</item>
+        <item>@drawable/ic_driver_seat_heat_off</item>
+        <item>@drawable/ic_driver_seat_heat_level_1</item>
+        <item>@drawable/ic_driver_seat_heat_level_2</item>
+        <item>@drawable/ic_driver_seat_heat_level_3</item>
     </array>
-
-    <!-- Different colors to indicate different temperature levels. The upper bound for each color
-    is defined in integers.xml (see hvac_temperature_control_levels). -->
-    <array name="hvac_temperature_level_backgrounds">
-        <item>@color/hvac_temperature_level_1</item>
+    <array name="hvac_heated_seat_right_icons">
+        <item>@drawable/ic_passenger_seat_heat_off</item>
+        <item>@drawable/ic_passenger_seat_heat_level_1</item>
+        <item>@drawable/ic_passenger_seat_heat_level_2</item>
+        <item>@drawable/ic_passenger_seat_heat_level_3</item>
     </array>
 </resources>

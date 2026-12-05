@@ -37,6 +37,8 @@ import com.android.systemui.car.hvac.HvacUtils;
 import com.android.systemui.car.hvac.HvacView;
 import com.android.systemui.car.hvac.ui.R;
 
+import java.util.Arrays;
+
 /**
  * An abstract toggle button which changes its drawable based off its state.
  *
@@ -51,16 +53,22 @@ public abstract class HvacToggleButton<PropertyType> extends ImageButton impleme
 
     private int mPropertyId;
     private int mAreaId;
+    private HvacToggleButtonAnimator mBackgroundAnimator;
+
     private boolean mIsOn;
     private boolean mPowerOn = false;
     private boolean mAutoOn = false;
     private boolean mDisableViewIfPowerOff = false;
     private boolean mDisableViewIfAutoOn;
+    private boolean mPendingAction = false;
+    private boolean mPendingAutoOff = false;
     private Drawable mOnDrawable;
     private Drawable mOffDrawable;
     private float mOnAlpha;
     private float mOffAlpha;
     private HvacPropertySetter mHvacPropertySetter;
+
+    private static final int[] STATE_HVAC_UNAVAILABLE = {R.attr.hvacStateUnavailable};
 
     public HvacToggleButton(Context context) {
         super(context);
@@ -86,8 +94,23 @@ public abstract class HvacToggleButton<PropertyType> extends ImageButton impleme
     protected void onFinishInflate() {
         super.onFinishInflate();
         setOnClickListener(v -> {
-            if (!shouldAllowControl()) return;
-            handleClick(mHvacPropertySetter);
+            if (mHvacPropertySetter != null) {
+                if (!shouldAllowControl()) {
+                    mPendingAction = true;
+                    if (!mPowerOn) {
+                        mPendingAutoOff = (mAutoOn && mDisableViewIfAutoOn);
+                        mHvacPropertySetter.setHvacProperty(HVAC_POWER_ON,
+                                mContext.getResources().getInteger(R.integer.hvac_global_area_id),
+                                true);
+                    } else if (mAutoOn && mDisableViewIfAutoOn) {
+                        mHvacPropertySetter.setHvacProperty(HVAC_AUTO_ON,
+                                mContext.getResources().getInteger(R.integer.hvac_global_area_id),
+                                false);
+                    }
+                    return;
+                }
+                handleClick(mHvacPropertySetter);
+            }
         });
         updateUIState();
     }
@@ -103,16 +126,40 @@ public abstract class HvacToggleButton<PropertyType> extends ImageButton impleme
                 typedArray.getBoolean(R.styleable.HvacView_hvacDisableViewIfAutoOn, false);
         mOnAlpha = mContext.getResources().getFloat(R.dimen.hvac_turned_on_alpha);
         mOffAlpha = mContext.getResources().getFloat(R.dimen.hvac_turned_off_alpha);
+        mBackgroundAnimator = new HvacToggleButtonAnimator(this);
+
         typedArray.recycle();
     }
 
     @CallSuper
     protected void updateUIState() {
         mContext.getMainThreadHandler().post(() -> {
-            setAlpha(shouldAllowControl() ? mOnAlpha : mOffAlpha);
-            setImageDrawable(isToggleOn() ? mOnDrawable : mOffDrawable);
-            setSelected(isToggleOn());
+            int[] oldState = getDrawableState().clone();
+
+            boolean isSelected = isToggleOn();
+            setImageDrawable(isSelected ? mOnDrawable : mOffDrawable);
+
+            // This updates the built-in selected state
+            setSelected(isSelected);
+
+            // This updates our custom unavailable state based on current conditions
+            refreshDrawableState();
+
+            int[] newState = getDrawableState();
+
+            if (!Arrays.equals(oldState, newState)) {
+                mBackgroundAnimator.animateStateChange(oldState, newState);
+            }
         });
+    }
+
+    @Override
+    public int[] onCreateDrawableState(int extraSpace) {
+        final int[] drawableState = super.onCreateDrawableState(extraSpace + 1);
+        if (!shouldAllowControl()) {
+            mergeDrawableStates(drawableState, STATE_HVAC_UNAVAILABLE);
+        }
+        return drawableState;
     }
 
     /** Handles when the toggle button is clicked. */
@@ -163,10 +210,28 @@ public abstract class HvacToggleButton<PropertyType> extends ImageButton impleme
 
         if (value.getPropertyId() == HVAC_POWER_ON) {
             mPowerOn = (Boolean) value.getValue();
+            if (mPowerOn && mPendingAction) {
+                if (mPendingAutoOff) {
+                    mPendingAutoOff = false;
+                    mHvacPropertySetter.setHvacProperty(HVAC_AUTO_ON,
+                            mContext.getResources().getInteger(R.integer.hvac_global_area_id),
+                            false);
+                } else if (!mAutoOn || !mDisableViewIfAutoOn) {
+                    mPendingAction = false;
+                    handleClick(mHvacPropertySetter);
+                }
+            }
         }
 
         if (value.getPropertyId() == HVAC_AUTO_ON) {
             mAutoOn = (Boolean) value.getValue();
+            if (!mAutoOn && mPendingAction) {
+                mPendingAutoOff = false;
+                if (mPowerOn) {
+                    mPendingAction = false;
+                    handleClick(mHvacPropertySetter);
+                }
+            }
         }
 
         if (value.getPropertyId() == getHvacPropertyToView()) {
@@ -189,5 +254,13 @@ public abstract class HvacToggleButton<PropertyType> extends ImageButton impleme
     @Override
     public void setDisableViewIfPowerOff(boolean disableViewIfPowerOff) {
         mDisableViewIfPowerOff = disableViewIfPowerOff;
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        if (mBackgroundAnimator != null) {
+            mBackgroundAnimator.cancel();
+        }
     }
 }

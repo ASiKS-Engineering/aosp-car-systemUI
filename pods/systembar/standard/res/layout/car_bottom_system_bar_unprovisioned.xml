@@ -34,6 +34,7 @@
         <com.android.systemui.car.systembar.base.CarSystemBarButton
             android:id="@+id/home"
             android:layout_width="@*android:dimen/car_touch_target_size"
+            android:visibility="@integer/config_homeButtonVisibility"
             android:layout_height="match_parent"
             android:background="?android:attr/selectableItemBackground"
             android:contentDescription="@string/system_bar_home_label"

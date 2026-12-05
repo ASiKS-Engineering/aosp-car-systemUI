@@ -123,7 +123,11 @@ public class BlockerViewModel extends ViewModel implements PropertyChangeListene
         // Prioritize dialer first
         Call call = mInCallLiveData.getValue();
         if (call != null) {
-            mBlockingTypeLiveData.setValue(BlockingType.DIALER);
+            if (call.getState() == Call.STATE_RINGING) {
+                mBlockingTypeLiveData.setValue(BlockingType.DIALER_RINGING);
+            } else {
+                mBlockingTypeLiveData.setValue(BlockingType.DIALER);
+            }
         } else if (isBlockingActiveMediaSession(
                 mMediaSessionHelper.getActiveMediaSessions().getValue())) {
             mBlockingTypeLiveData.setValue(BlockingType.MEDIA);
@@ -159,6 +163,7 @@ public class BlockerViewModel extends ViewModel implements PropertyChangeListene
     public enum BlockingType {
         NONE,
         DIALER,
+        DIALER_RINGING,
         MEDIA
     }
 }

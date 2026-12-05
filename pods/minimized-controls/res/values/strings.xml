@@ -21,4 +21,17 @@
     <string name="minimized_dialer_mute_description">Mute</string>
     <string name="minimized_dialer_end_call_description">End Call</string>
     <string name="minimized_dialer_keypad_description">Keypad</string>
+    <string name="minimized_dialer_call_separator">•</string>
+
+    <!-- The panel ID used for the app panel containing the active media application. -->
+    <string name="app_panel_id" translatable="false">app_panel</string>
+
+    <!-- The package name for the Car Media App. Configurable by OEMs via RRO. -->
+    <string name="car_media_package" translatable="false">com.android.car.media</string>
+
+    <!-- Default placeholder text for the minimized media controls song title. [CHAR_LIMIT=40] -->
+    <string name="minimized_controls_default_title">Song Title</string>
+
+    <!-- Default placeholder text for the minimized media controls artist name. [CHAR_LIMIT=40] -->
+    <string name="minimized_controls_default_artist">Artist Name</string>
 </resources>

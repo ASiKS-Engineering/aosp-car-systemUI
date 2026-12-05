@@ -15,7 +15,7 @@
 -->
 <HunPanel defaultVariant="@id/closed" displayId="0">
   <Variant id="@+id/base">
-    <Bounds top="0" left="0" right="100%"/>
+    <Bounds top="0" left="0" right="100%" bottom="100%"/>
     <Gravity value="TOP"/>
     <Background drawable="@drawable/hun_scrim"/>
   </Variant>

@@ -21,8 +21,7 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingEnd="@dimen/hvac_container_padding"
-    android:paddingStart="@dimen/hvac_container_padding">
+    android:background="@drawable/hvac_temperature_control_background">
     <ImageView
         android:id="@+id/hvac_decrease_button"
         android:layout_width="@dimen/hvac_temperature_button_size"
@@ -31,14 +30,35 @@
         android:scaleType="center"
         android:src="@drawable/hvac_decrease_button"
         android:contentDescription="@string/hvac_decrease_button_label"/>
-    <TextView
-        android:id="@+id/hvac_temperature_text"
+    <FrameLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingHorizontal="@dimen/hvac_temperature_text_padding"
-        android:textColor="@color/system_bar_text_color"
-        android:textSize="@dimen/hvac_temperature_text_size"/>
+        android:layout_gravity="center_vertical">
+        <TextView
+            android:id="@+id/hvac_temperature_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:paddingStart="@dimen/hvac_temperature_text_padding"
+            android:paddingEnd="@dimen/hvac_temperature_text_padding"
+            android:drawablePadding="@dimen/hvac_temperature_text_padding"
+            android:textColor="@color/hvac_button_foreground_color"
+            android:textAppearance="?attr/oemTextAppearanceDisplayMedium"
+            android:drawableEnd="@drawable/ic_fan_mode"/>
+        <TextView
+            android:id="@+id/hvac_off_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:paddingStart="@dimen/hvac_temperature_text_padding"
+            android:paddingEnd="@dimen/hvac_temperature_text_padding"
+            android:textColor="@color/hvac_button_foreground_color"
+            android:textAppearance="?attr/oemTextAppearanceDisplayMedium"
+            android:text="@string/hvac_off"
+            android:visibility="gone"/>
+    </FrameLayout>
     <ImageView
         android:id="@+id/hvac_increase_button"
         android:layout_width="@dimen/hvac_temperature_button_size"

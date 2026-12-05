@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- User Picker: the message when user is already logged-in state -->
+    <string name="already_logged_in_message">To continue, <xliff:g id="user_name" example="Peter">%1$s</xliff:g> should sign out of the <xliff:g id="seat_location" example="Driver">%2$s</xliff:g> screen</string>
+    <!-- User Picker: guest name -->
+    <string name="car_guest">Guest</string>
+    <!-- User Picker: confirm add user title -->
+    <string name="confirm_add_user_title">Add new profile?</string>
+    <!-- User Picker: snack bar message when adding user is requested concurrently
+    from another display-->
+    <string name="create_user_failed_message">Can’t add new profile. Try again later.</string>
+    <!-- User Picker: snack bar message when creating guest user is requested concurrently
+    with user addition request -->
+    <string name="guest_creation_failed_message">Can’t start Guest profile. Try again later.</string>
+    <!-- User Picker: header bar text in logged-out state -->
+    <string name="header_bar_text_in_logged_out_state">Select profile to start</string>
+    <!-- User Picker: text for logged-in state -->
+    <string name="logged_in_text">Signed in</string>
+    <!-- User Picker: max user limit reached message -->
+    <string name="max_user_limit_reached_message">You can add up to <xliff:g id="user_limit" example="10">%d</xliff:g> profiles</string>
+    <!-- User Picker: max user limit reached title -->
+    <string name="max_user_limit_reached_title"></string>
+    <!-- User Picker: prefix text for logged-in state of other seat -->
+    <string name="prefix_logged_in_info_for_other_seat">Signed in on <xliff:g id="seat_location" example="Driver">%s</xliff:g> screen</string>
+    <string name="seat_center_side">center</string>
+    <!-- User Picker: seat string -->
+    <string name="seat_driver">driver</string>
+    <string name="seat_front">front</string>
+    <string name="seat_left_side">left</string>
+    <string name="seat_rear">rear</string>
+    <string name="seat_right_side">right</string>
+    <!-- User Picker: text when user is stopping -->
+    <string name="stopping_user_text">Signing out…</string>
+    <!-- User Picker: text when user is unavailable because they're secure -->
+    <string name="unavailable_secure_user_text">User currently unavailable</string>
+    <!-- User Picker: user adding message -->
+    <string name="user_adding_message">Adding new profile\u2026</string>
+    <!-- User Picker: user switching message -->
+    <string name="user_switching_message">Switching profile\u2026</string>
+    <!-- User Picker: snack bar message when clicking stopping user -->
+    <string name="wait_for_until_stopped_message"><xliff:g id="user_name" example="Peter">%s</xliff:g> is being signed out. Try again later.</string>
+</resources>

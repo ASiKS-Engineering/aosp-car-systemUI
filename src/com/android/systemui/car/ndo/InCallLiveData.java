@@ -126,7 +126,8 @@ public class InCallLiveData extends MediatorLiveData<Call> implements
     private String getSelfManagedCallAppPackageName(@NonNull Call call) {
         int callState = call.getDetails().getState();
 
-        if (callState != Call.STATE_ACTIVE && callState != Call.STATE_HOLDING) {
+        if (callState != Call.STATE_ACTIVE && callState != Call.STATE_HOLDING
+                && callState != Call.STATE_RINGING) {
             return null;
         }
         CallDetail callDetails = CallDetail.fromTelecomCallDetail(call.getDetails());

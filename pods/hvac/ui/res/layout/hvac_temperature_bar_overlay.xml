@@ -16,14 +16,15 @@
   -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_margin="@dimen/hvac_temperature_bar_margin">
+    android:duplicateParentState="true">
     <RelativeLayout
         android:id="@+id/hvac_temperature_bar"
-        android:layout_width="@dimen/temperature_bar_expanded_width"
-        android:layout_height="@dimen/temperature_bar_expanded_height"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:layout_gravity="center_horizontal|bottom"
+        android:duplicateParentState="true"
         android:background="@drawable/temperature_bar_background">
         <ImageView
             android:id="@+id/hvac_increase_button"
@@ -39,6 +40,16 @@
             android:layout_height="wrap_content"
             android:singleLine="true"
             android:layout_centerInParent="true"
+            style="@style/HvacTemperature"/>
+        <TextView
+            android:id="@+id/hvac_off_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:layout_centerInParent="true"
+            android:text="@string/hvac_off"
+            android:visibility="gone"
+            android:duplicateParentState="true"
             style="@style/HvacTemperature"/>
         <ImageView
             android:id="@+id/hvac_decrease_button"

@@ -1,0 +1,57 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<TaskPanel id="widget_panel" defaultVariant="@id/opened" displayId="0" controller="@xml/widget_panel_controller">
+    <Restart policy="DEFAULT" maxRetry="3"/>
+    <TaskBehavior taskProperties="UNTRIMMABLE"/>
+    <Variant id="@+id/opened">
+        <Layer layer="@integer/widget_panel_layer"/>
+        <Corner radius="?attr/oemShapeCornerExtraLarge" />
+        <Bounds
+            left="0"
+            right="25%"
+            top="0"
+            bottom="100%">
+            <Offset left="@dimen/screen_margin" />
+            <Offset top="@dimen/top_system_bar_height" bottom="@dimen/bottom_system_bar_height" />
+            <Offset top="@dimen/panel_margin" />
+            <Offset bottom="@dimen/panel_margin" />
+        </Bounds>
+        <Focus onTransition="false" />
+        <Visibility isVisible="true"/>
+    </Variant>
+    <Variant id="@+id/closed" parent="@id/opened">
+        <Visibility isVisible="false"/>
+    </Variant>
+    <Variant id="@+id/suw" parent="@id/closed" />
+    <Variant id="@+id/userswitch" parent="@id/closed" />
+    <Variant id="@+id/keyguard_opened" parent="@id/closed" />
+
+    <Transitions>
+        <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/suw"/>
+        <Transition onEvent="_System_ExitSuwEvent" fromVariant="@id/suw" toVariant="@id/opened"/>
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/closed" toVariant="@id/opened"/>
+
+        <!-- User Switch -->
+        <Transition onEvent="_System_BeforeUserSwitch" fromVariant="@id/closed" toVariant="@id/userswitch"/>
+        <Transition onEvent="_System_BeforeUserSwitch" fromVariant="@id/opened" toVariant="@id/userswitch"/>
+        <Transition onEvent="_System_UserSwitchComplete" fromVariant="@id/userswitch" toVariant="@id/opened"/>
+        <!-- Keyguard -->
+        <Transition onEvent="_System_KeyguardShown" fromVariant="@id/closed" toVariant="@id/keyguard_opened"/>
+        <Transition onEvent="_System_KeyguardShown" fromVariant="@id/opened" toVariant="@id/keyguard_opened"/>
+        <Transition onEvent="_System_KeyguardShown" fromVariant="@id/userswitch" toVariant="@id/keyguard_opened"/>
+        <Transition onEvent="_System_KeyguardHidden" fromVariant="@id/keyguard_opened" toVariant="@id/opened"/>
+    </Transitions>
+</TaskPanel>

@@ -21,7 +21,6 @@ import static com.android.systemui.car.hvac.HvacConstants.OVERLAY_TYPE_HVAC_PANE
 
 import android.content.Context;
 
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.window.OverlayViewController;
 
 import dagger.Binds;
@@ -43,8 +42,11 @@ public abstract class HvacUiModule {
     @Provides
     @Named(HVAC_SYSTEM_BAR_NAMES)
     static List<String> provideHvacSystemBarNames(Context context) {
-        return Arrays.asList(context.getResources().getStringArray(
-                R.array.config_registerHvacDragCloseListener));
+        return Arrays.asList(
+                context.getResources()
+                        .getStringArray(
+                                com.android.systemui.car.hvac.ui.R.array
+                                        .config_registerHvacDragCloseListener));
     }
 
     @Binds

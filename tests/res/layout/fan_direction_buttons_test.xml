@@ -22,10 +22,12 @@
     android:paddingStart="20dp"
     android:paddingEnd="20dp"
     android:gravity="center">
-    <com.android.systemui.car.hvac.referenceui.FanDirectionButtons
+    <LinearLayout
         android:id="@+id/fan_direction_buttons"
         android:layout_weight="1"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:orientation="horizontal"/>
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <include layout="@layout/fan_direction" />
+    </LinearLayout>
 </LinearLayout>
