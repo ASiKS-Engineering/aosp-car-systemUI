@@ -83,6 +83,8 @@ public class VolumePanelViewController extends OverlayPanelViewController {
     private boolean mUserDragging;
     private boolean mReceiverRegistered;
 
+    private View mContainer;
+    private View mHandleBar;
     private View mCard;
     private ImageView mStreamIcon;
     private ImageButton mMuteButton;
@@ -137,6 +139,8 @@ public class VolumePanelViewController extends OverlayPanelViewController {
 
         mLayout = LayoutInflater.from(mContext).inflate(R.layout.volume_panel,
                 /* root= */ null, /* attachToRoot= */ false);
+        mContainer = mLayout.findViewById(R.id.volume_panel_container);
+        mHandleBar = mLayout.findViewById(R.id.volume_panel_handle_bar);
         mCard = mLayout.findViewById(R.id.volume_panel_card);
         mStreamIcon = mLayout.findViewById(R.id.volume_panel_stream_icon);
         mMuteButton = mLayout.findViewById(R.id.volume_panel_mute);
@@ -391,11 +395,19 @@ public class VolumePanelViewController extends OverlayPanelViewController {
         }
     }
 
+    /**
+     * The base class only moves the clip edge, so the card would be cut off in place and the handle
+     * bar would stay pinned to the top of the screen at the end of the collapse. Slide the card and
+     * the handle bar together with the visible edge instead, so the panel moves in and out as one
+     * piece and leaves nothing behind.
+     */
     @Override
     protected void onScroll(int y) {
-        super.onScroll(y);
         int height = getLayout().getHeight();
         if (height <= 0) return;
+        int offset = Math.min(0, y - height);
+        if (mContainer != null) mContainer.setTranslationY(offset);
+        if (mHandleBar != null) mHandleBar.setTranslationY(y - mHandleBar.getHeight());
         float percentageOpen = Math.min(1f, Math.max(0f, (float) y / height));
         mCurrentDimAmount = mFullyOpenDimAmount * percentageOpen;
         getOverlayViewGlobalStateController().updateWindowDimBehind(this, mCurrentDimAmount);
