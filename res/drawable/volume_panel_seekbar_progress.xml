@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 ASiKS Engineering. Licensed under the Apache License, Version 2.0. -->
+<!-- Explicit track so it does not depend on the SystemUI theme's SeekBar style. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background"
+        android:gravity="center_vertical|fill_horizontal"
+        android:height="@dimen/volume_panel_track_height">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/volume_panel_track_height"/>
+            <solid android:color="@color/volume_panel_track_color"/>
+        </shape>
+    </item>
+    <item android:id="@android:id/progress"
+        android:gravity="center_vertical|fill_horizontal"
+        android:height="@dimen/volume_panel_track_height">
+        <scale android:scaleWidth="100%">
+            <shape android:shape="rectangle">
+                <corners android:radius="@dimen/volume_panel_track_height"/>
+                <solid android:color="@color/volume_panel_accent_color"/>
+            </shape>
+        </scale>
+    </item>
+</layer-list>

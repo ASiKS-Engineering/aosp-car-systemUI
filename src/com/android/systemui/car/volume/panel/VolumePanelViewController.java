@@ -181,9 +181,14 @@ public class VolumePanelViewController extends OverlayPanelViewController {
         return mLayout;
     }
 
-    /** Steps the volume like a hardware key press (no system volume UI). */
+    /**
+     * Steps the volume like a hardware key press (no system volume UI). Targets the stream shown
+     * in the panel directly: adjustSuggestedStreamVolume re-resolves the stream in AudioService
+     * and, without active playback, ends up on a different stream than the one displayed.
+     */
     private void adjust(int direction) {
-        mAudioManager.adjustSuggestedStreamVolume(direction, mStream, /* flags= */ 0);
+        mStream = resolveStream();
+        mAudioManager.adjustStreamVolume(mStream, direction, /* flags= */ 0);
         refreshState();
     }
 

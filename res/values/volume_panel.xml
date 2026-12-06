@@ -2,9 +2,9 @@
 <!-- Copyright (C) 2026 ASiKS Engineering. Licensed under the Apache License, Version 2.0. -->
 <resources>
     <!-- Pull-down volume panel (com.android.systemui.car.volume.panel). -->
-    <color name="volume_panel_background_color">#F01C1D21</color>
+    <color name="volume_panel_background_color">#FF1C1D21</color>
     <color name="volume_panel_icon_color">#FFFFFFFF</color>
-    <color name="volume_panel_accent_color">@color/car_nav_icon_color_selected</color>
+    <color name="volume_panel_accent_color">#FF8AB4F8</color>
     <color name="volume_panel_track_color">#4DFFFFFF</color>
     <color name="volume_panel_button_color">#1FFFFFFF</color>
     <color name="volume_panel_muted_button_color">#B3D93025</color>
@@ -16,6 +16,8 @@
     <dimen name="volume_panel_button_size">72dp</dimen>
     <dimen name="volume_panel_icon_size">36dp</dimen>
     <dimen name="volume_panel_track_height">8dp</dimen>
+    <dimen name="volume_panel_thumb_size">28dp</dimen>
+    <dimen name="volume_panel_thumb_padding">14dp</dimen>
     <dimen name="volume_panel_value_min_width">48dp</dimen>
     <dimen name="volume_panel_value_text_size">24sp</dimen>
     <dimen name="volume_panel_handle_bar_height">24dp</dimen>
@@ -23,6 +25,8 @@
     <dimen name="volume_panel_handle_pill_height">5dp</dimen>
     <!-- Width of the touch area of the grab handle in the top system bar. -->
     <dimen name="volume_panel_top_bar_handle_width">200dp</dimen>
+    <!-- Grab handle sits at the very top edge of the top bar (alpha set in the layout). -->
+    <dimen name="volume_panel_top_bar_handle_margin_top">3dp</dimen>
     <item name="volume_panel_dim_amount" format="float" type="dimen">0.35</item>
 
     <!-- Panel closes after this many ms without interaction (0 = never). -->
