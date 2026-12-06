@@ -25,8 +25,10 @@
     <dimen name="volume_panel_handle_pill_height">5dp</dimen>
     <!-- Width of the touch area of the grab handle in the top system bar. -->
     <dimen name="volume_panel_top_bar_handle_width">200dp</dimen>
-    <!-- Grab handle sits at the very top edge of the top bar (alpha set in the layout). -->
-    <dimen name="volume_panel_top_bar_handle_margin_top">3dp</dimen>
+    <!-- Glass grab tab hanging from the very top edge of the top bar. -->
+    <dimen name="volume_panel_top_bar_handle_glass_width">88dp</dimen>
+    <dimen name="volume_panel_top_bar_handle_glass_height">12dp</dimen>
+    <dimen name="volume_panel_top_bar_handle_glass_radius">8dp</dimen>
     <item name="volume_panel_dim_amount" format="float" type="dimen">0.35</item>
 
     <!-- Panel closes after this many ms without interaction (0 = never). -->
