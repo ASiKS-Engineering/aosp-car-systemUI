@@ -407,7 +407,14 @@ public class VolumePanelViewController extends OverlayPanelViewController {
         if (height <= 0) return;
         int offset = Math.min(0, y - height);
         if (mContainer != null) mContainer.setTranslationY(offset);
-        if (mHandleBar != null) mHandleBar.setTranslationY(y - mHandleBar.getHeight());
+        if (mHandleBar != null) {
+            int bar = mHandleBar.getHeight();
+            mHandleBar.setTranslationY(y - bar);
+            // Fade the handle out before the card is gone, so it does not trail over the top bar
+            // during the slow end of the collapse animation.
+            mHandleBar.setAlpha(bar <= 0 ? 1f
+                    : Math.min(1f, Math.max(0f, (y - 2f * bar) / bar)));
+        }
         float percentageOpen = Math.min(1f, Math.max(0f, (float) y / height));
         mCurrentDimAmount = mFullyOpenDimAmount * percentageOpen;
         getOverlayViewGlobalStateController().updateWindowDimBehind(this, mCurrentDimAmount);
