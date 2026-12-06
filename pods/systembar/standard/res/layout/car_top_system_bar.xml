@@ -101,7 +101,9 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="@dimen/volume_panel_top_bar_handle_margin_top"
+            android:alpha="0.6"
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:importantForAccessibility="no">

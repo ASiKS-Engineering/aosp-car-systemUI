@@ -85,9 +85,12 @@
                 android:min="0"
                 android:minHeight="@dimen/volume_panel_track_height"
                 android:maxHeight="@dimen/volume_panel_track_height"
-                android:progressTint="@color/volume_panel_accent_color"
-                android:progressBackgroundTint="@color/volume_panel_track_color"
-                android:thumbTint="@color/volume_panel_accent_color"
+                android:progressDrawable="@drawable/volume_panel_seekbar_progress"
+                android:thumb="@drawable/volume_panel_seekbar_thumb"
+                android:thumbOffset="0dp"
+                android:paddingStart="@dimen/volume_panel_thumb_padding"
+                android:paddingEnd="@dimen/volume_panel_thumb_padding"
+                android:background="@null"
                 android:splitTrack="false"/>
 
             <ImageButton
