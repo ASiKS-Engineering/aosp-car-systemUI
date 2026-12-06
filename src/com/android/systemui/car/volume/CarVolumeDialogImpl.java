@@ -324,10 +324,9 @@ public class CarVolumeDialogImpl
     public void init(int windowType, Callback callback) {
         initDialog();
 
-        // The VolumeDialog is not initialized until the first volume change for a particular zone
-        // (to improve boot time by deferring initialization). Therefore, the dialog should be shown
-        // on init to handle the first audio change.
-        mHandler.obtainMessage(H.SHOW, Events.SHOW_REASON_VOLUME_CHANGED).sendToTarget();
+        // Upstream shows the dialog here, assuming init() only runs on the first volume change.
+        // On this device it runs while booting, so that showed the volume dialog on every boot.
+        // Volume changes still show it through the car audio volume callbacks.
 
         mCarServiceProvider.addListener(mCarServiceOnConnectedListener);
         mContext.registerReceiverAsUser(mHomeButtonPressedBroadcastReceiver,
