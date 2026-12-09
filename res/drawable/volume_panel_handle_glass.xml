@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 ASiKS Engineering. Licensed under the Apache License, Version 2.0. -->
+<!-- Frosted-glass grab tab: translucent body, bright rim and a highlight line, rounded at the bottom only
+     so it hangs from the top edge of the screen. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Glass body with a soft top-to-bottom sheen. -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#33FFFFFF"
+                android:centerColor="#1AFFFFFF"
+                android:endColor="#0DFFFFFF"/>
+            <stroke android:width="1dp" android:color="#2EFFFFFF"/>
+            <corners
+                android:topLeftRadius="0dp"
+                android:topRightRadius="0dp"
+                android:bottomLeftRadius="@dimen/volume_panel_top_bar_handle_glass_radius"
+                android:bottomRightRadius="@dimen/volume_panel_top_bar_handle_glass_radius"/>
+        </shape>
+    </item>
+    <!-- Specular highlight along the lower edge. -->
+    <item
+        android:left="12dp"
+        android:right="12dp"
+        android:bottom="1dp"
+        android:gravity="bottom"
+        android:height="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#59FFFFFF"/>
+            <corners android:radius="0.5dp"/>
+        </shape>
+    </item>
+</layer-list>

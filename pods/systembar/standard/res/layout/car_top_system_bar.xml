@@ -98,28 +98,13 @@
         android:contentDescription="@string/volume_panel_handle"
         systemui:controller="com.android.systemui.car.volume.panel.VolumePanelHandleController">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <!-- Glass tab flush with the top edge of the screen. -->
+        <View
+            android:layout_width="@dimen/volume_panel_top_bar_handle_glass_width"
+            android:layout_height="@dimen/volume_panel_top_bar_handle_glass_height"
             android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="@dimen/volume_panel_top_bar_handle_margin_top"
-            android:alpha="0.6"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:importantForAccessibility="no">
-
-            <View
-                android:layout_width="@dimen/volume_panel_handle_pill_width"
-                android:layout_height="@dimen/volume_panel_handle_pill_height"
-                android:background="@drawable/volume_panel_handle_pill"/>
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_marginTop="2dp"
-                android:src="@drawable/volume_panel_ic_chevron_down"
-                android:tint="@color/volume_panel_handle_color"/>
-        </LinearLayout>
+            android:background="@drawable/volume_panel_handle_glass"
+            android:importantForAccessibility="no"/>
     </com.android.systemui.car.flexibleui.layout.CarSystemBarFrameLayout>
 
     </FrameLayout>
