@@ -24,6 +24,8 @@ android_library {
     resource_dirs: ["res"],
     static_libs: [
         "CarSystemUI-Shared",
+        // VolumePanelViewController.isPanelShowing()
+        "CarSystemUI-Volume-Panel",
     ],
     libs: [
         "android.car",
