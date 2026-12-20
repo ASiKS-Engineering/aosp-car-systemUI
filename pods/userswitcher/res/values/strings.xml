@@ -17,4 +17,8 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Message to inform user that the new user profile is loading. [CHAR LIMIT=20] -->
     <string name="car_loading_profile">Loading</string>
+    <!-- Greeting shown while the profile is loading. [CHAR LIMIT=40] -->
+    <string name="car_welcome_user">Welcome, <xliff:g id="user_name" example="Andreas">%1$s</xliff:g></string>
+    <!-- Greeting shown while the profile is loading, if the profile has no name. [CHAR LIMIT=40] -->
+    <string name="car_welcome">Welcome</string>
 </resources>

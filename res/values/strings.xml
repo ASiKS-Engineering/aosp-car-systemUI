@@ -16,10 +16,6 @@
   -->
 
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <!-- Greeting shown while the profile is loading. [CHAR LIMIT=40] -->
-    <string name="car_welcome_user">Welcome, <xliff:g id="user_name" example="Andreas">%1$s</xliff:g></string>
-    <!-- Greeting shown while the profile is loading, if the profile has no name. [CHAR LIMIT=40] -->
-    <string name="car_welcome">Welcome</string>
     <!--- Title of dialog triggered if the microphone is disabled but an app tried to access it. [CHAR LIMIT=75] -->
     <string name="sensor_privacy_start_use_mic_dialog_title">Turn on vehicle microphone?</string>
     <!--- Content of dialog triggered if the microphone is disabled but an app tried to access it. [CHAR LIMIT=NONE] -->

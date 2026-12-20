@@ -17,8 +17,6 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="car_welcome_user">"Willkommen, <xliff:g id="USER_NAME">%1$s</xliff:g>"</string>
-    <string name="car_welcome">"Willkommen"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Mikrofon des Fahrzeugs einschalten?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Wenn du fortfahren möchtest, aktiviere das Mikrofon des Infotainmentsystems. Dadurch wird das Mikrofon für alle Apps eingeschaltet, die eine Berechtigung haben."</string>
     <string name="sensor_privacy_start_use_camera_dialog_title" msgid="4787836783010823885">"Fahrzeugkamera einschalten?"</string>
