@@ -21,6 +21,9 @@
     <dimen name="car_padding_3">24dp</dimen>
     <dimen name="car_padding_4">32dp</dimen>
 
+    <!-- Padding of the customized top right split system bar (removed upstream in r2) -->
+    <dimen name="split_system_bar_padding">16dp</dimen>
+
     <!--
        Note: status bar height and navigation bar heights are defined
        in frameworks/base/core package and thus will have no effect if
