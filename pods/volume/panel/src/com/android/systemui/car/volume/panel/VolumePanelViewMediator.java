@@ -16,8 +16,6 @@
 
 package com.android.systemui.car.volume.panel;
 
-import static com.android.systemui.car.window.OverlayPanelViewController.OVERLAY_FROM_TOP_BAR;
-
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -30,7 +28,7 @@ import com.android.systemui.settings.UserTracker;
 
 import javax.inject.Inject;
 
-/** Wires the volume panel into the overlay window (direction, closing on HOME). */
+/** Wires the volume panel: grab handle at the right screen edge, closing on HOME. */
 @SysUISingleton
 public class VolumePanelViewMediator implements OverlayViewMediator {
 
@@ -38,6 +36,7 @@ public class VolumePanelViewMediator implements OverlayViewMediator {
     private final VolumePanelViewController mPanelController;
     private final BroadcastDispatcher mBroadcastDispatcher;
     private final UserTracker mUserTracker;
+    private VolumePanelEdgeHandle mEdgeHandle;
 
     private final BroadcastReceiver mCloseReceiver = new BroadcastReceiver() {
         @Override
@@ -76,7 +75,10 @@ public class VolumePanelViewMediator implements OverlayViewMediator {
 
     @Override
     public void setUpOverlayContentViewControllers() {
-        mPanelController.setOverlayDirection(OVERLAY_FROM_TOP_BAR);
+        if (mEdgeHandle == null) {
+            mEdgeHandle = new VolumePanelEdgeHandle(mContext, mPanelController);
+            mEdgeHandle.attach();
+        }
     }
 
     private void registerCloseReceiver() {

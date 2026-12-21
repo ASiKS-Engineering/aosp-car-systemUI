@@ -3,9 +3,5 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/volume_panel_background_color"/>
-    <corners
-        android:topLeftRadius="0dp"
-        android:topRightRadius="0dp"
-        android:bottomLeftRadius="@dimen/volume_panel_corner_radius"
-        android:bottomRightRadius="@dimen/volume_panel_corner_radius"/>
+    <corners android:radius="@dimen/volume_panel_corner_radius"/>
 </shape>

@@ -52,12 +52,11 @@
               android:layout_gravity="bottom"
               android:visibility="gone"/>
 
-    <!-- Pull-down volume panel (handle in the middle of the top system bar). -->
+    <!-- Volume panel, pulled in from the right screen edge (VolumePanelEdgeHandle). -->
     <FrameLayout
               android:tag="volume_panel"
               android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:layout_gravity="top"
+              android:layout_height="match_parent"
               android:visibility="gone"/>
 
     <FrameLayout

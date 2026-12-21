@@ -22,6 +22,7 @@ import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.app.ActivityManager;
 import android.app.Application;
+import android.app.UiModeManager;
 import android.car.Car;
 import android.car.CarOccupantZoneManager;
 import android.content.Context;
@@ -57,6 +58,11 @@ public class CarSystemUIApplication extends SystemUIApplicationImpl {
             // CarSystemUIProxy with CarService.
             return;
         }
+        // The system UI (system bars, HVAC, panels) always uses the dark (night) resources, so
+        // the dark bars keep light icons in day mode too. Only the content (launcher, apps,
+        // navigation) follows the system day/night mode. Persisted per app by the system.
+        getSystemService(UiModeManager.class).setApplicationNightMode(
+                UiModeManager.MODE_NIGHT_YES);
         mIsVisibleBackgroundUserSysUI = isSecondaryMUMDSystemUI();
         super.onCreate();
         if (mIsVisibleBackgroundUserSysUI) {

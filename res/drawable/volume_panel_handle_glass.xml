@@ -1,33 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (C) 2026 ASiKS Engineering. Licensed under the Apache License, Version 2.0. -->
-<!-- Frosted-glass grab tab: translucent body, bright rim and a highlight line, rounded at the bottom only
-     so it hangs from the top edge of the screen. -->
+<!-- Glass grab tab: dark translucent body (visible on light and dark maps), bright rim and a highlight line, rounded on the left
+     only so it sticks out of the right edge of the screen. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Glass body with a soft top-to-bottom sheen. -->
+    <!-- Glass body with a soft right-to-left sheen. -->
     <item>
         <shape android:shape="rectangle">
             <gradient
-                android:angle="270"
-                android:startColor="#33FFFFFF"
-                android:centerColor="#1AFFFFFF"
-                android:endColor="#0DFFFFFF"/>
-            <stroke android:width="1dp" android:color="#2EFFFFFF"/>
+                android:angle="180"
+                android:startColor="#CC2A2C31"
+                android:centerColor="#B3202226"
+                android:endColor="#991C1D21"/>
+            <stroke android:width="1dp" android:color="#B3FFFFFF"/>
             <corners
-                android:topLeftRadius="0dp"
+                android:topLeftRadius="@dimen/volume_panel_edge_handle_glass_radius"
+                android:bottomLeftRadius="@dimen/volume_panel_edge_handle_glass_radius"
                 android:topRightRadius="0dp"
-                android:bottomLeftRadius="@dimen/volume_panel_top_bar_handle_glass_radius"
-                android:bottomRightRadius="@dimen/volume_panel_top_bar_handle_glass_radius"/>
+                android:bottomRightRadius="0dp"/>
         </shape>
     </item>
-    <!-- Specular highlight along the lower edge. -->
+    <!-- Specular highlight along the left edge. -->
     <item
-        android:left="12dp"
-        android:right="12dp"
-        android:bottom="1dp"
-        android:gravity="bottom"
-        android:height="1dp">
+        android:top="12dp"
+        android:bottom="12dp"
+        android:left="1dp"
+        android:gravity="left"
+        android:width="1dp">
         <shape android:shape="rectangle">
-            <solid android:color="#59FFFFFF"/>
+            <solid android:color="#E6FFFFFF"/>
             <corners android:radius="0.5dp"/>
         </shape>
     </item>

@@ -16,6 +16,9 @@
 
 package com.android.systemui.car.volume.panel;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -28,32 +31,34 @@ import android.os.Handler;
 import android.os.UserHandle;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.WindowInsets;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
-import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.shared.R;
-import com.android.systemui.car.window.OverlayPanelViewController;
+import com.android.systemui.car.window.OverlayViewController;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.Main;
-import com.android.wm.shell.animation.FlingAnimationUtils;
 
 import javax.inject.Inject;
 
 /**
- * Volume panel that is pulled down from the handle in the middle of the top system bar.
+ * Volume panel: a vertical card that is pulled in from the right edge of the screen (grab handle
+ * {@link VolumePanelEdgeHandle}) and slides back out to the right.
  *
  * <p>It behaves like the volume/mute keys of the car: the -/+ buttons step the volume of the
  * currently relevant stream (call, ringtone or media) exactly like a key press, the slider sets it
  * directly and the speaker button toggles mute.
  */
 @SysUISingleton
-public class VolumePanelViewController extends OverlayPanelViewController {
+public class VolumePanelViewController extends OverlayViewController {
     /** Tag of the placeholder container in sysui_overlay_window.xml. */
     public static final String OVERLAY_TYPE_VOLUME_PANEL = "volume_panel";
 
@@ -64,6 +69,12 @@ public class VolumePanelViewController extends OverlayPanelViewController {
 
     private static final int REPEAT_INITIAL_DELAY_MS = 400;
     private static final int REPEAT_INTERVAL_MS = 120;
+
+    private static final long SLIDE_DURATION_MS = 220;
+    /** A drag that reached this fraction of the slide distance settles in its direction. */
+    private static final float SETTLE_FRACTION = 0.4f;
+    /** Horizontal fling speed (dp/s) that settles regardless of the distance. */
+    private static final float FLING_VELOCITY_DP = 600f;
 
     /**
      * True while the panel is (partly) visible. Read by CarVolumeDialogImpl to keep the legacy
@@ -77,14 +88,21 @@ public class VolumePanelViewController extends OverlayPanelViewController {
     private final AudioManager mAudioManager;
     private final float mFullyOpenDimAmount;
     private final int mAutoDismissDurationMs;
+    private final float mFlingVelocity;
+    private final int mTouchSlop;
 
     private float mCurrentDimAmount = 0f;
     private int mStream = AudioManager.STREAM_MUSIC;
     private boolean mUserDragging;
     private boolean mReceiverRegistered;
+    /** Target state: true once the panel was opened (or is opening), false once it closes. */
+    private boolean mOpen;
+    /** Visible fraction of the card, 0 = hidden behind the right edge, 1 = fully in. */
+    private float mFraction;
+    private ValueAnimator mAnimator;
+    private Runnable mVisibilityListener;
 
     private View mContainer;
-    private View mHandleBar;
     private View mCard;
     private ImageView mStreamIcon;
     private ImageButton mMuteButton;
@@ -94,8 +112,8 @@ public class VolumePanelViewController extends OverlayPanelViewController {
     private TextView mValueText;
 
     private final Runnable mAutoDismiss = () -> {
-        if (isPanelExpanded()) {
-            toggle();
+        if (mOpen) {
+            dismiss();
         }
     };
 
@@ -110,22 +128,31 @@ public class VolumePanelViewController extends OverlayPanelViewController {
     public VolumePanelViewController(Context context,
             @Main Resources resources,
             @Main Handler handler,
-            OverlayViewGlobalStateController overlayViewGlobalStateController,
-            FlingAnimationUtils.Builder flingAnimationUtilsBuilder,
-            CarDeviceProvisionedController carDeviceProvisionedController) {
-        super(context, resources, overlayViewGlobalStateController,
-                flingAnimationUtilsBuilder, carDeviceProvisionedController);
+            OverlayViewGlobalStateController overlayViewGlobalStateController) {
+        super(overlayViewGlobalStateController);
         mContext = context;
         mResources = resources;
         mHandler = handler;
         mAudioManager = context.getSystemService(AudioManager.class);
         mFullyOpenDimAmount = mResources.getFloat(R.dimen.volume_panel_dim_amount);
         mAutoDismissDurationMs = mResources.getInteger(R.integer.config_volumePanelAutoDismissMs);
+        mFlingVelocity = FLING_VELOCITY_DP * mResources.getDisplayMetrics().density;
+        mTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
     }
 
     /** Whether the volume panel is currently shown (also while it is being dragged). */
     public static boolean isPanelShowing() {
         return sPanelVisible;
+    }
+
+    /** Whether the panel is open or opening. */
+    public boolean isPanelExpanded() {
+        return mOpen;
+    }
+
+    /** Called whenever the panel becomes visible or fully hidden (for the edge handle). */
+    void setVisibilityListener(Runnable listener) {
+        mVisibilityListener = listener;
     }
 
     @Override
@@ -140,7 +167,6 @@ public class VolumePanelViewController extends OverlayPanelViewController {
         mLayout = LayoutInflater.from(mContext).inflate(R.layout.volume_panel,
                 /* root= */ null, /* attachToRoot= */ false);
         mContainer = mLayout.findViewById(R.id.volume_panel_container);
-        mHandleBar = mLayout.findViewById(R.id.volume_panel_handle_bar);
         mCard = mLayout.findViewById(R.id.volume_panel_card);
         mStreamIcon = mLayout.findViewById(R.id.volume_panel_stream_icon);
         mMuteButton = mLayout.findViewById(R.id.volume_panel_mute);
@@ -180,10 +206,245 @@ public class VolumePanelViewController extends OverlayPanelViewController {
                 setAutoDismissTimeout();
             }
         });
+        setUpCardSwipe();
 
-        setUpHandleBar();
+        mLayout.setVisibility(View.INVISIBLE);
+        applyFraction(0f);
         return mLayout;
     }
+
+    /* ***************************************************************************************** *
+     * Sliding in and out
+     * ***************************************************************************************** */
+
+    /** Opens the panel (animated). */
+    public void open() {
+        if (!ensureShown()) return;
+        mOpen = true;
+        animateTo(1f, /* velocity= */ 0f);
+    }
+
+    /** Closes the panel (animated). */
+    public void dismiss() {
+        removeAutoDismissTimeout();
+        if (!isInflated() || !sPanelVisible) {
+            mOpen = false;
+            return;
+        }
+        mOpen = false;
+        animateTo(0f, /* velocity= */ 0f);
+    }
+
+    /** Opens a closed panel, closes an open one (tap on the handle, rotary, accessibility). */
+    public void toggle() {
+        if (mOpen) {
+            dismiss();
+        } else {
+            open();
+        }
+    }
+
+    /** Start of a drag from the edge handle: shows the panel, still hidden behind the edge. */
+    void startDrag() {
+        if (!ensureShown()) return;
+        cancelAnimation();
+        removeAutoDismissTimeout();
+    }
+
+    /** Drag from the edge handle: {@code distance} px of the card are pulled in. */
+    void dragTo(float distance) {
+        if (!sPanelVisible) return;
+        float slide = getSlideDistance();
+        applyFraction(slide <= 0 ? 1f : Math.min(1f, Math.max(0f, distance / slide)));
+    }
+
+    /**
+     * End of a drag from the edge handle. {@code velocityX} is negative when flung to the left
+     * (into the screen).
+     */
+    void endDrag(float velocityX) {
+        if (!sPanelVisible) return;
+        boolean open;
+        if (velocityX <= -mFlingVelocity) {
+            open = true;
+        } else if (velocityX >= mFlingVelocity) {
+            open = false;
+        } else {
+            open = mFraction >= SETTLE_FRACTION;
+        }
+        mOpen = open;
+        animateTo(open ? 1f : 0f, velocityX);
+    }
+
+    /** Shows the overlay content, returns false if that is not possible (e.g. occluded). */
+    private boolean ensureShown() {
+        if (!sPanelVisible) {
+            getOverlayViewGlobalStateController().showView(/* viewController= */ this,
+                    /* show= */ null);
+            if (!isInflated() || !getOverlayViewGlobalStateController().isWindowVisible()) {
+                return false;
+            }
+            applyFraction(0f);
+            mLayout.setVisibility(View.VISIBLE);
+            setPanelVisible(true);
+        }
+        return true;
+    }
+
+    private void animateTo(float target, float velocityX) {
+        cancelAnimation();
+        float distance = Math.abs(target - mFraction);
+        if (distance == 0f) {
+            onSlideEnd(target);
+            return;
+        }
+        long duration = Math.max(80, (long) (SLIDE_DURATION_MS * distance));
+        float speed = Math.abs(velocityX);
+        if (speed > 0f) {
+            // Do not slow down a fast fling.
+            long flingDuration = (long) (1000f * distance * getSlideDistance() / speed);
+            duration = Math.min(duration, Math.max(80, flingDuration));
+        }
+        mAnimator = ValueAnimator.ofFloat(mFraction, target);
+        mAnimator.setDuration(duration);
+        mAnimator.setInterpolator(new DecelerateInterpolator());
+        mAnimator.addUpdateListener(a -> applyFraction((float) a.getAnimatedValue()));
+        mAnimator.addListener(new AnimatorListenerAdapter() {
+            private boolean mCanceled;
+
+            @Override
+            public void onAnimationCancel(Animator animation) {
+                mCanceled = true;
+            }
+
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (!mCanceled) {
+                    onSlideEnd(target);
+                }
+            }
+        });
+        mAnimator.start();
+    }
+
+    private void cancelAnimation() {
+        if (mAnimator != null) {
+            mAnimator.cancel();
+            mAnimator = null;
+        }
+    }
+
+    private void onSlideEnd(float fraction) {
+        mAnimator = null;
+        if (fraction <= 0f) {
+            mOpen = false;
+            mLayout.setVisibility(View.INVISIBLE);
+            setPanelVisible(false);
+            getOverlayViewGlobalStateController().hideView(/* viewController= */ this,
+                    /* hide= */ null);
+        } else {
+            mOpen = true;
+            setAutoDismissTimeout();
+        }
+    }
+
+    /** Distance the card travels between hidden (behind the right edge) and fully in. */
+    private float getSlideDistance() {
+        if (mContainer == null) return 0f;
+        int width = mContainer.getWidth();
+        if (width <= 0) {
+            width = mResources.getDimensionPixelSize(R.dimen.volume_panel_card_width);
+        }
+        return width + mResources.getDimensionPixelSize(R.dimen.volume_panel_margin_end);
+    }
+
+    private void applyFraction(float fraction) {
+        mFraction = fraction;
+        if (mContainer != null) {
+            mContainer.setTranslationX((1f - fraction) * getSlideDistance());
+        }
+        mCurrentDimAmount = mFullyOpenDimAmount * fraction;
+        if (sPanelVisible) {
+            getOverlayViewGlobalStateController().updateWindowDimBehind(this, mCurrentDimAmount);
+        }
+    }
+
+    private void setPanelVisible(boolean visible) {
+        sPanelVisible = visible;
+        if (visible) {
+            refreshState();
+            registerVolumeReceiver();
+        } else {
+            unregisterVolumeReceiver();
+            removeAutoDismissTimeout();
+            mCurrentDimAmount = 0f;
+        }
+        for (OverlayViewStateListener l : mViewStateListeners) {
+            l.onVisibilityChanged(visible);
+        }
+        if (mVisibilityListener != null) {
+            mVisibilityListener.run();
+        }
+    }
+
+    /** Dragging the card (outside of its controls) to the right pushes it back out. */
+    @SuppressLint("ClickableViewAccessibility")
+    private void setUpCardSwipe() {
+        mCard.setOnTouchListener(new View.OnTouchListener() {
+            private float mDownX;
+            private boolean mDragging;
+            private VelocityTracker mTracker;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        mDownX = event.getRawX();
+                        mDragging = false;
+                        mTracker = VelocityTracker.obtain();
+                        mTracker.addMovement(event);
+                        return true;
+                    case MotionEvent.ACTION_MOVE: {
+                        if (mTracker != null) mTracker.addMovement(event);
+                        float dx = event.getRawX() - mDownX;
+                        if (!mDragging && dx > mTouchSlop) {
+                            mDragging = true;
+                            cancelAnimation();
+                            removeAutoDismissTimeout();
+                        }
+                        if (mDragging) {
+                            dragTo(getSlideDistance() - Math.max(0f, dx));
+                        }
+                        return true;
+                    }
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL: {
+                        float velocity = 0f;
+                        if (mTracker != null) {
+                            mTracker.addMovement(event);
+                            mTracker.computeCurrentVelocity(1000);
+                            velocity = mTracker.getXVelocity();
+                            mTracker.recycle();
+                            mTracker = null;
+                        }
+                        if (mDragging) {
+                            endDrag(velocity);
+                        } else {
+                            setAutoDismissTimeout();
+                        }
+                        mDragging = false;
+                        return true;
+                    }
+                    default:
+                        return true;
+                }
+            }
+        });
+    }
+
+    /* ***************************************************************************************** *
+     * Volume
+     * ***************************************************************************************** */
 
     /**
      * Steps the volume like a hardware key press (no system volume UI). Targets the stream shown
@@ -286,18 +547,9 @@ public class VolumePanelViewController extends OverlayPanelViewController {
         mReceiverRegistered = false;
     }
 
-    @Override
-    protected void onPanelVisible(boolean visible) {
-        sPanelVisible = visible;
-        if (visible) {
-            refreshState();
-            registerVolumeReceiver();
-        } else {
-            unregisterVolumeReceiver();
-            removeAutoDismissTimeout();
-        }
-        super.onPanelVisible(visible);
-    }
+    /* ***************************************************************************************** *
+     * Overlay window
+     * ***************************************************************************************** */
 
     @Override
     protected int getInsetTypesToFit() {
@@ -315,28 +567,8 @@ public class VolumePanelViewController extends OverlayPanelViewController {
     }
 
     @Override
-    protected boolean shouldAnimateCollapsePanel() {
-        return true;
-    }
-
-    @Override
-    protected boolean shouldAnimateExpandPanel() {
-        return true;
-    }
-
-    @Override
-    protected boolean shouldAllowClosingScroll() {
-        return true;
-    }
-
-    @Override
     protected float getDefaultDimAmount() {
         return mCurrentDimAmount;
-    }
-
-    @Override
-    protected Integer getHandleBarViewId() {
-        return R.id.volume_panel_handle_bar;
     }
 
     @Override
@@ -344,86 +576,18 @@ public class VolumePanelViewController extends OverlayPanelViewController {
         return R.id.volume_panel_container;
     }
 
-    /**
-     * The panel is small, so the default "settle" logic (percentage of the whole screen) would
-     * always close it. Settle open once the finger passed ~40% of the panel height.
-     */
-    @Override
-    protected int getSettleClosePercentage() {
-        int screenHeight = mContext.getResources().getDisplayMetrics().heightPixels;
-        int panelHeight = isInflated() ? getLayout().getHeight() : 0;
-        if (screenHeight <= 0 || panelHeight <= 0) return 5;
-        return Math.max(1, Math.round(100f * panelHeight * 0.4f / screenHeight));
-    }
-
-    @Override
-    protected void onAnimateExpandPanel() {
-        setAutoDismissTimeout();
-    }
-
-    @Override
-    protected void onAnimateCollapsePanel() {
-        removeAutoDismissTimeout();
-    }
-
-    @Override
-    protected void onCollapseAnimationEnd() {
-        mCurrentDimAmount = 0f;
-    }
-
-    @Override
-    protected void onExpandAnimationEnd() {
-        setAutoDismissTimeout();
-    }
-
-    @Override
-    protected void onOpenScrollStart() {
-        // no-op: state is refreshed in onPanelVisible().
-    }
-
     /** Tapping anywhere outside the card closes the panel. */
     @Override
     protected void onTouchEvent(View view, MotionEvent event) {
         if (mCard == null) return;
         // The overlay base layout does not consume touches, so only ACTION_DOWN arrives here.
-        if (isPanelExpanded() && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+        if (mOpen && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
             Rect bounds = new Rect();
             mCard.getBoundsOnScreen(bounds);
             if (!bounds.contains((int) event.getRawX(), (int) event.getRawY())) {
                 dismiss();
             }
         }
-    }
-
-    /**
-     * The base class only moves the clip edge, so the card would be cut off in place and the handle
-     * bar would stay pinned to the top of the screen at the end of the collapse. Slide the card and
-     * the handle bar together with the visible edge instead, so the panel moves in and out as one
-     * piece and leaves nothing behind.
-     */
-    @Override
-    protected void onScroll(int y) {
-        int height = getLayout().getHeight();
-        if (height <= 0) return;
-        int offset = Math.min(0, y - height);
-        if (mContainer != null) mContainer.setTranslationY(offset);
-        if (mHandleBar != null) {
-            int bar = mHandleBar.getHeight();
-            mHandleBar.setTranslationY(y - bar);
-            // Fade the handle out before the card is gone, so it does not trail over the top bar
-            // during the slow end of the collapse animation.
-            mHandleBar.setAlpha(bar <= 0 ? 1f
-                    : Math.min(1f, Math.max(0f, (y - 2f * bar) / bar)));
-        }
-        float percentageOpen = Math.min(1f, Math.max(0f, (float) y / height));
-        mCurrentDimAmount = mFullyOpenDimAmount * percentageOpen;
-        getOverlayViewGlobalStateController().updateWindowDimBehind(this, mCurrentDimAmount);
-    }
-
-    /** Closes the panel (animated). */
-    public void dismiss() {
-        removeAutoDismissTimeout();
-        mHandler.post(mAutoDismiss);
     }
 
     private void setAutoDismissTimeout() {

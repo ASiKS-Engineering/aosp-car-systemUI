@@ -18,7 +18,6 @@ package com.android.systemui.car.volume.panel;
 
 import static com.android.systemui.car.volume.panel.VolumePanelViewController.OVERLAY_TYPE_VOLUME_PANEL;
 
-import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.window.OverlayViewController;
 import com.android.systemui.car.window.OverlayViewMediator;
 
@@ -28,7 +27,7 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import dagger.multibindings.StringKey;
 
-/** Dagger bindings for the pull-down volume panel. */
+/** Dagger bindings for the volume panel at the right screen edge. */
 @Module
 public abstract class VolumePanelModule {
 
@@ -44,11 +43,4 @@ public abstract class VolumePanelModule {
     @IntoMap
     @ClassKey(VolumePanelViewMediator.class)
     abstract OverlayViewMediator bindVolumePanelViewMediator(VolumePanelViewMediator mediator);
-
-    /** Controller of the grab handle in the top system bar (systemui:controller). */
-    @Binds
-    @IntoMap
-    @ClassKey(VolumePanelHandleController.class)
-    abstract CarSystemBarElementController.Factory bindVolumePanelHandleControllerFactory(
-            VolumePanelHandleController.Factory factory);
 }
