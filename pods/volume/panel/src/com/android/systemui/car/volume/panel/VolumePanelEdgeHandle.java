@@ -28,12 +28,18 @@ import android.view.ViewConfiguration;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
+import com.android.car.ui.FocusParkingView;
 import com.android.systemui.car.shared.R;
 
 /**
  * Grab handle at the right edge of the screen: a small window of its own (no insets, the apps keep
  * the full width) with a glass tab. Dragging it to the left pulls the volume panel in with the
  * finger, a tap toggles the panel. The handle hides while the panel is shown.
+ * <p>
+ * The window starts with a {@link FocusParkingView}: outside touch mode (after boot) Android gives
+ * the first focusable view of a new window the view focus, and the RotaryService adopts a window
+ * that already holds focus. Without the parking view that was the handle, so the first turn of the
+ * rotary controller after boot landed here instead of in the app.
  */
 class VolumePanelEdgeHandle {
     private final Context mContext;
@@ -41,6 +47,7 @@ class VolumePanelEdgeHandle {
     private final int mTouchSlop;
 
     private WindowManager mWindowManager;
+    private FrameLayout mRoot;
     private FrameLayout mView;
 
     private float mDownX;
@@ -58,9 +65,12 @@ class VolumePanelEdgeHandle {
     /** Adds the handle window. */
     @SuppressLint("ClickableViewAccessibility")
     void attach() {
-        if (mView != null) return;
+        if (mRoot != null) return;
         Resources res = mContext.getResources();
         mWindowManager = mContext.getSystemService(WindowManager.class);
+
+        mRoot = new FrameLayout(mContext);
+        mRoot.addView(new FocusParkingView(mContext), 0);
 
         mView = new FrameLayout(mContext);
         mView.setContentDescription(res.getString(R.string.volume_panel_handle));
@@ -76,6 +86,8 @@ class VolumePanelEdgeHandle {
                 res.getDimensionPixelSize(R.dimen.volume_panel_edge_handle_glass_width),
                 res.getDimensionPixelSize(R.dimen.volume_panel_edge_handle_glass_height),
                 Gravity.END | Gravity.CENTER_VERTICAL));
+        mRoot.addView(mView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 res.getDimensionPixelSize(R.dimen.volume_panel_edge_handle_touch_width),
@@ -90,7 +102,7 @@ class VolumePanelEdgeHandle {
         lp.setFitInsetsTypes(0);
         lp.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-        mWindowManager.addView(mView, lp);
+        mWindowManager.addView(mRoot, lp);
 
         mPanelController.setVisibilityListener(this::refreshVisibility);
         refreshVisibility();
