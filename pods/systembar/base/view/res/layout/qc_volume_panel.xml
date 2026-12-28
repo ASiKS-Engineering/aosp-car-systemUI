@@ -71,6 +71,7 @@
                         app:remoteQCProvider="content://com.android.car.settings.qc/navigation_volume_slider"/>
                 </LinearLayout>
             </ScrollView>
+            <!-- ASiKS: opens the car sound settings app (aosp-car-sound-settings). -->
             <com.android.systemui.car.qc.footer.base.QCFooterButton
                 android:id="@+id/qc_sound_footer_button"
                 app:layout_constraintTop_toBottomOf="@id/sound_panel_scroll_view"
@@ -79,7 +80,7 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 style="@style/QCFooterButtonStyle"
                 android:text="@string/qc_footer_network_sound_settings"
-                app:intent="intent:#Intent;component=com.android.car.settings/.common.CarSettingActivities$SoundSettingsActivity;launchFlags=0x14008000;end"/>
+                app:intent="intent:#Intent;component=com.asiks.carsound/.SoundSettingsActivity;launchFlags=0x14008000;end"/>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.android.car.ui.FocusArea>
 </FrameLayout>
