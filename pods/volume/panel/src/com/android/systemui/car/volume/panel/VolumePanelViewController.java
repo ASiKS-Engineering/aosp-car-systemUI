@@ -26,8 +26,11 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.res.Resources;
 import android.graphics.Rect;
+import android.media.AudioAttributes;
 import android.media.AudioManager;
+import android.media.AudioPlaybackConfiguration;
 import android.os.Handler;
+import android.os.SystemClock;
 import android.os.UserHandle;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -47,6 +50,8 @@ import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.Main;
 
+import java.util.List;
+
 import javax.inject.Inject;
 
 /**
@@ -56,6 +61,11 @@ import javax.inject.Inject;
  * <p>It behaves like the volume/mute keys of the car: the -/+ buttons step the volume of the
  * currently relevant stream (call, ringtone or media) exactly like a key press, the slider sets it
  * directly and the speaker button toggles mute.
+ *
+ * <p>While the navigation app speaks a prompt (assistant or navigation guidance usage) and for
+ * {@link #NAVIGATION_HOLD_MS} after it, the panel controls the navigation voice (assistant
+ * stream) instead of media, so a prompt that is too loud or too quiet can be corrected right
+ * away. A label below the icon names the stream.
  */
 @SysUISingleton
 public class VolumePanelViewController extends OverlayViewController {
@@ -69,6 +79,9 @@ public class VolumePanelViewController extends OverlayViewController {
 
     private static final int REPEAT_INITIAL_DELAY_MS = 400;
     private static final int REPEAT_INTERVAL_MS = 120;
+
+    /** How long after a navigation prompt the panel still controls the navigation voice. */
+    private static final long NAVIGATION_HOLD_MS = 4000;
 
     private static final long SLIDE_DURATION_MS = 220;
     /** A drag that reached this fraction of the slide distance settles in its direction. */
@@ -101,10 +114,13 @@ public class VolumePanelViewController extends OverlayViewController {
     private float mFraction;
     private ValueAnimator mAnimator;
     private Runnable mVisibilityListener;
+    /** Uptime until which the navigation voice stays selected, 0 = no recent prompt. */
+    private long mNavigationUntil;
 
     private View mContainer;
     private View mCard;
     private ImageView mStreamIcon;
+    private TextView mStreamLabel;
     private ImageButton mMuteButton;
     private ImageButton mDownButton;
     private ImageButton mUpButton;
@@ -116,6 +132,16 @@ public class VolumePanelViewController extends OverlayViewController {
             dismiss();
         }
     };
+
+    private final Runnable mNavigationHoldEnd = this::refreshState;
+
+    private final AudioManager.AudioPlaybackCallback mPlaybackCallback =
+            new AudioManager.AudioPlaybackCallback() {
+                @Override
+                public void onPlaybackConfigChanged(List<AudioPlaybackConfiguration> configs) {
+                    refreshState();
+                }
+            };
 
     private final BroadcastReceiver mVolumeReceiver = new BroadcastReceiver() {
         @Override
@@ -138,6 +164,9 @@ public class VolumePanelViewController extends OverlayViewController {
         mAutoDismissDurationMs = mResources.getInteger(R.integer.config_volumePanelAutoDismissMs);
         mFlingVelocity = FLING_VELOCITY_DP * mResources.getDisplayMetrics().density;
         mTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
+        // Always registered (not only while shown, the layout is inflated on first use): a panel
+        // opened right after a prompt must still know about it.
+        mAudioManager.registerAudioPlaybackCallback(mPlaybackCallback, mHandler);
     }
 
     /** Whether the volume panel is currently shown (also while it is being dragged). */
@@ -169,6 +198,7 @@ public class VolumePanelViewController extends OverlayViewController {
         mContainer = mLayout.findViewById(R.id.volume_panel_container);
         mCard = mLayout.findViewById(R.id.volume_panel_card);
         mStreamIcon = mLayout.findViewById(R.id.volume_panel_stream_icon);
+        mStreamLabel = mLayout.findViewById(R.id.volume_panel_stream_label);
         mMuteButton = mLayout.findViewById(R.id.volume_panel_mute);
         mDownButton = mLayout.findViewById(R.id.volume_panel_down);
         mUpButton = mLayout.findViewById(R.id.volume_panel_up);
@@ -492,7 +522,10 @@ public class VolumePanelViewController extends OverlayViewController {
         });
     }
 
-    /** Picks the stream the hardware keys would act on right now. */
+    /**
+     * Picks the stream to control right now: call or ringtone like the hardware keys, else the
+     * navigation voice while (and shortly after) a prompt plays, else media.
+     */
     private int resolveStream() {
         switch (mAudioManager.getMode()) {
             case AudioManager.MODE_IN_CALL:
@@ -501,13 +534,47 @@ public class VolumePanelViewController extends OverlayViewController {
             case AudioManager.MODE_RINGTONE:
                 return AudioManager.STREAM_RING;
             default:
-                return AudioManager.STREAM_MUSIC;
+                return isNavigationPromptRecent()
+                        ? AudioManager.STREAM_ASSISTANT : AudioManager.STREAM_MUSIC;
         }
     }
 
+    /**
+     * Whether a navigation prompt plays or ended less than {@link #NAVIGATION_HOLD_MS} ago. The
+     * navigation app speaks with the assistant usage (own volume); navigation guidance is
+     * accepted too.
+     */
+    private boolean isNavigationPromptRecent() {
+        long now = SystemClock.uptimeMillis();
+        for (AudioPlaybackConfiguration config
+                : mAudioManager.getActivePlaybackConfigurations()) {
+            int usage = config.getAudioAttributes().getUsage();
+            if (config.isActive() && (usage == AudioAttributes.USAGE_ASSISTANT
+                    || usage == AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)) {
+                mNavigationUntil = now + NAVIGATION_HOLD_MS;
+                break;
+            }
+        }
+        mHandler.removeCallbacks(mNavigationHoldEnd);
+        if (mNavigationUntil > now) {
+            // Switch back to media once the hold time is over (re-checked then).
+            mHandler.postAtTime(mNavigationHoldEnd, mNavigationUntil + 1);
+            return true;
+        }
+        mNavigationUntil = 0;
+        return false;
+    }
+
     private void refreshState() {
-        if (!isInflated() || mSeekBar == null) return;
-        mStream = resolveStream();
+        if (!sPanelVisible || mSeekBar == null) {
+            // Only track the prompt hold time; the views are updated when the panel opens.
+            isNavigationPromptRecent();
+            return;
+        }
+        if (!mUserDragging) {
+            // Keep the stream while the thumb is held, even if the prompt hold time ends.
+            mStream = resolveStream();
+        }
         int min = mAudioManager.getStreamMinVolume(mStream);
         int max = mAudioManager.getStreamMaxVolume(mStream);
         int volume = mAudioManager.getStreamVolume(mStream);
@@ -520,9 +587,28 @@ public class VolumePanelViewController extends OverlayViewController {
         }
         mValueText.setText(muted ? "0" : String.valueOf(volume));
 
-        boolean call = mStream == AudioManager.STREAM_VOICE_CALL;
-        mStreamIcon.setImageResource(call ? R.drawable.volume_panel_ic_phone
-                : R.drawable.volume_panel_ic_music);
+        int icon;
+        int label;
+        switch (mStream) {
+            case AudioManager.STREAM_VOICE_CALL:
+                icon = R.drawable.volume_panel_ic_phone;
+                label = R.string.volume_panel_stream_call;
+                break;
+            case AudioManager.STREAM_RING:
+                icon = R.drawable.volume_panel_ic_phone;
+                label = R.string.volume_panel_stream_ring;
+                break;
+            case AudioManager.STREAM_ASSISTANT:
+                icon = R.drawable.volume_panel_ic_navigation;
+                label = R.string.volume_panel_stream_navigation;
+                break;
+            default:
+                icon = R.drawable.volume_panel_ic_music;
+                label = R.string.volume_panel_stream_media;
+                break;
+        }
+        mStreamIcon.setImageResource(icon);
+        mStreamLabel.setText(label);
         mMuteButton.setImageResource(muted ? R.drawable.volume_panel_ic_volume_off
                 : R.drawable.volume_panel_ic_volume_on);
         mMuteButton.setContentDescription(mResources.getString(

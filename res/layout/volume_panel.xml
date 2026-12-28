@@ -53,6 +53,21 @@
                 android:src="@drawable/volume_panel_ic_music"
                 android:tint="@color/volume_panel_icon_color"/>
 
+            <!-- Which stream the panel controls (media, navigation prompt, call, ringtone). -->
+            <TextView
+                android:id="@+id/volume_panel_stream_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:singleLine="true"
+                android:text="@string/volume_panel_stream_media"
+                android:textColor="@color/volume_panel_icon_color"
+                android:textSize="@dimen/volume_panel_label_text_size"/>
+
             <ImageButton
                 android:id="@+id/volume_panel_up"
                 android:layout_width="@dimen/volume_panel_button_size"

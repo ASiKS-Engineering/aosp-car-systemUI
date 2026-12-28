@@ -7,4 +7,8 @@
     <string name="volume_panel_unmute">Ton einschalten</string>
     <string name="volume_panel_down">Leiser</string>
     <string name="volume_panel_up">Lauter</string>
+    <string name="volume_panel_stream_media">Medien</string>
+    <string name="volume_panel_stream_navigation">Navigation</string>
+    <string name="volume_panel_stream_call">Anruf</string>
+    <string name="volume_panel_stream_ring">Klingelton</string>
 </resources>

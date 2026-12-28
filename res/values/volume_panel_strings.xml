@@ -7,4 +7,9 @@
     <string name="volume_panel_unmute">Unmute</string>
     <string name="volume_panel_down">Volume down</string>
     <string name="volume_panel_up">Volume up</string>
+    <!-- Label of the stream the panel controls. -->
+    <string name="volume_panel_stream_media">Media</string>
+    <string name="volume_panel_stream_navigation">Navigation</string>
+    <string name="volume_panel_stream_call">Call</string>
+    <string name="volume_panel_stream_ring">Ringtone</string>
 </resources>
